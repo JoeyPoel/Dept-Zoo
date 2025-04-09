@@ -1,6 +1,5 @@
 package com.example.lionkings.repository
 
-import android.util.Log
 import com.example.lionkings.data.model.Zone
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
