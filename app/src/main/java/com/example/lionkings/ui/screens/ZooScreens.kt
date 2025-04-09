@@ -1,4 +1,7 @@
 package com.example.lionkings.ui.screens
 
-enum class ZooScreens {
+enum class ZooScreens(val route: String) {
+    Map("map"),
+
+
 }
