@@ -33,6 +33,13 @@ fun AnimalScreen(viewModel: AnimalViewModel) {
             Text(if (isLoading) "Loading..." else "Load Animals")
         }
 
+        Button(
+            onClick = { viewModel.addAnimalsToFirestore() },
+            enabled = !isLoading
+        ) {
+            Text(if (isLoading) "Loading..." else "Add Animals")
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
 
         when {

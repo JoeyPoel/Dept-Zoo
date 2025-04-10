@@ -35,5 +35,17 @@ class AnimalViewModel : ViewModel() {
             }
         }
     }
+
+    // Function to add animals
+    fun addAnimalsToFirestore() {
+        viewModelScope.launch {
+            try {
+                repository.addAnimals()  // Call the function to add animals
+                // Handle success, e.g., show a toast or update UI
+            } catch (e: Exception) {
+                // Handle error, e.g., show an error message
+            }
+        }
+    }
 }
 

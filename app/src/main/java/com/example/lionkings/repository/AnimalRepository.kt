@@ -1,5 +1,6 @@
 package com.example.lionkings.repository
 
+import com.example.lionkings.data.api.util.AnimalDataBackup
 import com.example.lionkings.data.model.Animal
 import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.Range
@@ -81,4 +82,40 @@ class AnimalRepository {
         val maxDoc = animalRef.collection(type).document("Max").get().await()
         return Range(minDoc.getDouble("value") ?: 0.0, maxDoc.getDouble("value") ?: 0.0)
     }
+
+    suspend fun addAnimals() {
+        try {
+            // Loop through each zone
+            for (zone in AnimalDataBackup().zones) {
+                // Add the zone to Firestore
+                val zoneRef = _zonesDocument.document(zone.name)
+                zoneRef.set(mapOf("name" to zone.name, "color" to zone.color))
+
+                // Loop through each habitat in the zone
+                for (habitat in zone.habitats) {
+                    val habitatRef = zoneRef.collection("Habitats").document(habitat.name)
+                    habitatRef.set(mapOf("name" to habitat.name))
+
+                    // Loop through each animal in the habitat
+                    for (animal in habitat.animals) {
+                        val animalRef = habitatRef.collection("Animals").document(animal.name)
+                        animalRef.set(mapOf(
+                            "name" to animal.name,
+                            "description" to animal.description,
+                            "imageUrl" to animal.imageUrl,
+                            "weight" to mapOf(
+                                "male" to mapOf("min" to animal.weight.male.min, "max" to animal.weight.male.max),
+                                "female" to mapOf("min" to animal.weight.female.min, "max" to animal.weight.female.max)
+                            ),
+                            "age" to mapOf("min" to animal.age.min, "max" to animal.age.max),
+                            "dailyRestHours" to mapOf("min" to animal.dailyRestHours.min, "max" to animal.dailyRestHours.max)
+                        ))
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            throw Exception("Error adding animals: ${e.message}")
+        }
+    }
+
 }
