@@ -2,5 +2,6 @@ package com.example.lionkings.data.model
 
 data class Habitat(
     val name: String,
-    val zone: Zone
+    var zone: Zone,
+    var animals: List<Animal> = listOf()
 )

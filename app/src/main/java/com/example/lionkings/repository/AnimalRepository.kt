@@ -2,9 +2,10 @@ package com.example.lionkings.repository
 
 import com.example.lionkings.data.model.Animal
 import com.example.lionkings.data.model.Habitat
-import com.example.lionkings.data.model.Zone
 import com.example.lionkings.data.model.Range
 import com.example.lionkings.data.model.Weight
+import com.example.lionkings.data.model.Zone
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
@@ -14,83 +15,70 @@ class AnimalRepository {
 
     suspend fun getAllAnimals(): List<Animal> {
         return try {
-            val allAnimals = mutableListOf<Animal>()
-            val zonesSnapshot = _zonesDocument.get().await()
+            val zoneDocs = _zonesDocument.get().await().documents
 
-            for (zoneDocument in zonesSnapshot.documents) {
-                val zoneName = zoneDocument.getString("name") ?: continue
-                val zoneColor = zoneDocument.getString("color") ?: continue
+            val allAnimals = mutableListOf<Animal>()
+
+            zoneDocs.mapNotNull { zoneDoc ->
+                val zoneName = zoneDoc.getString("name") ?: return@mapNotNull null
+                val zoneColor = zoneDoc.getString("color") ?: return@mapNotNull null
                 val zone = Zone(zoneName, zoneColor)
 
-                val habitatsSnapshot = _zonesDocument.document(zoneName)
-                    .collection("Habitats").get().await()
+                val habitatDocs = _zonesDocument.document(zoneName)
+                    .collection("Habitats").get().await().documents
 
-                for (habitatDocument in habitatsSnapshot.documents) {
-                    val habitatName = habitatDocument.getString("name") ?: continue
+                val habitats = habitatDocs.mapNotNull { habitatDoc ->
+                    val habitatName = habitatDoc.getString("name") ?: return@mapNotNull null
                     val habitat = Habitat(habitatName, zone)
 
-                    val animalsSnapshot = _zonesDocument.document(zoneName)
+                    val animalDocs = _zonesDocument.document(zoneName)
                         .collection("Habitats").document(habitatName)
-                        .collection("Animals").get().await()
+                        .collection("Animals").get().await().documents
 
-                    for (animalDocument in animalsSnapshot.documents) {
-                        val animalName = animalDocument.getString("name") ?: continue
-                        val description = animalDocument.getString("description") ?: "No description"
-                        val imageUrl = animalDocument.getString("imageUrl") ?: ""
+                    val animals = animalDocs.mapNotNull { animalDoc ->
+                        val name = animalDoc.getString("name") ?: return@mapNotNull null
+                        val desc = animalDoc.getString("description") ?: "No description"
+                        val image = animalDoc.getString("imageUrl") ?: ""
 
                         val animalRef = _zonesDocument.document(zoneName)
                             .collection("Habitats").document(habitatName)
-                            .collection("Animals").document(animalName)
+                            .collection("Animals").document(name)
 
-                        // Fetch subcollection: Weight
-                        val maleWeightDoc = animalRef.collection("Weight").document("Male").get().await()
-                        val femaleWeightDoc = animalRef.collection("Weight").document("Female").get().await()
-                        val maleWeight = Range(
-                            min = maleWeightDoc.getDouble("min") ?: 0.0,
-                            max = maleWeightDoc.getDouble("max") ?: 0.0
-                        )
-                        val femaleWeight = Range(
-                            min = femaleWeightDoc.getDouble("min") ?: 0.0,
-                            max = femaleWeightDoc.getDouble("max") ?: 0.0
-                        )
-                        val weight = Weight(maleWeight, femaleWeight)
+                        val weight = getWeight(animalRef)
+                        val age = getRange(animalRef, "Age")
+                        val rest = getRange(animalRef, "DailyRestHours")
 
-                        // Fetch subcollection: DailyRestHours
-                        val restMinDoc = animalRef.collection("DailyRestHours").document("Min").get().await()
-                        val restMaxDoc = animalRef.collection("DailyRestHours").document("Max").get().await()
-                        val dailyRest = Range(
-                            min = restMinDoc.getDouble("value") ?: 0.0,
-                            max = restMaxDoc.getDouble("value") ?: 0.0
-                        )
-
-                        // Fetch subcollection: Age
-                        val ageMinDoc = animalRef.collection("Age").document("Min").get().await()
-                        val ageMaxDoc = animalRef.collection("Age").document("Max").get().await()
-                        val age = Range(
-                            min = ageMinDoc.getDouble("value") ?: 0.0,
-                            max = ageMaxDoc.getDouble("value") ?: 0.0
-                        )
-
-                        // Add the fully populated Animal
-                        allAnimals.add(
-                            Animal(
-                                name = animalName,
-                                habitat = habitat,
-                                description = description,
-                                imageUrl = imageUrl,
-                                weight = weight,
-                                age = age,
-                                dailyRestHours = dailyRest
-                            )
-                        )
+                        val animal = Animal(name, habitat, desc, image, weight, age, rest)
+                        allAnimals.add(animal)
+                        animal
                     }
+
+                    habitat.animals = animals
+                    habitat
                 }
+
+                zone.habitats = habitats
+                zone
             }
 
             allAnimals
         } catch (e: Exception) {
-            throw Exception("Error retrieving all animals: ${e.message}")
+            throw Exception("Error fetching animals: ${e.message}")
         }
     }
 
+    private suspend fun getWeight(animalRef: DocumentReference): Weight {
+        val male = animalRef.collection("Weight").document("Male").get().await()
+        val female = animalRef.collection("Weight").document("Female").get().await()
+        return Weight(
+            male = Range(male.getDouble("min") ?: 0.0, male.getDouble("max") ?: 0.0),
+            female = Range(female.getDouble("min") ?: 0.0, female.getDouble("max") ?: 0.0)
+        )
+    }
+
+    private suspend fun getRange(animalRef: DocumentReference, type: String): Range {
+        val minDoc = animalRef.collection(type).document("Min").get().await()
+        val maxDoc = animalRef.collection(type).document("Max").get().await()
+        return Range(minDoc.getDouble("value") ?: 0.0, maxDoc.getDouble("value") ?: 0.0)
+    }
 }
