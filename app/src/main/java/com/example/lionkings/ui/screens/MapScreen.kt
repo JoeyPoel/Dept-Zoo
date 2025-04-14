@@ -1,6 +1,7 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,27 +39,35 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.lionkings.ui.theme.customComposables.CustomLazyRow
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
+import com.example.lionkings.ui.theme.customComposables.ZoomableMap
 
-@OptIn( ExperimentalFoundationApi::class)
 @Composable
 fun MapScreen(
     navController: NavHostController
 ) {
     var searchQuery by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Spacer(modifier = Modifier.height(70.dp))
-        SearchBarComponent(
-            query = searchQuery,
-            onQueryChange = { searchQuery = it },
-            onSearch = { /* do something */ }
-        )
+    Box(modifier = Modifier.fillMaxSize()) {
+        // 🔽 Background Map
+        ZoomableMap()
 
-        val names = listOf("Dieren", "Themagebieden", "Restaurants", "Toilets", "Winkels")
+        // 🔽 Overlay UI
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 40.dp, start = 16.dp, end = 16.dp)
+        ) {
+            SearchBarComponent(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                onSearch = { /* do something */ },
+                onClick = { /* do something */ },
+            )
 
-        CustomLazyRow(names = names)
+            Spacer(modifier = Modifier.height(16.dp))
 
+            val names = listOf("Dieren", "Themagebieden", "Restaurants", "Toilets", "Winkels", "Speeltuinen")
+            CustomLazyRow(names = names)
+        }
     }
-
-
 }
