@@ -1,24 +1,74 @@
 package com.example.lionkings
 
+import AnimalScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.*
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.lionkings.ui.screens.AnimalScreen
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.lionkings.ui.screens.AnimalsOverviewScreen
+import com.example.lionkings.ui.screens.MapScreen
+import com.example.lionkings.ui.screens.ZooScreens
+import com.example.lionkings.ui.screens.testScreens.ZoneScreen
+import com.example.lionkings.ui.theme.LionKingsTheme
 import com.example.lionkings.viewmodel.AnimalViewModel
+import com.example.lionkings.viewmodel.ZoneViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
-            MaterialTheme {
-                val viewModel: AnimalViewModel = viewModel()
-
-                AnimalScreen(
-                    viewModel = viewModel
+            LionKingsTheme {
+                val navController = rememberNavController()
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    content = { innerPadding ->
+                        NavigationHost(
+                            navController = navController,
+                            innerPadding = innerPadding
+                        )
+                    }
                 )
             }
         }
     }
+}
+
+@Composable
+fun NavigationHost(
+    navController: NavHostController,
+    innerPadding: PaddingValues
+) {
+    NavHost(
+        navController = navController,
+        startDestination = ZooScreens.TestZoneScreen.route,
+    ) {
+        composable(ZooScreens.Map.route) {
+            MapScreen(navController = navController)
+        }
+        composable(ZooScreens.Overview.route) {
+            AnimalsOverviewScreen(navController = navController)
+        }
+        composable(ZooScreens.TestAnimalScreen.route) {
+            val viewModel = AnimalViewModel()
+            AnimalScreen(
+                viewModel = viewModel
+            )
+        }
+        composable(ZooScreens.TestZoneScreen.route) {
+            val viewModel = ZoneViewModel()
+            ZoneScreen(
+                viewModel = viewModel
+            )
+        }
+}
 }

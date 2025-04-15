@@ -16,37 +16,50 @@ class AnimalRepository {
 
     suspend fun getAllAnimals(): List<Animal> {
         return try {
-            val zoneDocs = _zonesDocument.get().await().documents
+            val animalDocs = _firestore.collection("Animals").get().await().documents
             val allAnimals = mutableListOf<Animal>()
 
-            zoneDocs.mapNotNull { zoneDoc ->
-                val zoneName = zoneDoc.getString("name") ?: return@mapNotNull null
-                val zoneColor = zoneDoc.getString("color") ?: ""
-                val zone = Zone(zoneName, zoneColor)
+            animalDocs.mapNotNull { animalDoc ->
+                val animalName = animalDoc.getString("name") ?: return@mapNotNull null
+                val description = animalDoc.getString("description") ?: "No description"
+                val imageUrl = animalDoc.getString("imageUrl") ?: ""
 
-                val habitatDocs = _zonesDocument.document(zoneName)
-                    .collection("Habitats").get().await().documents
+                val zoneName = animalDoc.getString("zoneName") ?: ""
+                val habitatName = animalDoc.getString("habitatName") ?: ""
 
-                habitatDocs.mapNotNull { habitatDoc ->
-                    val habitatName = habitatDoc.getString("name") ?: return@mapNotNull null
-                    val habitat = Habitat(habitatName, zone)
+                val weightMaleMin = animalDoc.getDouble("weightMaleMin") ?: 0.0
+                val weightMaleMax = animalDoc.getDouble("weightMaleMax") ?: 0.0
+                val weightFemaleMin = animalDoc.getDouble("weightFemaleMin") ?: 0.0
+                val weightFemaleMax = animalDoc.getDouble("weightFemaleMax") ?: 0.0
+                val ageMin = animalDoc.getDouble("ageMin") ?: 0.0
+                val ageMax = animalDoc.getDouble("ageMax") ?: 0.0
+                val restMin = animalDoc.getDouble("restMin") ?: 0.0
+                val restMax = animalDoc.getDouble("restMax") ?: 0.0
 
-                    val animalDocs = _zonesDocument.document(zoneName)
-                        .collection("Habitats").document(habitatName)
-                        .collection("Animals").get().await().documents
+                // Create Range objects for weight and age
+                val weight = Weight(
+                    male = Range(weightMaleMin, weightMaleMax),
+                    female = Range(weightFemaleMin, weightFemaleMax)
+                )
 
-                    animalDocs.mapNotNull { animalDoc ->
-                        val name = animalDoc.getString("name") ?: return@mapNotNull null
+                val age = Range(ageMin, ageMax)
+                val dailyRestHours = Range(restMin, restMax)
 
-                        val animal = Animal(
-                            name = name,
-                            habitat = habitat,
-                        )
+                val zone = Zone(zoneName)
+                val habitat = Habitat(habitatName, zone)
 
-                        allAnimals.add(animal)
-                        animal
-                    }
-                }
+                val animal = Animal(
+                    name = animalName,
+                    habitat = habitat,
+                    description = description,
+                    imageUrl = imageUrl,
+                    weight = weight,
+                    age = age,
+                    dailyRestHours = dailyRestHours
+                )
+
+                allAnimals.add(animal)
+                animal
             }
 
             allAnimals
@@ -54,6 +67,60 @@ class AnimalRepository {
             throw Exception("Error fetching animals: ${e.message}")
         }
     }
+
+    // Use this function to view animal's detail page
+    // This will get the animal's information by matching his name to id
+    suspend fun getAnimalByName(name: String): Animal? {
+        return try {
+            val animalDoc = _firestore.collection("Animals")
+                .document(name) // Using the animal name as the document ID
+                .get().await()
+
+            if (animalDoc.exists()) {
+                val description = animalDoc.getString("description") ?: "No description"
+                val imageUrl = animalDoc.getString("imageUrl") ?: ""
+
+                val zoneName = animalDoc.getString("zoneName") ?: ""
+                val habitatName = animalDoc.getString("habitatName") ?: ""
+
+                val weightMaleMin = animalDoc.getDouble("weightMaleMin") ?: 0.0
+                val weightMaleMax = animalDoc.getDouble("weightMaleMax") ?: 0.0
+                val weightFemaleMin = animalDoc.getDouble("weightFemaleMin") ?: 0.0
+                val weightFemaleMax = animalDoc.getDouble("weightFemaleMax") ?: 0.0
+                val ageMin = animalDoc.getDouble("ageMin") ?: 0.0
+                val ageMax = animalDoc.getDouble("ageMax") ?: 0.0
+                val restMin = animalDoc.getDouble("restMin") ?: 0.0
+                val restMax = animalDoc.getDouble("restMax") ?: 0.0
+
+                // Create Range objects for weight and age
+                val weight = Weight(
+                    male = Range(weightMaleMin, weightMaleMax),
+                    female = Range(weightFemaleMin, weightFemaleMax)
+                )
+
+                val age = Range(ageMin, ageMax)
+                val dailyRestHours = Range(restMin, restMax)
+
+                val zone = Zone(zoneName)
+                val habitat = Habitat(habitatName, zone)
+
+                return Animal(
+                    name = name,
+                    habitat = habitat,
+                    description = description,
+                    imageUrl = imageUrl,
+                    weight = weight,
+                    age = age,
+                    dailyRestHours = dailyRestHours
+                )
+            }
+
+            null // Not found
+        } catch (e: Exception) {
+            throw Exception("Error fetching animal: ${e.message}")
+        }
+    }
+
 
     private suspend fun getWeight(animalRef: DocumentReference): Weight {
         val male = animalRef.collection("Weight").document("Male").get().await()
@@ -97,6 +164,9 @@ class AnimalRepository {
                             "age" to mapOf("min" to animal.age?.min, "max" to animal.age?.max),
                             "dailyRestHours" to mapOf("min" to animal.dailyRestHours?.min, "max" to animal.dailyRestHours?.max)
                         ))
+
+                        // Save the animal to the flat collection
+                        saveAnimalToFlatCollection(animal)
                     }
                 }
             }
@@ -105,4 +175,31 @@ class AnimalRepository {
         }
     }
 
+    // Save animal to the flat collection
+    private fun saveAnimalToFlatCollection(animal: Animal) {
+        try {
+            val flatAnimal = hashMapOf(
+                "name" to animal.name,
+                "description" to animal.description,
+                "imageUrl" to animal.imageUrl,
+                "zoneName" to animal.habitat.zone.name,
+                "habitatName" to animal.habitat.name,
+                "weightMaleMin" to animal.weight?.male?.min,
+                "weightMaleMax" to animal.weight?.male?.max,
+                "weightFemaleMin" to animal.weight?.female?.min,
+                "weightFemaleMax" to animal.weight?.female?.max,
+                "ageMin" to animal.age?.min,
+                "ageMax" to animal.age?.max,
+                "restMin" to animal.dailyRestHours?.min,
+                "restMax" to animal.dailyRestHours?.max
+            )
+
+            _firestore.collection("Animals")
+                .document(animal.name) // Using the animal name as the document ID
+                .set(flatAnimal)
+        } catch (e: Exception) {
+            throw Exception("Error saving animal to flat collection: ${e.message}")
+        }
+    }
 }
+

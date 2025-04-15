@@ -8,7 +8,6 @@ class ZoneRepository {
     private val _firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
     private val _zonesDocument = _firestore.collection("Zones")
 
-    // Function to get all zones
     suspend fun getAllZones(): List<Zone>? {
         return try {
             // Get all documents from the "Zones" collection
@@ -31,7 +30,8 @@ class ZoneRepository {
         }
     }
 
-    // Function to get a single zone by name
+    // Use this function to view zones information
+    // This will get the zones information by matching his name to id
     suspend fun getZoneByName(zoneName: String): Zone? {
         return try {
             // Query the collection to find the zone by its name
