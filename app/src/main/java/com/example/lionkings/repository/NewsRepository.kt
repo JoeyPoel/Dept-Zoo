@@ -1,36 +1,60 @@
 package com.example.lionkings.repository
 
+import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.News
 import com.example.lionkings.data.model.NewsCategory
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import java.util.Date
 
 class NewsRepository {
     private val _firestore = FirebaseFirestore.getInstance()
     private val _newsCollection = _firestore.collection("News")
+    private val _animalRepository = AnimalRepository()
 
-    suspend fun getAllNews(): List<News> {
+    suspend fun getAllNewsItems(): Resource<List<News>> {
         return try {
-            val snapshot = _newsCollection.get().await()
-            snapshot.documents.mapNotNull { doc ->
-                val id = doc.getLong("id")?.toInt() ?: return@mapNotNull null
-                val title = doc.getString("title") ?: return@mapNotNull null
-                val desc = doc.getString("description") ?: ""
-                val image = doc.getString("image") ?: ""
-                val categoryStr = doc.getString("category") ?: "GENERAL"
-                val category = NewsCategory.valueOf(categoryStr)
-                val date = doc.getDate("date") ?: Date()
+            withTimeout(5_000) {
+                val snapshot = _newsCollection.get().await()
+                val newsItems = snapshot.documents.mapNotNull { doc ->
+                    val data = doc.data
+                    if (data != null) {
+                        val title = data["title"] as String
+                        val description = data["description"] as String
+                        val image = data["image"] as String
+                        val categoryStr = data["category"] as String
+                        val category = NewsCategory.valueOf(categoryStr)
+                        val timestamp = data["date"] as Timestamp
+                        val date = timestamp.toDate()
 
-                // Voor nu animals null. Later kun je hier animalIds ophalen.
-                News(title, desc, image, null, category, date)
+                        val animalIds = (data["animalIds"] as? List<*>)
+                            ?.filterIsInstance<String>()
+                            ?: emptyList()
+
+                        val animals = animalIds.mapNotNull { animalId ->
+                            _animalRepository.getAnimalByName(animalId)
+                        }
+
+                        News(
+                            title = title,
+                            description = description,
+                            image = image,
+                            animals = animals,
+                            category = category,
+                            date = date
+                        )
+                    } else null
+                }
+                Resource.Success(newsItems)
             }
-        } catch (e: Exception) {
-            throw Exception("Failed to load news: ${e.message}")
+        } catch(e: Exception) {
+            Resource.Error("Failed to load news items: ${e.message}")
         }
     }
 
-    suspend fun addNews(news: News) {
+    suspend fun addNewsItem(news: News) {
         try {
             val doc = hashMapOf(
                 "title" to news.title,
@@ -38,7 +62,7 @@ class NewsRepository {
                 "image" to news.image,
                 "category" to news.category.name,
                 "date" to news.date,
-                "animalIds" to news.animals?.map { it.name } // of ID
+                "animalIds" to news.animals?.map { it.name }
             )
             _newsCollection.add(doc).await()
         } catch (e: Exception) {

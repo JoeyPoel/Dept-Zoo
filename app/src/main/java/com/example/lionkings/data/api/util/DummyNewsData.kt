@@ -46,7 +46,7 @@ class DummyNewsData {
         )
 
         dummyNewsList.forEach { news ->
-            newsRepository.addNews(news)
+            newsRepository.addNewsItem(news)
         }
     }
 }
