@@ -16,29 +16,59 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 
+/**
+ * A composable search bar with focus handling and search functionality.
+ *
+ * @param query The current search query that is displayed in the text field.
+ * @param onQueryChange A lambda that is invoked when the search query changes.
+ * @param onSearch A lambda that is invoked when the user performs a search action.
+ * @param onFocus A lambda that is invoked when the text field receives focus.
+ * @param modifier An optional [Modifier] to adjust the layout and interaction of the search bar.
+ * @param focusRequester The [FocusRequester] used to manage focus for this text field.
+ */
 @Composable
 fun SearchBarComponent(
     query: String,
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onFocus: () -> Unit,
+    modifier: Modifier = Modifier,
+    focusRequester: FocusRequester
 ) {
     val focusManager = LocalFocusManager.current
+    var isFocused by remember { mutableStateOf(false) }
+    var triggerNavigation by remember { mutableStateOf(false) }
+
+    LaunchedEffect(triggerNavigation) {
+        if (triggerNavigation) {
+            onFocus()
+            triggerNavigation = false
+        }
+    }
 
     androidx.compose.material3.Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        tonalElevation = 4.dp, // soft shadow
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .focusRequester(focusRequester),
+        tonalElevation = 4.dp,
         shape = RoundedCornerShape(17.dp),
-        shadowElevation = 8.dp, // stronger shadow
+        shadowElevation = 8.dp,
         color = colorResource(id = com.example.lionkings.R.color.white)
     ) {
         TextField(
@@ -46,7 +76,16 @@ fun SearchBarComponent(
             onValueChange = { onQueryChange(it) },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp),
+                .height(56.dp)
+                .focusRequester(focusRequester)
+                .onFocusChanged { focusState ->
+                    if (focusState.isFocused && !isFocused) {
+                        isFocused = true
+                        triggerNavigation = true // defer the nav trigger
+                    } else if (!focusState.isFocused && isFocused) {
+                        isFocused = false
+                    }
+                },
             placeholder = { Text("Search...") },
             leadingIcon = {
                 Icon(
@@ -82,7 +121,7 @@ fun SearchBarComponent(
             ),
             keyboardOptions = KeyboardOptions.Default.copy(
                 imeAction = ImeAction.Search
-            )
+            ),
         )
     }
 }
