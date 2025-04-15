@@ -13,6 +13,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+/**
+ * A custom card item that displays a name.
+ *
+ * @param name The name to be displayed inside the card.
+ */
 @Composable
 fun CardItem(name: String) {
     Card(
