@@ -20,6 +20,27 @@ class AnimalViewModel : ViewModel() {
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
+    var searchedAnimal by mutableStateOf<Animal?>(null)
+
+    fun searchAnimalByName(name: String) {
+        viewModelScope.launch {
+            isLoading = true
+            errorMessage = null
+            searchedAnimal = null
+            try {
+                val result = repository.getAnimalByName(name)
+                searchedAnimal = result
+                if (result == null) {
+                    errorMessage = "Animal not found"
+                }
+            } catch (e: Exception) {
+                errorMessage = e.message
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
     fun loadAnimals() {
         viewModelScope.launch {
             isLoading = true
