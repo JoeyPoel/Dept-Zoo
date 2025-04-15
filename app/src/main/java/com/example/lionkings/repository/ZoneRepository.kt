@@ -30,7 +30,8 @@ class ZoneRepository {
         }
     }
 
-    // Function to get a single zone by name
+    // Use this function to view zones information
+    // This will get the zones information by matching his name to id
     suspend fun getZoneByName(zoneName: String): Zone? {
         return try {
             // Query the collection to find the zone by its name

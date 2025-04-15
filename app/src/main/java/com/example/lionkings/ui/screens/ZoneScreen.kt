@@ -7,25 +7,30 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.model.Zone
 import com.example.lionkings.viewmodel.ZoneViewModel
 
 @Composable
 fun ZoneScreen(viewModel: ZoneViewModel = viewModel()) {
     var searchQuery by remember { mutableStateOf("") }
 
+    LaunchedEffect(Unit) {
+        viewModel.getAllZones()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-
         Text("Zone Finder", style = MaterialTheme.typography.headlineMedium)
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Search Section
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
@@ -42,7 +47,6 @@ fun ZoneScreen(viewModel: ZoneViewModel = viewModel()) {
             Button(onClick = { viewModel.getZoneByName(searchQuery) }) {
                 Text("Search")
             }
-
             Button(onClick = { viewModel.getAllZones() }) {
                 Text("Load All")
             }
@@ -50,38 +54,58 @@ fun ZoneScreen(viewModel: ZoneViewModel = viewModel()) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Loading Spinner
-        if (viewModel.isLoading.value) {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        when (val result = viewModel.zoneState.value) {
+            is Resource.Loading -> Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator()
             }
-        }
 
-        // Error Message
-        viewModel.error.value?.let { error ->
-            Text(error, color = MaterialTheme.colorScheme.error)
-        }
+            is Resource.Error -> Text(
+                "Error: ${result.message}",
+                color = MaterialTheme.colorScheme.error
+            )
 
-        // Zone List
-        LazyColumn {
-            items(viewModel.zones.value) { zone ->
-                ZoneItem(zone.name, zone.color)
+            is Resource.Success -> {
+                val zones = result.data!!
+                LazyColumn {
+                    items(zones) { zone ->
+                        ZoneItem(zone)
+                    }
+                }
+            }
+
+            is Resource.Empty -> Text("No zones found.")
+        }
+    }
+}
+
+@Composable
+fun ZoneItem(zone: Zone) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = parseColor(zone.color)
+        )
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text("Name: ${zone.name}", style = MaterialTheme.typography.bodyLarge)
+            Text("Color: #${zone.color}", style = MaterialTheme.typography.bodyMedium)
+            if (zone.habitats.isNotEmpty()) {
+                Text("Habitats: ${zone.habitats.joinToString()}", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
 }
 
 @Composable
-fun ZoneItem(name: String, color: String?) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("Name: $name", style = MaterialTheme.typography.titleMedium)
-            Text("Color: $color", style = MaterialTheme.typography.bodyMedium)
-        }
+fun parseColor(hex: String?): Color {
+    return try {
+        Color(android.graphics.Color.parseColor("#$hex"))
+    } catch (e: Exception) {
+        MaterialTheme.colorScheme.surfaceVariant
     }
 }

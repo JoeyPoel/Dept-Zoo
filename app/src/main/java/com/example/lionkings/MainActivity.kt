@@ -15,16 +15,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
-                val viewModel: AnimalViewModel = viewModel()
-
-                AnimalScreen(
-                    viewModel = viewModel
-                )
-//                val viewModel: ZoneViewModel = viewModel()
+//                val viewModel: AnimalViewModel = viewModel()
 //
-//                ZoneScreen(
+//                AnimalScreen(
 //                    viewModel = viewModel
 //                )
+                val viewModel: ZoneViewModel = viewModel()
+
+                ZoneScreen(
+                    viewModel = viewModel
+                )
             }
         }
     }

@@ -68,7 +68,8 @@ class AnimalRepository {
         }
     }
 
-
+    // Use this function to view animal's detail page
+    // This will get the animal's information by matching his name to id
     suspend fun getAnimalByName(name: String): Animal? {
         return try {
             val animalDoc = _firestore.collection("Animals")

@@ -1,11 +1,9 @@
 package com.example.lionkings.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Animal
 import com.example.lionkings.repository.AnimalRepository
 import kotlinx.coroutines.launch
@@ -13,60 +11,51 @@ import kotlinx.coroutines.launch
 class AnimalViewModel : ViewModel() {
     private val repository = AnimalRepository()
 
-    val animals = mutableStateListOf<Animal>()
-    var isLoading by mutableStateOf(false)
+    var animalListState = mutableStateOf<Resource<List<Animal>>>(Resource.Empty())
         private set
 
-    var errorMessage by mutableStateOf<String?>(null)
+    var searchedAnimalState = mutableStateOf<Resource<Animal>>(Resource.Empty())
         private set
-
-    var searchedAnimal by mutableStateOf<Animal?>(null)
-
-    fun searchAnimalByName(name: String) {
-        viewModelScope.launch {
-            isLoading = true
-            errorMessage = null
-            searchedAnimal = null
-            try {
-                val result = repository.getAnimalByName(name)
-                searchedAnimal = result
-                if (result == null) {
-                    errorMessage = "Animal not found"
-                }
-            } catch (e: Exception) {
-                errorMessage = e.message
-            } finally {
-                isLoading = false
-            }
-        }
-    }
 
     fun loadAnimals() {
+        animalListState.value = Resource.Loading()
         viewModelScope.launch {
-            isLoading = true
-            errorMessage = null
             try {
                 val result = repository.getAllAnimals()
-                animals.clear()
-                animals.addAll(result)
+                if (result.isEmpty()) {
+                    animalListState.value = Resource.Empty()
+                } else {
+                    animalListState.value = Resource.Success(result)
+                }
             } catch (e: Exception) {
-                errorMessage = e.message
-            } finally {
-                isLoading = false
+                animalListState.value = Resource.Error(e.message)
             }
         }
     }
 
-    // Function to add animals
+    // Use this function to view animal's detail page
+    // This will get the animal's information by matching his name to id
+    fun searchAnimalByName(name: String) {
+        searchedAnimalState.value = Resource.Loading()
+        viewModelScope.launch {
+            try {
+                val result = repository.getAnimalByName(name)
+                if (result != null) {
+                    searchedAnimalState.value = Resource.Success(result)
+                } else {
+                    searchedAnimalState.value = Resource.Empty()
+                }
+            } catch (e: Exception) {
+                searchedAnimalState.value = Resource.Error(e.message)
+            }
+        }
+    }
+
     fun addAnimalsToFirestore() {
         viewModelScope.launch {
             try {
-                repository.addAnimals()  // Call the function to add animals
-                // Handle success, e.g., show a toast or update UI
-            } catch (e: Exception) {
-                // Handle error, e.g., show an error message
-            }
+                repository.addAnimals()
+            } catch (_: Exception) {}
         }
     }
 }
-
