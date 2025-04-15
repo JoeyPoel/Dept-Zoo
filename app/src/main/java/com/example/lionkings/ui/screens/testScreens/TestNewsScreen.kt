@@ -1,5 +1,6 @@
 package com.example.lionkings.ui.screens.testScreens
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +21,11 @@ import com.example.lionkings.viewmodel.NewsViewModel
 @Composable
 fun NewsScreen(viewModel: NewsViewModel) {
     LaunchedEffect(Unit) {
+        /**
+         * Enable to following line of code to insert dummy data into the firestore database.
+         */
         //viewModel.addDummyNewsToFirestore()
+
         viewModel.getAllNewsItems()
     }
 
@@ -51,7 +56,6 @@ fun NewsScreen(viewModel: NewsViewModel) {
                 Text(
                     text = newsResource.message ?: "Er is iets misgegaan bij het ophalen van de nieuwsberichten."
                 )
-
             }
             is Resource.Success -> {
                 val newsList = newsResource.data

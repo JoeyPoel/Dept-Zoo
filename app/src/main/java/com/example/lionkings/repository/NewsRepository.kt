@@ -19,6 +19,11 @@ class NewsRepository {
         return try {
             withTimeout(5_000) {
                 val snapshot = _newsCollection.orderBy("date", Query.Direction.DESCENDING).get().await()
+
+                if (snapshot.isEmpty) {
+                    return@withTimeout Resource.Empty()
+                }
+
                 val newsItems = snapshot.documents.mapNotNull { doc ->
                     val data = doc.data
                     if (data != null) {
