@@ -19,17 +19,12 @@ class ZoneViewModel : ViewModel() {
     fun getAllZones() {
         zoneState.value = Resource.Loading()
         viewModelScope.launch {
-            try {
-                val result = repository.getAllZones()
-                Log.d("ZoneViewModel", "getAllZones() returned: $result")
-                if (result.isNullOrEmpty()) {
-                    zoneState.value = Resource.Empty()
-                } else {
-                    zoneState.value = Resource.Success(result)
-                }
-            } catch (e: Exception) {
-                Log.e("ZoneViewModel", "Error in getAllZones(): ${e.message}", e)
-                zoneState.value = Resource.Error(e.message)
+            val result = repository.getAllZones()
+            Log.d("ZoneViewModel", "getAllZones() returned: $result")
+            if (result.isNullOrEmpty()) {
+                zoneState.value = Resource.Empty()
+            } else {
+                zoneState.value = Resource.Success(result)
             }
         }
     }
@@ -37,17 +32,12 @@ class ZoneViewModel : ViewModel() {
     fun getZoneByName(name: String) {
         zoneState.value = Resource.Loading()
         viewModelScope.launch {
-            try {
-                val result = repository.getZoneByName(name)
-                Log.d("ZoneViewModel", "getZoneByName(\"$name\") returned: $result")
-                if (result != null) {
-                    zoneState.value = Resource.Success(listOf(result))
-                } else {
-                    zoneState.value = Resource.Empty()
-                }
-            } catch (e: Exception) {
-                Log.e("ZoneViewModel", "Error in getZoneByName(): ${e.message}", e)
-                zoneState.value = Resource.Error(e.message)
+            val result = repository.getZoneByName(name)
+            Log.d("ZoneViewModel", "getZoneByName(\"$name\") returned: $result")
+            if (result != null) {
+                zoneState.value = Resource.Success(listOf(result))
+            } else {
+                zoneState.value = Resource.Empty()
             }
         }
     }

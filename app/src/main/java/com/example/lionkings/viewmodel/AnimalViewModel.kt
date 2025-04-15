@@ -20,15 +20,11 @@ class AnimalViewModel : ViewModel() {
     fun loadAnimals() {
         animalListState.value = Resource.Loading()
         viewModelScope.launch {
-            try {
-                val result = repository.getAllAnimals()
-                if (result.isEmpty()) {
-                    animalListState.value = Resource.Empty()
-                } else {
-                    animalListState.value = Resource.Success(result)
-                }
-            } catch (e: Exception) {
-                animalListState.value = Resource.Error(e.message)
+            val result = repository.getAllAnimals()
+            if (result.isEmpty()) {
+                animalListState.value = Resource.Empty()
+            } else {
+                animalListState.value = Resource.Success(result)
             }
         }
     }
@@ -38,24 +34,18 @@ class AnimalViewModel : ViewModel() {
     fun searchAnimalByName(name: String) {
         searchedAnimalState.value = Resource.Loading()
         viewModelScope.launch {
-            try {
-                val result = repository.getAnimalByName(name)
-                if (result != null) {
-                    searchedAnimalState.value = Resource.Success(result)
-                } else {
-                    searchedAnimalState.value = Resource.Empty()
-                }
-            } catch (e: Exception) {
-                searchedAnimalState.value = Resource.Error(e.message)
+            val result = repository.getAnimalByName(name)
+            if (result != null) {
+                searchedAnimalState.value = Resource.Success(result)
+            } else {
+                searchedAnimalState.value = Resource.Empty()
             }
         }
     }
 
     fun addAnimalsToFirestore() {
         viewModelScope.launch {
-            try {
-                repository.addAnimals()
-            } catch (_: Exception) {}
+            repository.addAnimals()
         }
     }
 }
