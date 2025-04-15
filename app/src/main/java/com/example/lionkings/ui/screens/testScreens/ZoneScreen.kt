@@ -1,4 +1,4 @@
-package com.example.lionkings.ui.screens
+package com.example.lionkings.ui.screens.testScreens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
