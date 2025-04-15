@@ -17,18 +17,17 @@ class AnimalRepository {
     suspend fun getAllAnimals(): List<Animal> {
         return try {
             val zoneDocs = _zonesDocument.get().await().documents
-
             val allAnimals = mutableListOf<Animal>()
 
             zoneDocs.mapNotNull { zoneDoc ->
                 val zoneName = zoneDoc.getString("name") ?: return@mapNotNull null
-                val zoneColor = zoneDoc.getString("color") ?: return@mapNotNull null
+                val zoneColor = zoneDoc.getString("color") ?: ""
                 val zone = Zone(zoneName, zoneColor)
 
                 val habitatDocs = _zonesDocument.document(zoneName)
                     .collection("Habitats").get().await().documents
 
-                val habitats = habitatDocs.mapNotNull { habitatDoc ->
+                habitatDocs.mapNotNull { habitatDoc ->
                     val habitatName = habitatDoc.getString("name") ?: return@mapNotNull null
                     val habitat = Habitat(habitatName, zone)
 
@@ -36,30 +35,18 @@ class AnimalRepository {
                         .collection("Habitats").document(habitatName)
                         .collection("Animals").get().await().documents
 
-                    val animals = animalDocs.mapNotNull { animalDoc ->
+                    animalDocs.mapNotNull { animalDoc ->
                         val name = animalDoc.getString("name") ?: return@mapNotNull null
-                        val desc = animalDoc.getString("description") ?: "No description"
-                        val image = animalDoc.getString("imageUrl") ?: ""
 
-                        val animalRef = _zonesDocument.document(zoneName)
-                            .collection("Habitats").document(habitatName)
-                            .collection("Animals").document(name)
+                        val animal = Animal(
+                            name = name,
+                            habitat = habitat,
+                        )
 
-                        val weight = getWeight(animalRef)
-                        val age = getRange(animalRef, "Age")
-                        val rest = getRange(animalRef, "DailyRestHours")
-
-                        val animal = Animal(name, habitat, desc, image, weight, age, rest)
                         allAnimals.add(animal)
                         animal
                     }
-
-                    habitat.animals = animals
-                    habitat
                 }
-
-                zone.habitats = habitats
-                zone
             }
 
             allAnimals
@@ -83,7 +70,7 @@ class AnimalRepository {
         return Range(minDoc.getDouble("value") ?: 0.0, maxDoc.getDouble("value") ?: 0.0)
     }
 
-    suspend fun addAnimals() {
+    fun addAnimals() {
         try {
             // Loop through each zone
             for (zone in AnimalDataBackup().zones) {
@@ -104,11 +91,11 @@ class AnimalRepository {
                             "description" to animal.description,
                             "imageUrl" to animal.imageUrl,
                             "weight" to mapOf(
-                                "male" to mapOf("min" to animal.weight.male.min, "max" to animal.weight.male.max),
-                                "female" to mapOf("min" to animal.weight.female.min, "max" to animal.weight.female.max)
+                                "male" to mapOf("min" to animal.weight?.male?.min, "max" to animal.weight?.male?.max),
+                                "female" to mapOf("min" to animal.weight?.female?.min, "max" to animal.weight?.female?.max)
                             ),
-                            "age" to mapOf("min" to animal.age.min, "max" to animal.age.max),
-                            "dailyRestHours" to mapOf("min" to animal.dailyRestHours.min, "max" to animal.dailyRestHours.max)
+                            "age" to mapOf("min" to animal.age?.min, "max" to animal.age?.max),
+                            "dailyRestHours" to mapOf("min" to animal.dailyRestHours?.min, "max" to animal.dailyRestHours?.max)
                         ))
                     }
                 }
