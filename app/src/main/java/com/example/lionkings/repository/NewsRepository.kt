@@ -5,6 +5,7 @@ import com.example.lionkings.data.model.News
 import com.example.lionkings.data.model.NewsCategory
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
 import java.util.Date
@@ -17,7 +18,7 @@ class NewsRepository {
     suspend fun getAllNewsItems(): Resource<List<News>> {
         return try {
             withTimeout(5_000) {
-                val snapshot = _newsCollection.get().await()
+                val snapshot = _newsCollection.orderBy("date", Query.Direction.DESCENDING).get().await()
                 val newsItems = snapshot.documents.mapNotNull { doc ->
                     val data = doc.data
                     if (data != null) {

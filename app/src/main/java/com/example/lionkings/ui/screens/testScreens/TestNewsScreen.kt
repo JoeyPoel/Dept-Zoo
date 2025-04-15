@@ -20,7 +20,7 @@ import com.example.lionkings.viewmodel.NewsViewModel
 @Composable
 fun NewsScreen(viewModel: NewsViewModel) {
     LaunchedEffect(Unit) {
-        // viewModel.addDummyNewsToFirestore()
+        //viewModel.addDummyNewsToFirestore()
         viewModel.getAllNewsItems()
     }
 
