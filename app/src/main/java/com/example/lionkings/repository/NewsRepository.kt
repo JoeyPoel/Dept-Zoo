@@ -23,7 +23,7 @@ class NewsRepository {
                 val date = doc.getDate("date") ?: Date()
 
                 // Voor nu animals null. Later kun je hier animalIds ophalen.
-                News(id, title, desc, image, null, category, date)
+                News(title, desc, image, null, category, date)
             }
         } catch (e: Exception) {
             throw Exception("Failed to load news: ${e.message}")
@@ -33,7 +33,6 @@ class NewsRepository {
     suspend fun addNews(news: News) {
         try {
             val doc = hashMapOf(
-                "id" to news.id,
                 "title" to news.title,
                 "description" to news.description,
                 "image" to news.image,

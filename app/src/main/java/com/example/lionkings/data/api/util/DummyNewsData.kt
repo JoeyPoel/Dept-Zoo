@@ -1,43 +1,45 @@
 package com.example.lionkings.data.api.util
 
+import com.example.lionkings.data.model.Animal
+import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.News
 import com.example.lionkings.data.model.NewsCategory
+import com.example.lionkings.repository.AnimalRepository
 import com.example.lionkings.repository.NewsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Date
 
 class DummyNewsData {
+    private val _animalRepository: AnimalRepository = AnimalRepository()
+
     suspend fun seed(newsRepository: NewsRepository) = withContext(Dispatchers.IO) {
-        val aarde = "Aarde"
-        val mol = "Mol"
-        val pinguin = "Pinguïn"
+        val lion: Animal? = _animalRepository.getAnimalByName("Leeuw")
+        val aarde: Animal? = _animalRepository.getAnimalByName("Aarde")
+        val pinguin: Animal? = _animalRepository.getAnimalByName("Pinguïn")
 
         val dummyNewsList = listOf(
             News(
-                id = 1,
                 title = "Nieuwe leeuw geboren!",
                 description = "In het savannegebied is vanochtend een leeuwenwelpje geboren.",
                 image = "https://example.com/images/leeuwtje.jpg",
-                animals = emptyList(),
+                animals = lion?.let { listOf(it) } ?: emptyList(),
                 category = NewsCategory.ANIMALS,
                 date = Date()
             ),
             News(
-                id = 2,
-                title = "Timon viert verjaardag",
-                description = "Onze favoriete stokstaartje Timon is vandaag 4 jaar geworden!",
+                title = "Planeet aarde viert verjaardag",
+                description = "Onze favoriete planeet Aarde is vandaag 4 jaar geworden!",
                 image = "https://example.com/images/timon.jpg",
-                animals = emptyList(),
+                animals = aarde?.let { listOf(it) } ?: emptyList(),
                 category = NewsCategory.ANIMALS,
                 date = Date()
             ),
             News(
-                id = 3,
-                title = "Nieuwe panda gearriveerd",
-                description = "Een jonge panda uit China is vandaag aangekomen in onze dierentuin.",
+                title = "Nieuwe pinguïn gearriveerd",
+                description = "Een jonge pinguïn uit de noordpool is vandaag aangekomen in onze dierentuin.",
                 image = "https://example.com/images/panda.jpg",
-                animals = emptyList(),
+                animals = pinguin?.let { listOf(it) } ?: emptyList(),
                 category = NewsCategory.ANIMALS,
                 date = Date()
             )
