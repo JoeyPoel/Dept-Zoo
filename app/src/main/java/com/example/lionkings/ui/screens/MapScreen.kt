@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,12 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.lionkings.R
@@ -56,6 +58,16 @@ import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 fun MapScreen(
     navController: NavHostController
 ) {
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    val focusRequester = remember { FocusRequester() }
+
+    val screenWidthPx = with(density) { configuration.screenWidthDp.dp.toPx() }
+    val screenHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
+
+    val mapWidth = 1000f
+    val mapHeight = 1000f
+
     var searchQuery by remember { mutableStateOf("") }
     var scale by remember { mutableStateOf(4f) }
     var offsetX by remember { mutableStateOf(0f) }
@@ -66,17 +78,29 @@ fun MapScreen(
             .fillMaxSize()
             .pointerInput(Unit) {
                 detectTransformGestures { _, pan, zoom, _ ->
-                    scale = (scale * zoom).coerceIn(1f, 8f)
-                    offsetX += pan.x
-                    offsetY += pan.y
+                    val newScale = (scale * zoom).coerceIn(1f, 8f)
+
+                    val scaledMapWidth = mapWidth * newScale
+                    val scaledMapHeight = mapHeight * newScale
+
+                    val maxOffsetX = maxOf((scaledMapWidth - screenWidthPx) / 2, 0f)
+                    val maxOffsetY = maxOf((scaledMapHeight - screenHeightPx) / 2, 0f)
+
+                    val newOffsetX = (offsetX + pan.x).coerceIn(-maxOffsetX, maxOffsetX)
+                    val newOffsetY = (offsetY + pan.y).coerceIn(-maxOffsetY, maxOffsetY)
+
+                    scale = newScale
+                    offsetX = newOffsetX
+                    offsetY = newOffsetY
                 }
             }
     ) {
-        // 🔽 Map Image
+        // Map Image
         Image(
             painter = painterResource(id = R.drawable.map_upscaled),
             contentDescription = "Zoo Map",
             modifier = Modifier
+                .align(Alignment.Center)
                 .graphicsLayer(
                     scaleX = scale,
                     scaleY = scale,
@@ -84,8 +108,7 @@ fun MapScreen(
                     translationY = offsetY
                 )
         )
-
-        // 🔽 Overlay UI
+        // Search Bar and Categories
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,7 +117,9 @@ fun MapScreen(
             SearchBarComponent(
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
+                onFocus = { navController.navigate(ZooScreens.Overview.route) },
                 onSearch = { /* do something */ },
+                focusRequester = focusRequester
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -103,13 +128,11 @@ fun MapScreen(
             CustomLazyRow(names = names)
         }
 
-        // 🔽 Zoom Buttons
         Column(
             modifier = Modifier
                 .padding(16.dp)
                 .align(Alignment.BottomEnd)
         ) {
-            // Zoom In Button
             Card(
                 shape = RoundedCornerShape(50),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
@@ -130,7 +153,6 @@ fun MapScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Zoom Out Button
             Card(
                 shape = RoundedCornerShape(50),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
@@ -142,7 +164,7 @@ fun MapScreen(
                         .size(56.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = Icons.Default.Remove,
                         contentDescription = "Zoom Out",
                         tint = Color.Black
                     )
