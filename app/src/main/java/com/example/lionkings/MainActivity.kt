@@ -16,6 +16,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.ZooScreens
 import com.example.lionkings.ui.theme.LionKingsTheme
@@ -53,6 +54,10 @@ fun NavigationHost(
         composable(ZooScreens.Map.route) {
             MapScreen(navController = navController)
         }
+        composable(ZooScreens.Overview.route) {
+            AnimalsOverviewScreen(navController = navController)
+        }
+
 
 }
 }
