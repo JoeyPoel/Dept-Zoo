@@ -1,5 +1,6 @@
 package com.example.lionkings
 
+import AnimalScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,7 +17,10 @@ import androidx.navigation.compose.rememberNavController
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.ZooScreens
+import com.example.lionkings.ui.screens.testScreens.ZoneScreen
 import com.example.lionkings.ui.theme.LionKingsTheme
+import com.example.lionkings.viewmodel.AnimalViewModel
+import com.example.lionkings.viewmodel.ZoneViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,7 +50,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.Map.route,
+        startDestination = ZooScreens.TestZoneScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(navController = navController)
@@ -54,7 +58,17 @@ fun NavigationHost(
         composable(ZooScreens.Overview.route) {
             AnimalsOverviewScreen(navController = navController)
         }
-
-
+        composable(ZooScreens.TestAnimalScreen.route) {
+            val viewModel = AnimalViewModel()
+            AnimalScreen(
+                viewModel = viewModel
+            )
+        }
+        composable(ZooScreens.TestZoneScreen.route) {
+            val viewModel = ZoneViewModel()
+            ZoneScreen(
+                viewModel = viewModel
+            )
+        }
 }
 }
