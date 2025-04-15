@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,9 +18,11 @@ import androidx.navigation.compose.rememberNavController
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.ZooScreens
+import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
 import com.example.lionkings.ui.theme.LionKingsTheme
 import com.example.lionkings.viewmodel.AnimalViewModel
+import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 
 class MainActivity : ComponentActivity() {
@@ -50,7 +53,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.TestZoneScreen.route,
+        startDestination = ZooScreens.TestNewsScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(navController = navController)
@@ -70,5 +73,11 @@ fun NavigationHost(
                 viewModel = viewModel
             )
         }
-}
+        composable(ZooScreens.TestNewsScreen.route) {
+            val viewModel: NewsViewModel = viewModel()
+            NewsScreen(
+                viewModel = viewModel
+            )
+        }
+    }
 }
