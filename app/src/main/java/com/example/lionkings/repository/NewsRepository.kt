@@ -8,13 +8,16 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
-import java.util.Date
 
 class NewsRepository {
     private val _firestore = FirebaseFirestore.getInstance()
     private val _newsCollection = _firestore.collection("News")
     private val _animalRepository = AnimalRepository()
 
+    /**
+     * Retrieves all news documents from the firestore collection "News".
+     * @author Rowen Zaal.
+     */
     suspend fun getAllNewsItems(): Resource<List<News>> {
         return try {
             withTimeout(5_000) {
@@ -60,6 +63,10 @@ class NewsRepository {
         }
     }
 
+    /**
+     * Adds a news document to the firestore database.
+     * @author Rowen Zaal.
+     */
     suspend fun addNewsItem(news: News) {
         try {
             val doc = hashMapOf(
@@ -72,7 +79,7 @@ class NewsRepository {
             )
             _newsCollection.add(doc).await()
         } catch (e: Exception) {
-            throw Exception("Failed to add news: ${e.message}")
+            throw Exception("Failed to add news item: ${e.message}")
         }
     }
 }

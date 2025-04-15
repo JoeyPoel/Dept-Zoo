@@ -1,7 +1,6 @@
 package com.example.lionkings.data.api.util
 
 import com.example.lionkings.data.model.Animal
-import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.News
 import com.example.lionkings.data.model.NewsCategory
 import com.example.lionkings.repository.AnimalRepository
@@ -13,6 +12,10 @@ import java.util.Date
 class DummyNewsData {
     private val _animalRepository: AnimalRepository = AnimalRepository()
 
+    /**
+     * This function creates a list of dummy news items and stores it into the firestore database.
+     * @author Rowen Zaal.
+     */
     suspend fun seed(newsRepository: NewsRepository) = withContext(Dispatchers.IO) {
         val lion: Animal? = _animalRepository.getAnimalByName("Leeuw")
         val aarde: Animal? = _animalRepository.getAnimalByName("Aarde")

@@ -20,12 +20,21 @@ class NewsViewModel(application: Application): AndroidViewModel(application) {
     val newsResource: LiveData<Resource<List<News>>>
         get() = _newsResource
 
+    /**
+     * Inserts dummy data into the firestore database.
+     * @note: On default this function will not be used.
+     * @author Rowen Zaal.
+     */
     fun addDummyNewsToFirestore() {
         viewModelScope.launch {
             _dummyNewsData.seed(_newsRepository)
         }
     }
 
+    /**
+     * Retrieves all news items from the NewsRepository.
+     * @author Rowen Zaal.
+     */
     fun getAllNewsItems() {
         _newsResource.value = Resource.Loading()
 
