@@ -8,7 +8,6 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withTimeout
 
 class NewsRepository {
     private val _firestore = FirebaseFirestore.getInstance()
@@ -21,45 +20,43 @@ class NewsRepository {
      */
     suspend fun getAllNewsItems(): Resource<List<News>> {
         return try {
-            withTimeout(5_000) {
-                val snapshot: QuerySnapshot = _newsCollection.orderBy("date", Query.Direction.DESCENDING).get().await()
+            val snapshot: QuerySnapshot = _newsCollection.orderBy("date", Query.Direction.DESCENDING).get().await()
 
-                if (snapshot.isEmpty) {
-                    return@withTimeout Resource.Empty()
-                }
-
-                val newsItems: List<News> = snapshot.documents.mapNotNull { doc ->
-                    val data = doc.data
-                    if (data != null) {
-                        val title = data["title"] as String
-                        val description = data["description"] as String
-                        val image = data["image"] as String
-                        val categoryStr = data["category"] as String
-                        val category = NewsCategory.valueOf(categoryStr)
-                        val timestamp = data["date"] as Timestamp
-                        val date = timestamp.toDate()
-
-                        val animalIds = (data["animalIds"] as? List<*>)
-                            ?.filterIsInstance<String>()
-                            ?: emptyList()
-
-                        val animals = animalIds.mapNotNull { animalId ->
-                            val result = _animalRepository.getAnimalByName(animalId)
-                            if (result is Resource.Success && result.data != null) result.data else null
-                        }
-
-                        News(
-                            title = title,
-                            description = description,
-                            image = image,
-                            animals = animals,
-                            category = category,
-                            date = date
-                        )
-                    } else null
-                }
-                Resource.Success(newsItems)
+            if (snapshot.isEmpty) {
+                return Resource.Empty()
             }
+
+            val newsItems: List<News> = snapshot.documents.mapNotNull { doc ->
+                val data = doc.data
+                if (data != null) {
+                    val title = data["title"] as String
+                    val description = data["description"] as String
+                    val image = data["image"] as String
+                    val categoryStr = data["category"] as String
+                    val category = NewsCategory.valueOf(categoryStr)
+                    val timestamp = data["date"] as Timestamp
+                    val date = timestamp.toDate()
+
+                    val animalIds = (data["animalIds"] as? List<*>)
+                        ?.filterIsInstance<String>()
+                        ?: emptyList()
+
+                    val animals = animalIds.mapNotNull { animalId ->
+                        val result = _animalRepository.getAnimalByName(animalId)
+                        if (result is Resource.Success && result.data != null) result.data else null
+                    }
+
+                    News(
+                        title = title,
+                        description = description,
+                        image = image,
+                        animals = animals,
+                        category = category,
+                        date = date
+                    )
+                } else null
+            }
+            Resource.Success(newsItems)
         } catch(e: Exception) {
             Resource.Error("Failed to load news items: ${e.message}")
         }
