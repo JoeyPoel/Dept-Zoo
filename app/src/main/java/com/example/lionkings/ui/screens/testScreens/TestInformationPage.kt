@@ -111,7 +111,7 @@ fun InformationCard(info: Information) {
             Text(text = info.description)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Link: ${info.link}",
+                text = info.link,
                 style = MaterialTheme.typography.bodyLarge.copy(color = Color.Blue)
             )
         }
