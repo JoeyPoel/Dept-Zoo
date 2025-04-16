@@ -4,5 +4,6 @@ enum class ZooScreens(val route: String) {
     Map("map"),
     Overview("overview"),
     TestAnimalScreen("testanimalscreen"),
-    TestZoneScreen("testzonescreen")
+    TestZoneScreen("testzonescreen"),
+    TestNewsScreen("testnewsscreen")
 }
