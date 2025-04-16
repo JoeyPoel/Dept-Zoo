@@ -85,21 +85,25 @@ class AnimalRepository {
                 .document(name) // Using the animal name as the document ID
                 .get().await()
 
-            if (animalDoc.exists()) {
-                val description = animalDoc.getString("description") ?: "No description"
-                val imageUrl = animalDoc.getString("imageUrl") ?: ""
+            val data = animalDoc.data
+            if (data != null) {
+                val name = data["name"] as String
+                val description = data["description"] as String
+                val imageUrl = data["imageUrl"] as String
 
-                val zoneName = animalDoc.getString("zoneName") ?: ""
-                val habitatName = animalDoc.getString("habitatName") ?: ""
+                val zoneName = data["zoneName"] as String
+                val habitatName = data["habitatName"] as String
 
-                val weightMaleMin = animalDoc.getDouble("weightMaleMin") ?: 0.0
-                val weightMaleMax = animalDoc.getDouble("weightMaleMax") ?: 0.0
-                val weightFemaleMin = animalDoc.getDouble("weightFemaleMin") ?: 0.0
-                val weightFemaleMax = animalDoc.getDouble("weightFemaleMax") ?: 0.0
-                val ageMin = animalDoc.getDouble("ageMin") ?: 0.0
-                val ageMax = animalDoc.getDouble("ageMax") ?: 0.0
-                val restMin = animalDoc.getDouble("restMin") ?: 0.0
-                val restMax = animalDoc.getDouble("restMax") ?: 0.0
+                val weightMaleMin = data["weightMaleMin"] as Double
+                val weightMaleMax = data["weightMaleMax"] as Double
+                val weightFemaleMin = data["weightFemaleMin"] as Double
+                val weightFemaleMax = data["weightFemaleMax"] as Double
+
+                val ageMin = data["ageMin"] as Double
+                val ageMax = data["ageMax"] as Double
+
+                val restMin = data["restMin"] as Double
+                val restMax = data["restMax"] as Double
 
                 // Create Range objects for weight and age
                 val weight = Weight(
@@ -124,8 +128,9 @@ class AnimalRepository {
                         dailyRestHours = dailyRestHours
                     )
                 )
+            } else {
+                Resource.Empty() // No animal found
             }
-            Resource.Empty() // No animal found
         } catch (e: Exception) {
             Resource.Error("Error fetching animal: ${e.message}")
         }
