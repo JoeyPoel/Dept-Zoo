@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +43,8 @@ import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 
 @Composable
 fun MapScreen(
-    navController: NavHostController
+    navController: NavHostController,
+    innerPadding: PaddingValues
 ) {
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
@@ -116,7 +118,10 @@ fun MapScreen(
 
         Column(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(
+                    bottom = innerPadding.calculateBottomPadding() + 32.dp,
+                    end = 24.dp
+                )
                 .align(Alignment.BottomEnd)
         ) {
             Card(
