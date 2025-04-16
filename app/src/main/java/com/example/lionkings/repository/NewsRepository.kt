@@ -12,7 +12,6 @@ import kotlinx.coroutines.tasks.await
 class NewsRepository {
     private val _firestore = FirebaseFirestore.getInstance()
     private val _newsCollection = _firestore.collection("News")
-    private val _animalRepository = AnimalRepository()
 
     /**
      * Retrieves all news documents from the firestore collection "News".
@@ -41,16 +40,11 @@ class NewsRepository {
                         ?.filterIsInstance<String>()
                         ?: emptyList()
 
-                    val animals = animalIds.mapNotNull { animalId ->
-                        val result = _animalRepository.getAnimalByName(animalId)
-                        if (result is Resource.Success && result.data != null) result.data else null
-                    }
-
                     News(
                         title = title,
                         description = description,
                         image = image,
-                        animals = animals,
+                        animalIds = animalIds,
                         category = category,
                         date = date
                     )
@@ -74,7 +68,7 @@ class NewsRepository {
                 "image" to news.image,
                 "category" to news.category.name,
                 "date" to news.date,
-                "animalIds" to news.animals?.map { it.name }
+                "animalIds" to news.animalIds
             )
             _newsCollection.add(doc).await()
         } catch (e: Exception) {
