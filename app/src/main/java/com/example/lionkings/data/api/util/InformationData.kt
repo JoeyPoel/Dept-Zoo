@@ -5,48 +5,34 @@ import com.example.lionkings.data.model.Information
 class InformationData {
 
     val artisInformationList = listOf(
-        // Tickets & Prices
+        // Tickets
         Information(
             category = "Tickets",
-            description = "Koop ARTIS- en museumtickets online.",
+            description = "Koop tickets voor ARTIS Park, het Groote Museum en Micropia.",
             iconName = "tickets",
             title = "Tickets & Prijzen",
             link = "https://www.artis.nl/nl/plan-je-bezoek/ticketprijzen"
         ),
         Information(
             category = "Tickets",
-            description = "Kaartjes voor volwassenen (13+).",
+            description = "Toegang tot het ARTIS Park – dieren, natuur en meer.",
             iconName = "tickets",
-            title = "Volwassenen Tickets",
-            link = "https://www.artis.nl/nl/plan-je-bezoek"
+            title = "ARTIS Park",
+            link = "https://www.artis.nl/nl/plan-je-bezoek/ticketprijzen"
         ),
         Information(
             category = "Tickets",
-            description = "Kaartjes voor kinderen (3–12 jaar).",
+            description = "Bezoek het GROOTE Museum en ontdek wat mensen verbindt.",
             iconName = "tickets",
-            title = "Kinderen Tickets",
-            link = "https://www.artis.nl/nl/plan-je-bezoek"
+            title = "GROOTE Museum",
+            link = "https://www.artis.nl/nl/plan-je-bezoek/ticketprijzen"
         ),
         Information(
             category = "Tickets",
-            description = "Gratis toegang voor kinderen (0–2 jaar).",
+            description = "Bekijk de onzichtbare wereld van micro-organismen bij Micropia.",
             iconName = "tickets",
-            title = "Gratis Kinderen Tickets",
-            link = "https://www.artis.nl/nl/plan-je-bezoek"
-        ),
-        Information(
-            category = "Tickets",
-            description = "Kortingen voor studenten.",
-            iconName = "tickets",
-            title = "Studenten Tickets",
-            link = "https://www.artis.nl/nl/plan-je-bezoek"
-        ),
-        Information(
-            category = "Tickets",
-            description = "Voor leden en ICOM-kaarthouders is de toegang gratis.",
-            iconName = "tickets",
-            title = "Gratis Toegang",
-            link = "https://www.artis.nl/nl/plan-je-bezoek"
+            title = "Micropia",
+            link = "https://www.artis.nl/nl/plan-je-bezoek/ticketprijzen"
         ),
 
         // Opening Hours
@@ -136,5 +122,4 @@ class InformationData {
             link = "https://www.artis.nl/nl/plan-je-bezoek/toegankelijkheid-parking"
         )
     )
-
 }
