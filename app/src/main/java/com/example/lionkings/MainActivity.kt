@@ -104,15 +104,15 @@ fun BottomNavBar(navController: NavHostController) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         val items = listOf(
-            Triple("Home", "home", ZooScreens.TestZoneScreen.route),
-            Triple("Kaart", "map", ZooScreens.Map.route),
-            Triple("Activiteiten", "agenda", ZooScreens.TestAnimalScreen.route),
-            Triple("Overige", "dots", ZooScreens.Overview.route)
+            ZooScreens.TestZoneScreen,
+            ZooScreens.Map,
+            ZooScreens.TestAnimalScreen,
+            ZooScreens.Overview
         )
 
-        items.forEach { (label, iconBaseName, route) ->
-            val selected = currentRoute == route
-            val iconName = if (selected) "${iconBaseName}_active" else "${iconBaseName}_normal"
+        items.forEach { screen ->
+            val selected = currentRoute == screen.route
+            val iconName = if (selected) "${screen.iconBaseName}_active" else "${screen.iconBaseName}_normal"
             val background = if (selected) Color.Black else Color.White
             val contentColor = if (selected) Color.White else Color.Black
 
@@ -120,7 +120,7 @@ fun BottomNavBar(navController: NavHostController) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clickable { navController.navigate(route) },
+                    .clickable { navController.navigate(screen.route) },
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -134,12 +134,12 @@ fun BottomNavBar(navController: NavHostController) {
                 ) {
                     Image(
                         painter = painterResource(id = getDrawableId(iconName)),
-                        contentDescription = label,
+                        contentDescription = screen.label,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.height(1.dp))
                     Text(
-                        text = label,
+                        text = screen.label,
                         color = contentColor,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
