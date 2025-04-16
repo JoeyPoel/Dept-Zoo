@@ -79,5 +79,11 @@ fun NavigationHost(
                 viewModel = viewModel
             )
         }
+        composable(ZooScreens.NewsListScreen.route) {
+            val viewModel = AnimalViewModel()
+            AnimalScreen(
+                viewModel = viewModel
+            )
+        }
     }
 }
