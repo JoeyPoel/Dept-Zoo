@@ -17,9 +17,9 @@ class DummyNewsData {
      * @author Rowen Zaal.
      */
     suspend fun seed(newsRepository: NewsRepository) = withContext(Dispatchers.IO) {
-        val lion: Animal? = _animalRepository.getAnimalByName("Leeuw")
-        val aarde: Animal? = _animalRepository.getAnimalByName("Aarde")
-        val pinguin: Animal? = _animalRepository.getAnimalByName("Pinguïn")
+        val lion: Animal? = _animalRepository.getAnimalByName("Leeuw").getOrNull()
+        val aarde: Animal? = _animalRepository.getAnimalByName("Aarde").getOrNull()
+        val pinguin: Animal? = _animalRepository.getAnimalByName("Pinguïn").getOrNull()
 
         val dummyNewsList = listOf(
             News(
