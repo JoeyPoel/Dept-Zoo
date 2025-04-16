@@ -1,5 +1,6 @@
 package com.example.lionkings.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -19,6 +20,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -82,18 +85,7 @@ fun MapScreen(
             }
     ) {
         // Map Image
-        Image(
-            painter = painterResource(id = R.drawable.map_upscaled),
-            contentDescription = "Zoo Map",
-            modifier = Modifier
-                .align(Alignment.Center)
-                .graphicsLayer(
-                    scaleX = scale,
-                    scaleY = scale,
-                    translationX = offsetX,
-                    translationY = offsetY
-                )
-        )
+        DrawableImage(iconName = "map_upscaled")
         // Search Bar and Categories
         Column(
             modifier = Modifier
@@ -159,3 +151,22 @@ fun MapScreen(
         }
     }
 }
+
+@Composable
+fun DrawableImage(iconName: String) {
+    val context = LocalContext.current
+    val imageResId = remember(iconName) {
+        context.resources.getIdentifier(iconName, "drawable", context.packageName)
+    }
+
+    if (imageResId != 0) {
+        Image(
+            painter = painterResource(id = imageResId),
+            contentDescription = iconName
+        )
+    } else {
+        Text("Image not found: $iconName")
+    }
+}
+
+
