@@ -100,7 +100,7 @@ fun MapScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 40.dp, start = 16.dp, end = 16.dp)
+                .padding(top = 40.dp)
         ) {
             SearchBarComponent(
                 query = searchQuery,

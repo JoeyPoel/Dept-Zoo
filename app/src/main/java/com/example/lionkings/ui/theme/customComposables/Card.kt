@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 fun CardItem(name: String) {
     Card(
         modifier = Modifier
-            .padding(8.dp)
+            .padding(0.dp)
             .fillMaxWidth()
             .height(40.dp),
         shape = RoundedCornerShape(13.dp),
