@@ -128,9 +128,7 @@ class AnimalRepository {
                         dailyRestHours = dailyRestHours
                     )
                 )
-            } else {
-                Resource.Empty() // No animal found
-            }
+            } else Resource.Empty() // No animal found
         } catch (e: Exception) {
             Resource.Error("Error fetching animal: ${e.message}")
         }
