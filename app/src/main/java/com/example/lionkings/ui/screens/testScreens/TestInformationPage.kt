@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,8 +24,9 @@ import com.example.lionkings.viewmodel.InformationViewModel
 
 @Composable
 fun InformationScreen(viewModel: InformationViewModel = viewModel()) {
-    val informationListResource = viewModel.informationList
-    val addInformationStatus = viewModel.addInformationStatus
+    val informationListResource = viewModel.informationList.observeAsState()
+    val addInformationStatus = viewModel.addInformationStatus.observeAsState()
+
 
     // Log the state of the information retrieval
     Log.d("InformationScreen", "Information list state: ${informationListResource.value}")

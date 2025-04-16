@@ -13,9 +13,9 @@ class InformationViewModel : ViewModel() {
     private val repository = InformationRepository()
 
     // LiveData to expose the data to the UI
-    var informationList = MutableLiveData<Resource<List<Information>>>()
+    var informationList = MutableLiveData<Resource<List<Information>>>(Resource.Empty())
         private set
-    var addInformationStatus = MutableLiveData<Resource<Unit>>()
+    var addInformationStatus = MutableLiveData<Resource<Unit>>(Resource.Empty())
         private set
 
     // Function to fetch all information from Firestore

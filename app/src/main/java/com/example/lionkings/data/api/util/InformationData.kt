@@ -11,7 +11,7 @@ class InformationData {
             description = "Koop ARTIS- en museumtickets online.",
             iconName = "tickets",
             title = "Tickets & Prijzen",
-            link = "https://www.artis.nl/nl/plan-je-bezoek"
+            link = "https://www.artis.nl/nl/plan-je-bezoek/ticketprijzen"
         ),
         Information(
             category = "Tickets",
@@ -55,7 +55,7 @@ class InformationData {
             description = "Bekijk de openingstijden van ARTIS en de musea.",
             iconName = "openingstijden",
             title = "Openingstijden",
-            link = "https://www.artis.nl/nl/plan-je-bezoek"
+            link = "https://www.artis.nl/nl/plan-je-bezoek/openingstijden"
         ),
 
         // Accessibility
