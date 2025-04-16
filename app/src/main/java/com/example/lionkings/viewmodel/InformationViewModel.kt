@@ -28,6 +28,15 @@ class InformationViewModel : ViewModel() {
         }
     }
 
+    fun getCategoryInformation(category: String) {
+        informationList.value = Resource.Loading()
+        viewModelScope.launch {
+            repository.getCategoryInformationFromFirebase(category) { resource ->
+                informationList.value = resource
+            }
+        }
+    }
+
     // Function to add a list of information to Firebase
     fun addInformationList(informationListToAdd: List<Information>) {
         addInformationStatus.value = Resource.Loading()

@@ -7,7 +7,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,21 +28,43 @@ fun InformationScreen(viewModel: InformationViewModel = viewModel()) {
     val informationListResource = viewModel.informationList.observeAsState()
     val addInformationStatus = viewModel.addInformationStatus.observeAsState()
 
+    var searchQuery by remember { mutableStateOf("") }
 
-    // Log the state of the information retrieval
-    Log.d("InformationScreen", "Information list state: ${informationListResource.value}")
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Search bar
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            label = { Text("Search by category") },
+            modifier = Modifier.fillMaxWidth()
+        )
 
-    // Display loading state or buttons
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        // Get and Add buttons
-        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.Center) {
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Buttons row: Get All, Search Category, Add Information
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
             Button(onClick = {
-                Log.d("InformationScreen", "Fetching information...")
+                Log.d("InformationScreen", "Fetching all information...")
                 viewModel.getAllInformation()
             }) {
-                Text("Get Information")
+                Text("Get All")
             }
-            Spacer(modifier = Modifier.width(16.dp))
+
+            Button(onClick = {
+                Log.d("InformationScreen", "Searching for category: $searchQuery")
+                viewModel.getCategoryInformation(searchQuery.trim())
+            }) {
+                Text("Search Category")
+            }
+
             Button(
                 onClick = {
                     Log.d("InformationScreen", "Adding information...")
@@ -50,48 +76,41 @@ fun InformationScreen(viewModel: InformationViewModel = viewModel()) {
             }
         }
 
-        // Display the list of information or loading/error message
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Display state of information list
         when (val result = informationListResource.value) {
             is Resource.Loading -> {
                 Text("Loading information...")
             }
             is Resource.Success -> {
-                Log.d("InformationScreen", "Successfully fetched information.")
-                LazyColumn(modifier = Modifier.padding(16.dp)) {
+                LazyColumn {
                     items(result.data ?: emptyList()) { info ->
                         InformationCard(info)
                     }
                 }
             }
             is Resource.Error -> {
-                Log.e("InformationScreen", "Error fetching information: ${result.message}")
                 Text("Error: ${result.message}")
             }
             is Resource.Empty -> {
-                Log.d("InformationScreen", "No information available.")
                 Text("No information available.")
             }
-            else -> {}
+            else -> { /* no-op */ }
         }
 
-        // Display the status of the add operation
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Display status of add operation
         when (val addResult = addInformationStatus.value) {
-            is Resource.Loading -> {
-                Log.d("InformationScreen", "Adding information in progress...")
-                Text("Adding information...")
-            }
-            is Resource.Success -> {
-                Log.d("InformationScreen", "Successfully added information.")
-                Text("Information added successfully")
-            }
-            is Resource.Error -> {
-                Log.e("InformationScreen", "Error adding information: ${addResult.message}")
-                Text("Error: ${addResult.message}")
-            }
-            else -> {}
+            is Resource.Loading -> Text("Adding information...")
+            is Resource.Success -> Text("Information added successfully")
+            is Resource.Error -> Text("Error: ${addResult.message}")
+            else -> { /* no-op */ }
         }
     }
 }
+
 
 @Composable
 fun InformationCard(info: Information) {

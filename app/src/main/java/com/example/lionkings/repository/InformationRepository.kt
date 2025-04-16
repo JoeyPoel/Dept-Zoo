@@ -34,4 +34,27 @@ class InformationRepository {
                 onResult(Resource.Error("Error fetching data"))
             }
     }
+
+    fun getCategoryInformationFromFirebase(
+        category: String,
+        onResult: (Resource<List<Information>>) -> Unit
+    ) {
+        onResult(Resource.Loading())
+        _informationCollection
+            .whereEqualTo("category", category)
+            .get()
+            .addOnSuccessListener { result ->
+                val informationList = result.mapNotNull { document ->
+                    document.toObject(Information::class.java)
+                }
+                if (informationList.isNotEmpty()) {
+                    onResult(Resource.Success(informationList))
+                } else {
+                    onResult(Resource.Empty())
+                }
+            }
+            .addOnFailureListener { exception ->
+                onResult(Resource.Error("Error fetching data: ${exception.message}"))
+            }
+    }
 }
