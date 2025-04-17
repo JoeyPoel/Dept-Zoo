@@ -78,4 +78,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 
     implementation("androidx.compose.material:material-icons-extended")
+
+    implementation ("com.mapbox.maps:android:11.11.0")
+    implementation ("com.mapbox.extension:maps-compose:11.11.0")
 }
