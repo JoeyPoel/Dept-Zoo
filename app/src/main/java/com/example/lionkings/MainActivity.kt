@@ -53,7 +53,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.TestNewsScreen.route,
+        startDestination = ZooScreens.Map.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(navController = navController)
