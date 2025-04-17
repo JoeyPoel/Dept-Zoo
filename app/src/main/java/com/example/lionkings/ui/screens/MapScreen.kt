@@ -29,82 +29,96 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavHostController
 import com.example.lionkings.R
 import com.example.lionkings.ui.theme.customComposables.CustomLazyRow
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
+import com.mapbox.geojson.Point
+import com.mapbox.maps.CameraOptions
+import com.mapbox.maps.MapView
+import com.mapbox.maps.Style
+import com.mapbox.maps.extension.style.layers.addLayer
+import com.mapbox.maps.extension.style.layers.generated.RasterLayer
+import com.mapbox.maps.extension.style.sources.addSource
+import com.mapbox.maps.extension.style.sources.generated.ImageSource
 
 
 @Composable
-fun MapScreen(
-    navController: NavHostController
-) {
-    val configuration = LocalConfiguration.current
-    val density = LocalDensity.current
-    val focusRequester = remember { FocusRequester() }
+fun MapScreen(navController: NavHostController) {
+    val context = LocalContext.current
 
-    val screenWidthPx = with(density) { configuration.screenWidthDp.dp.toPx() }
-    val screenHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
+    val mapView = remember { MapView(context) }
 
-    val mapWidth = 1000f
-    val mapHeight = 1000f
+    var zoomLevel by remember { mutableStateOf(16.0) }
 
-    var searchQuery by remember { mutableStateOf("") }
-    var scale by remember { mutableStateOf(4f) }
-    var offsetX by remember { mutableStateOf(0f) }
-    var offsetY by remember { mutableStateOf(0f) }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    val newScale = (scale * zoom).coerceIn(1f, 8f)
-
-                    val scaledMapWidth = mapWidth * newScale
-                    val scaledMapHeight = mapHeight * newScale
-
-                    val maxOffsetX = maxOf((scaledMapWidth - screenWidthPx) / 2, 0f)
-                    val maxOffsetY = maxOf((scaledMapHeight - screenHeightPx) / 2, 0f)
-
-                    val newOffsetX = (offsetX + pan.x).coerceIn(-maxOffsetX, maxOffsetX)
-                    val newOffsetY = (offsetY + pan.y).coerceIn(-maxOffsetY, maxOffsetY)
-
-                    scale = newScale
-                    offsetX = newOffsetX
-                    offsetY = newOffsetY
-                }
-            }
-    ) {
-        // Map Image
-        Image(
-            painter = painterResource(id = R.drawable.map_upscaled),
-            contentDescription = "Zoo Map",
-            modifier = Modifier
-                .align(Alignment.Center)
-                .graphicsLayer(
-                    scaleX = scale,
-                    scaleY = scale,
-                    translationX = offsetX,
-                    translationY = offsetY
-                )
+    // Update map camera zoom
+    fun updateZoom(newZoom: Double) {
+        zoomLevel = newZoom
+        mapView.getMapboxMap().setCamera(
+            CameraOptions.Builder()
+                .zoom(zoomLevel)
+                .build()
         )
-        // Search Bar and Categories
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AndroidView(
+            factory = {
+                mapView.apply {
+                    getMapboxMap().loadStyle(Style.LIGHT) { style ->
+                        getMapboxMap().setCamera(
+                            CameraOptions.Builder()
+                                .center(Point.fromLngLat(4.915, 52.366))
+                                .zoom(zoomLevel)
+                                .bearing(30.0)
+                                .build()
+                        )
+                        val imageSource = ImageSource.Builder("overlay-image")
+                            .coordinates(
+                                listOf(
+                                    listOf(4.913855, 52.368831),
+                                    listOf(4.922390, 52.365985),
+                                    listOf(4.919085, 52.363559),
+                                    listOf(4.911549, 52.366361)
+                                )
+                            )
+                            .url("https://i.imgur.com/DYghSsm_d.webp?maxwidth=760&fidelity=grand")
+                            .build()
+
+                        style.addSource(imageSource)
+
+                        val rasterLayer = RasterLayer("image-layer", "overlay-image").apply {
+                            rasterOpacity(0.8)
+                        }
+
+                        style.addLayer(rasterLayer)
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 40.dp, start = 16.dp, end = 16.dp)
+                .padding(top = 40.dp)
         ) {
+            val focusRequester = remember { FocusRequester() }
+            var searchQuery by remember { mutableStateOf("") }
+
             SearchBarComponent(
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
                 onFocus = { navController.navigate(ZooScreens.Overview.route) },
-                onSearch = { /* do something */ },
+                onSearch = { /* handle search */ },
                 focusRequester = focusRequester
             )
 
@@ -119,43 +133,38 @@ fun MapScreen(
                 .padding(16.dp)
                 .align(Alignment.BottomEnd)
         ) {
-            Card(
-                shape = RoundedCornerShape(50),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            ) {
-                IconButton(
-                    onClick = { scale = (scale * 1.25f).coerceIn(1f, 8f) },
-                    modifier = Modifier
-                        .background(Color.White)
-                        .size(56.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Zoom In",
-                        tint = Color.Black
-                    )
-                }
-            }
+            ZoomButton(
+                onClick = { updateZoom(zoomLevel + 0.5) },
+                icon = Icons.Default.Add
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Card(
-                shape = RoundedCornerShape(50),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            ) {
-                IconButton(
-                    onClick = { scale = (scale / 1.25f).coerceIn(1f, 8f) },
-                    modifier = Modifier
-                        .background(Color.White)
-                        .size(56.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Remove,
-                        contentDescription = "Zoom Out",
-                        tint = Color.Black
-                    )
-                }
-            }
+            ZoomButton(
+                onClick = { updateZoom(zoomLevel - 0.5) },
+                icon = Icons.Default.Remove
+            )
+        }
+    }
+}
+
+@Composable
+fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
+    Card(
+        shape = RoundedCornerShape(50),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        IconButton(
+            onClick = onClick,
+            modifier = Modifier
+                .background(Color.White)
+                .size(56.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = Color.Black
+            )
         }
     }
 }
