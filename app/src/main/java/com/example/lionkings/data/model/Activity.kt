@@ -3,11 +3,11 @@ package com.example.lionkings.data.model
 import com.google.firebase.Timestamp
 
 data class Activity(
-    override val title: String,
-    override val description: String,
-    override val image: String,
+    override val title: String = "",
+    override val description: String = "",
+    override val image: String = "",
     override val animalIds: List<String>? = null,
-    val category: ActivityCategory,
-    val startTime: Timestamp,
-    val durationInMinutes: Int
+    val category: ActivityCategory = ActivityCategory.GENERAL,
+    val dateTime: Timestamp = Timestamp.now(),
+    val durationInMinutes: Int = 0
 ): Item(title, description, image, animalIds)
