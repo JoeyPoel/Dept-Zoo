@@ -1,9 +1,10 @@
 package com.example.lionkings.ui.theme.customComposables
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,11 +22,15 @@ fun CustomLazyRow(names: List<String>) {
             .fillMaxWidth()
 
     ) {
-        items(names) { name ->
-            CardItem(name)
+        itemsIndexed(names) { index, name ->
+            val startPadding = if (index == 0) 16.dp else 8.dp
+            val endPadding = if (index == names.lastIndex) 16.dp else 8.dp
+            Box(
+                modifier = Modifier.padding(start = startPadding, end = endPadding)
+            ) {
+                CardItem(name)
+            }
         }
-
     }
-
 }
 

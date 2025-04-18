@@ -4,5 +4,5 @@ abstract class Item (
     open val title: String,
     open val description: String,
     open val image: String,
-    open val animals: List<Animal>? = null
+    open val animalIds: List<String>? = null
 )

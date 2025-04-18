@@ -6,13 +6,12 @@ import com.example.lionkings.data.model.NewsCategory
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withTimeout
 
 class NewsRepository {
     private val _firestore = FirebaseFirestore.getInstance()
     private val _newsCollection = _firestore.collection("News")
-    private val _animalRepository = AnimalRepository()
 
     /**
      * Retrieves all news documents from the firestore collection "News".
@@ -20,44 +19,38 @@ class NewsRepository {
      */
     suspend fun getAllNewsItems(): Resource<List<News>> {
         return try {
-            withTimeout(5_000) {
-                val snapshot = _newsCollection.orderBy("date", Query.Direction.DESCENDING).get().await()
+            val snapshot: QuerySnapshot = _newsCollection.orderBy("date", Query.Direction.DESCENDING).get().await()
 
-                if (snapshot.isEmpty) {
-                    return@withTimeout Resource.Empty()
-                }
-
-                val newsItems = snapshot.documents.mapNotNull { doc ->
-                    val data = doc.data
-                    if (data != null) {
-                        val title = data["title"] as String
-                        val description = data["description"] as String
-                        val image = data["image"] as String
-                        val categoryStr = data["category"] as String
-                        val category = NewsCategory.valueOf(categoryStr)
-                        val timestamp = data["date"] as Timestamp
-                        val date = timestamp.toDate()
-
-                        val animalIds = (data["animalIds"] as? List<*>)
-                            ?.filterIsInstance<String>()
-                            ?: emptyList()
-
-                        val animals = animalIds.mapNotNull { animalId ->
-                            _animalRepository.getAnimalByName(animalId)
-                        }
-
-                        News(
-                            title = title,
-                            description = description,
-                            image = image,
-                            animals = animals,
-                            category = category,
-                            date = date
-                        )
-                    } else null
-                }
-                Resource.Success(newsItems)
+            if (snapshot.isEmpty) {
+                return Resource.Empty()
             }
+
+            val newsItems: List<News> = snapshot.documents.mapNotNull { doc ->
+                val data = doc.data
+                if (data != null) {
+                    val title = data["title"] as String
+                    val description = data["description"] as String
+                    val image = data["image"] as String
+                    val categoryStr = data["category"] as String
+                    val category = NewsCategory.valueOf(categoryStr)
+                    val timestamp = data["date"] as Timestamp
+                    val date = timestamp.toDate()
+
+                    val animalIds = (data["animalIds"] as? List<*>)
+                        ?.filterIsInstance<String>()
+                        ?: emptyList()
+
+                    News(
+                        title = title,
+                        description = description,
+                        image = image,
+                        animalIds = animalIds,
+                        category = category,
+                        date = date
+                    )
+                } else null
+            }
+            Resource.Success(newsItems)
         } catch(e: Exception) {
             Resource.Error("Failed to load news items: ${e.message}")
         }
@@ -75,7 +68,7 @@ class NewsRepository {
                 "image" to news.image,
                 "category" to news.category.name,
                 "date" to news.date,
-                "animalIds" to news.animals?.map { it.name }
+                "animalIds" to news.animalIds
             )
             _newsCollection.add(doc).await()
         } catch (e: Exception) {
