@@ -1,6 +1,5 @@
 package com.example.lionkings.ui.screens.testScreens
 
-import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,7 +66,7 @@ fun NewsScreen(viewModel: NewsViewModel) {
                             append("Beschrijving: ${newsItem.description}\n")
                             append("Categorie: ${newsItem.category}\n")
                             append("Datum: ${newsItem.date}\n")
-                            append("Dieren: ${newsItem.animals?.joinToString { it.name } ?: "Geen"}\n")
+                            append("Dieren: ${newsItem.animalIds?.joinToString { it } ?: "Geen"}\n")
                             append("\n")
                         }
                     )

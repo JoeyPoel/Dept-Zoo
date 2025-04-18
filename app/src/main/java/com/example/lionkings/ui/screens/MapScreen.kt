@@ -1,10 +1,12 @@
 package com.example.lionkings.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +21,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -42,7 +46,8 @@ import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 
 @Composable
 fun MapScreen(
-    navController: NavHostController
+    navController: NavHostController,
+    innerPadding: PaddingValues
 ) {
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
@@ -98,7 +103,7 @@ fun MapScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 40.dp, start = 16.dp, end = 16.dp)
+                .padding(top = 40.dp)
         ) {
             SearchBarComponent(
                 query = searchQuery,
@@ -116,7 +121,10 @@ fun MapScreen(
 
         Column(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(
+                    bottom = innerPadding.calculateBottomPadding() + 32.dp,
+                    end = 24.dp
+                )
                 .align(Alignment.BottomEnd)
         ) {
             Card(
@@ -159,3 +167,5 @@ fun MapScreen(
         }
     }
 }
+
+

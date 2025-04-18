@@ -1,6 +1,5 @@
 package com.example.lionkings.viewmodel
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,29 +15,22 @@ class ZoneViewModel : ViewModel() {
     var zoneState = mutableStateOf<Resource<List<Zone>>>(Resource.Empty())
         private set
 
+    var zoneByName = mutableStateOf<Resource<Zone>>(Resource.Empty())
+        private set
+
     fun getAllZones() {
         zoneState.value = Resource.Loading()
+
         viewModelScope.launch {
-            val result = repository.getAllZones()
-            Log.d("ZoneViewModel", "getAllZones() returned: $result")
-            if (result.isNullOrEmpty()) {
-                zoneState.value = Resource.Empty()
-            } else {
-                zoneState.value = Resource.Success(result)
-            }
+            zoneState.value = repository.getAllZones()
         }
     }
 
     fun getZoneByName(name: String) {
-        zoneState.value = Resource.Loading()
+        zoneByName.value = Resource.Loading()
+
         viewModelScope.launch {
-            val result = repository.getZoneByName(name)
-            Log.d("ZoneViewModel", "getZoneByName(\"$name\") returned: $result")
-            if (result != null) {
-                zoneState.value = Resource.Success(listOf(result))
-            } else {
-                zoneState.value = Resource.Empty()
-            }
+            zoneByName.value = repository.getZoneByName(name)
         }
     }
 }
