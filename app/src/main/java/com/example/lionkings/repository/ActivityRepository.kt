@@ -36,7 +36,7 @@ class ActivityRepository {
     }
 
     /**
-     * Adds a activity document to the firestore database.
+     * Adds an activity document to the firestore database.
      * @author Rowen Zaal.
      */
     suspend fun addActivityItem(activity: Activity): Resource<Unit> {
