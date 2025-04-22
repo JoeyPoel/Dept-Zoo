@@ -1,0 +1,45 @@
+package com.example.lionkings.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import com.example.lionkings.data.api.util.DummyActivityData
+import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.model.Activity
+import com.example.lionkings.repository.ActivityRepository
+import kotlinx.coroutines.launch
+
+class ActivityViewModel(application: Application): AndroidViewModel(application) {
+    private val _activityRepository = ActivityRepository()
+    private val _dummyActivityData = DummyActivityData()
+
+    private val _activityResource: MutableLiveData<Resource<List<Activity>>> = MutableLiveData(Resource.Empty())
+
+    val activityResource: LiveData<Resource<List<Activity>>>
+        get() = _activityResource
+
+    /**
+     * Inserts dummy data into the firestore database.
+     * @note: On default this function will not be used.
+     * @author Rowen Zaal.
+     */
+    fun addDummyActivitiesToFirestore() {
+        viewModelScope.launch {
+            _dummyActivityData.seed(_activityRepository)
+        }
+    }
+
+    /**
+     * Retrieves all activities from the ActivityRepository.
+     * @author Rowen Zaal.
+     */
+    fun getAllNewsItems() {
+        _activityResource.value = Resource.Loading()
+
+        viewModelScope.launch {
+            _activityResource.value = _activityRepository.getAllActivityItems()
+        }
+    }
+}
