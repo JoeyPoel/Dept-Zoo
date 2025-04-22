@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Lion Kings</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_map">Kaart</string>
+    <string name="nav_agenda">Activiteiten</string>
+    <string name="nav_overview">Overige</string>
 </resources>
