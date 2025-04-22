@@ -1,10 +1,12 @@
 package com.example.lionkings.repository
 
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.api.util.getStartAndEndOfDay
 import com.example.lionkings.data.model.Activity
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.tasks.await
+import java.util.Date
 
 class ActivityRepository {
     private val _firestore = FirebaseFirestore.getInstance()
@@ -16,7 +18,10 @@ class ActivityRepository {
      */
     suspend fun getAllActivityItems(): Resource<List<Activity>> {
         return try {
-            val snapshot: QuerySnapshot = _activityCollection.orderBy("dateTime").get().await()
+            val snapshot: QuerySnapshot = _activityCollection
+                .orderBy("dateTime")
+                .get()
+                .await()
 
             val activities: List<Activity> = snapshot.toObjects(Activity::class.java)
 
@@ -27,6 +32,33 @@ class ActivityRepository {
             Resource.Success(activities)
         } catch(e: Exception) {
             Resource.Error("Failed to load activities: ${e.message}")
+        }
+    }
+
+    /**
+     * Retrieves all activity documents by a specific date from the firestore collection "Activities".
+     * @author Rowen Zaal.
+     */
+    suspend fun getActivityItemsByDate(date: Date): Resource<List<Activity>> {
+        return try {
+            val dateRange: Pair<Date, Date> = getStartAndEndOfDay(date)
+
+            val snapshot: QuerySnapshot = _activityCollection
+                .whereGreaterThanOrEqualTo("dateTime", dateRange.first)
+                .whereLessThan("dateTime", dateRange.second)
+                .orderBy("dateTime")
+                .get()
+                .await()
+
+            val activities: List<Activity> = snapshot.toObjects(Activity::class.java)
+
+            if (activities.isEmpty()) {
+                return Resource.Empty()
+            }
+
+            Resource.Success(activities)
+        } catch(e: Exception) {
+            Resource.Error("Failed to load activities by date: ${e.message}")
         }
     }
 

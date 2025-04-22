@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.api.util.createDate
 import com.example.lionkings.data.model.Activity
 import com.example.lionkings.viewmodel.ActivityViewModel
 
@@ -25,7 +26,10 @@ fun ActivityScreen(viewModel: ActivityViewModel) {
          */
         //viewModel.addDummyActivitiesToFirestore()
 
-        viewModel.getAllActivityItems()
+        //viewModel.getAllActivityItems()
+
+        val date = createDate(2026, 3, 3)
+        viewModel.getActivityItemsByDate(date)
     }
 
     val activityResource: Resource<List<Activity>> = viewModel.activityResource.observeAsState(Resource.Empty()).value
