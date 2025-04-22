@@ -73,8 +73,8 @@ fun MapScreen(navController: NavHostController) {
         AndroidView(
             factory = {
                 mapView.apply {
-                    getMapboxMap().loadStyle(Style.LIGHT) { style ->
-                        getMapboxMap().setCamera(
+                    mapboxMap.loadStyle(Style.STANDARD_EXPERIMENTAL) { style ->
+                        mapboxMap.setCamera(
                             CameraOptions.Builder()
                                 .center(Point.fromLngLat(4.915, 52.366))
                                 .zoom(zoomLevel)
@@ -84,10 +84,10 @@ fun MapScreen(navController: NavHostController) {
                         val imageSource = ImageSource.Builder("overlay-image")
                             .coordinates(
                                 listOf(
-                                    listOf(4.913855, 52.368831),
-                                    listOf(4.922390, 52.365985),
-                                    listOf(4.919085, 52.363559),
-                                    listOf(4.911549, 52.366361)
+                                    listOf(4.913762, 52.369436), //left top
+                                    listOf(4.923325, 52.366162), // right top
+                                    listOf(4.920110, 52.362983), //right under
+                                    listOf(4.9108551681502135, 52.366282759938436) // left under 52.366282759938436, 4.9108551681502135
                                 )
                             )
                             .url("https://i.imgur.com/DYghSsm_d.webp?maxwidth=760&fidelity=grand")
