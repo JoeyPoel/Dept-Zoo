@@ -18,10 +18,6 @@ class ActivityRepository {
         return try {
             val snapshot: QuerySnapshot = _activityCollection.orderBy("dateTime").get().await()
 
-            if (snapshot.isEmpty) {
-                return Resource.Empty()
-            }
-
             val activities: List<Activity> = snapshot.toObjects(Activity::class.java)
 
             if (activities.isEmpty()) {
