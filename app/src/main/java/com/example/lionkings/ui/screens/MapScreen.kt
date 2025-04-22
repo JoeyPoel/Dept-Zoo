@@ -1,12 +1,13 @@
 package com.example.lionkings.ui.screens
 
-import androidx.annotation.DrawableRes
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,84 +32,126 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavHostController
 import com.example.lionkings.R
 import com.example.lionkings.ui.theme.customComposables.CustomLazyRow
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
+import com.mapbox.geojson.Point
+import com.mapbox.maps.CameraOptions
+import com.mapbox.maps.MapView
+import com.mapbox.maps.Style
+import com.mapbox.maps.extension.style.layers.addLayer
+import com.mapbox.maps.extension.style.layers.generated.RasterLayer
+import com.mapbox.maps.extension.style.sources.addSource
+import com.mapbox.maps.extension.style.sources.generated.ImageSource
+import com.mapbox.maps.plugin.annotation.annotations
+import com.mapbox.maps.plugin.annotation.generated.PointAnnotationOptions
+import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
 
 
 @Composable
-fun MapScreen(
-    navController: NavHostController,
-    innerPadding: PaddingValues
-) {
-    val configuration = LocalConfiguration.current
-    val density = LocalDensity.current
-    val focusRequester = remember { FocusRequester() }
+fun MapScreen(navController: NavHostController) {
+    val context = LocalContext.current
 
-    val screenWidthPx = with(density) { configuration.screenWidthDp.dp.toPx() }
-    val screenHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
+    val mapView = remember { MapView(context) }
 
-    val mapWidth = 1000f
-    val mapHeight = 1000f
+    var zoomLevel by remember { mutableStateOf(16.0) }
 
-    var searchQuery by remember { mutableStateOf("") }
-    var scale by remember { mutableStateOf(4f) }
-    var offsetX by remember { mutableStateOf(0f) }
-    var offsetY by remember { mutableStateOf(0f) }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    val newScale = (scale * zoom).coerceIn(1f, 8f)
-
-                    val scaledMapWidth = mapWidth * newScale
-                    val scaledMapHeight = mapHeight * newScale
-
-                    val maxOffsetX = maxOf((scaledMapWidth - screenWidthPx) / 2, 0f)
-                    val maxOffsetY = maxOf((scaledMapHeight - screenHeightPx) / 2, 0f)
-
-                    val newOffsetX = (offsetX + pan.x).coerceIn(-maxOffsetX, maxOffsetX)
-                    val newOffsetY = (offsetY + pan.y).coerceIn(-maxOffsetY, maxOffsetY)
-
-                    scale = newScale
-                    offsetX = newOffsetX
-                    offsetY = newOffsetY
-                }
-            }
-    ) {
-        // Map Image
-        Image(
-            painter = painterResource(id = R.drawable.map_upscaled),
-            contentDescription = "Zoo Map",
-            modifier = Modifier
-                .align(Alignment.Center)
-                .graphicsLayer(
-                    scaleX = scale,
-                    scaleY = scale,
-                    translationX = offsetX,
-                    translationY = offsetY
-                )
+    // Update map camera zoom
+    fun updateZoom(newZoom: Double) {
+        zoomLevel = newZoom
+        mapView.mapboxMap.setCamera(
+            CameraOptions.Builder()
+                .zoom(zoomLevel)
+                .build()
         )
-        // Search Bar and Categories
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AndroidView(
+            factory = {
+                mapView.apply {
+                    mapboxMap.loadStyle(Style.STANDARD_EXPERIMENTAL) { style ->
+                        mapboxMap.setCamera(
+                            CameraOptions.Builder()
+                                .center(Point.fromLngLat(4.915, 52.366))
+                                .zoom(zoomLevel)
+                                .bearing(30.0)
+                                .build()
+                        )
+                        val imageSource = ImageSource.Builder("overlay-image")
+                            .coordinates(
+                                listOf(
+                                    listOf(4.913762, 52.369436), //left top
+                                    listOf(4.923325, 52.366162), // right top
+                                    listOf(4.920110, 52.362983), //right under
+                                    listOf(4.9108551681502135, 52.366282759938436) // left under 52.366282759938436, 4.9108551681502135
+                                )
+                            )
+                            .url("https://i.imgur.com/DYghSsm_d.webp?maxwidth=760&fidelity=grand")
+                            .build()
+
+                        style.addSource(imageSource)
+
+                        val rasterLayer = RasterLayer("image-layer", "overlay-image").apply {
+                            rasterOpacity(0.8)
+                        }
+
+                        style.addLayer(rasterLayer)
+
+
+
+                        val drawable = context.getDrawable(R.drawable.map_marker)
+                        val bitmap = drawable?.let {
+                            val width = it.intrinsicWidth
+                            val height = it.intrinsicHeight
+                            it.setBounds(0, 0, width, height)
+                            val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                            val canvas = android.graphics.Canvas(bmp)
+                            it.draw(canvas)
+                            bmp
+                        }
+
+                        val annotationApi = mapView.annotations
+                        val pointAnnotationManager = annotationApi.createPointAnnotationManager()
+
+                        if (bitmap != null) {
+                            val pointAnnotationOptions = PointAnnotationOptions()
+                                .withPoint(Point.fromLngLat(  4.920269, 52.366085)) //52.36635175345521, 4.919032085035042
+                                .withIconImage(bitmap)
+
+                            pointAnnotationManager.create(pointAnnotationOptions)
+                        } else {
+                            Log.e("MapScreen", "Failed to decode marker drawable!")
+                        }
+
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 40.dp)
         ) {
+            val focusRequester = remember { FocusRequester() }
+            var searchQuery by remember { mutableStateOf("") }
+
             SearchBarComponent(
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
                 onFocus = { navController.navigate(ZooScreens.Overview.route) },
-                onSearch = { /* do something */ },
+                onSearch = { /* handle search */ },
                 focusRequester = focusRequester
             )
 
@@ -121,51 +163,41 @@ fun MapScreen(
 
         Column(
             modifier = Modifier
-                .padding(
-                    bottom = innerPadding.calculateBottomPadding() + 32.dp,
-                    end = 24.dp
-                )
+                .padding(16.dp)
                 .align(Alignment.BottomEnd)
         ) {
-            Card(
-                shape = RoundedCornerShape(50),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            ) {
-                IconButton(
-                    onClick = { scale = (scale * 1.25f).coerceIn(1f, 8f) },
-                    modifier = Modifier
-                        .background(Color.White)
-                        .size(56.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Zoom In",
-                        tint = Color.Black
-                    )
-                }
-            }
+            ZoomButton(
+                onClick = { updateZoom(zoomLevel + 0.5) },
+                icon = Icons.Default.Add
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Card(
-                shape = RoundedCornerShape(50),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            ) {
-                IconButton(
-                    onClick = { scale = (scale / 1.25f).coerceIn(1f, 8f) },
-                    modifier = Modifier
-                        .background(Color.White)
-                        .size(56.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Remove,
-                        contentDescription = "Zoom Out",
-                        tint = Color.Black
-                    )
-                }
-            }
+            ZoomButton(
+                onClick = { updateZoom(zoomLevel - 0.5) },
+                icon = Icons.Default.Remove
+            )
         }
     }
 }
 
-
+@Composable
+fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
+    Card(
+        shape = RoundedCornerShape(50),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        IconButton(
+            onClick = onClick,
+            modifier = Modifier
+                .background(Color.White)
+                .size(56.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = Color.Black
+            )
+        }
+    }
+}
