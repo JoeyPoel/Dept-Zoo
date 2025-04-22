@@ -35,7 +35,7 @@ class ActivityViewModel(application: Application): AndroidViewModel(application)
      * Retrieves all activities from the ActivityRepository.
      * @author Rowen Zaal.
      */
-    fun getAllNewsItems() {
+    fun getAllActivityItems() {
         _activityResource.value = Resource.Loading()
 
         viewModelScope.launch {

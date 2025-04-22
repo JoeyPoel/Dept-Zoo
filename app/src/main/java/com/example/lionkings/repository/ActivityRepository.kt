@@ -3,7 +3,6 @@ package com.example.lionkings.repository
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Activity
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.tasks.await
 
@@ -17,7 +16,7 @@ class ActivityRepository {
      */
     suspend fun getAllActivityItems(): Resource<List<Activity>> {
         return try {
-            val snapshot: QuerySnapshot = _activityCollection.orderBy("dateTime", Query.Direction.DESCENDING).get().await()
+            val snapshot: QuerySnapshot = _activityCollection.orderBy("dateTime").get().await()
 
             if (snapshot.isEmpty) {
                 return Resource.Empty()
