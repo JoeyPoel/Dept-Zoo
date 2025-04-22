@@ -55,6 +55,7 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     implementation ("androidx.compose.runtime:runtime-livedata:1.7.8")
     implementation("androidx.navigation:navigation-compose:2.7.3")
+    implementation(libs.maps)
     ksp("androidx.room:room-compiler:2.6.1")
 
     implementation ("com.squareup.retrofit2:retrofit:2.9.0")
@@ -78,4 +79,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 
     implementation("androidx.compose.material:material-icons-extended")
+
+    implementation ("com.mapbox.maps:android:11.11.0")
+    implementation ("com.mapbox.extension:maps-compose:11.11.0")
 }

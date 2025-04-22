@@ -44,6 +44,7 @@ import androidx.navigation.NavHostController
 import com.example.lionkings.R
 import com.example.lionkings.ui.theme.customComposables.CustomLazyRow
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
+import com.google.android.libraries.maps.MapView
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.MapView
