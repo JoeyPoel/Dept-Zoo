@@ -112,9 +112,9 @@ fun BottomNavBar(navController: NavHostController) {
 
         items.forEach { screen ->
             val selected = currentRoute == screen.route
-            val iconName = if (selected) "${screen.iconBaseName}_active" else "${screen.iconBaseName}_normal"
-            val background = if (selected) Color.Black else Color.White
-            val contentColor = if (selected) Color.White else Color.Black
+            val iconName = screen.iconName(selected)
+            val background = screen.backgroundColor(selected)
+            val contentColor = screen.contentColor(selected)
 
             Box(
                 modifier = Modifier
