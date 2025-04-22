@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -134,12 +135,12 @@ fun BottomNavBar(navController: NavHostController) {
                 ) {
                     Image(
                         painter = painterResource(id = getDrawableId(iconName)),
-                        contentDescription = screen.label,
+                        contentDescription = stringResource(id = screen.labelResId),
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.height(1.dp))
                     Text(
-                        text = screen.label,
+                        text = stringResource(id = screen.labelResId),
                         color = contentColor,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
