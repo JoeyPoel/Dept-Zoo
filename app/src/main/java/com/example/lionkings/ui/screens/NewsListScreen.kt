@@ -1,13 +1,9 @@
 package com.example.lionkings.ui.screens
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,10 +30,14 @@ import java.util.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
+import com.example.lionkings.R
+import com.example.lionkings.ui.theme.customComposables.CustomCard
 
 
 @Composable
-fun NewsListScreen(viewModel: NewsViewModel = viewModel()) {
+fun NewsListScreen(viewModel: NewsViewModel = viewModel(), navController: NavController) {
     val newsState by viewModel.newsResource.observeAsState(Resource.Empty())
 
     LaunchedEffect(Unit) {
@@ -54,13 +54,14 @@ fun NewsListScreen(viewModel: NewsViewModel = viewModel()) {
         is Resource.Error -> {
             val error = (newsState as Resource.Error).message
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Fout bij laden: $error")
+                stringResource(R.string.load_error)
+                Text("$error")
             }
         }
 
         is Resource.Empty -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Geen nieuws beschikbaar.")
+                Text(stringResource(R.string.no_news))
             }
         }
 
@@ -72,7 +73,7 @@ fun NewsListScreen(viewModel: NewsViewModel = viewModel()) {
                     .padding(16.dp)
             ) {
                 items(newsList ?: emptyList()) { news ->
-                    NewsCard(news)
+                    NewsCard(news, navController)
                 }
 
             }
@@ -83,81 +84,66 @@ fun NewsListScreen(viewModel: NewsViewModel = viewModel()) {
 
 
 @Composable
-fun NewsCard(news: News) {
+fun NewsCard(news: News, navController: NavController) {
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        elevation = CardDefaults.cardElevation(6.dp),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(12.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    CustomCard(onClick = {
+        navController.navigate("newsdetailscreen")
+    }) {
+        Box(modifier = Modifier.size(100.dp)) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(news.image)
+                    .crossfade(true)
+                    .error(R.drawable.image_error)
+                    .build(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(12.dp))
+            )
 
-            Box(
-                modifier = Modifier.size(100.dp)
-            ) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(news.image)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(12.dp))
-                )
-
-                Text(
-                    text = news.category.name,
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .background(Color.Red, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                        .padding(6.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = news.title,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = news.description,
-                    fontSize = 12.sp,
-                    color = Color.Gray,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = dateFormatter.format(news.date),
-                    fontSize = 11.sp,
-                    color = Color.DarkGray
-                )
-            }
-
-            Icon(
-                imageVector = Icons.Default.KeyboardArrowRight,
-                contentDescription = "Bekijk meer",
-                modifier = Modifier.size(24.dp)
+            Text(
+                text = news.category.name,
+                color = Color.White,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .background(Color.Red, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 6.dp, vertical = 3.dp)
             )
         }
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = news.title,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = news.description,
+                fontSize = 12.sp,
+                color = Color.Gray,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = dateFormatter.format(news.date),
+                fontSize = 11.sp,
+                color = Color.DarkGray
+            )
+        }
+
+        Icon(
+            imageVector = Icons.Default.KeyboardArrowRight,
+            contentDescription = stringResource(R.string.more),
+            modifier = Modifier.size(24.dp)
+        )
     }
 }
