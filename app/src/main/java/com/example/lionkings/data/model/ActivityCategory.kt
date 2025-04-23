@@ -1,9 +1,9 @@
 package com.example.lionkings.data.model
 
 enum class ActivityCategory {
-    GENERAL,
+    ALGEMEEN,
     SHOW,
-    FEEDING,
-    ACCESSIBILITY,
+    VOEREN,
+    TOEGANKELIJKHEID,
     WORKSHOP
 }

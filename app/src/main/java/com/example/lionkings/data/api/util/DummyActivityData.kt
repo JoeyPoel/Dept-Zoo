@@ -19,7 +19,7 @@ class DummyActivityData {
                 description = "Kom kijken hoe de leeuwen worden gevoerd.",
                 image = "lion_feeding.jpg",
                 animalIds = listOf(lionId),
-                category = ActivityCategory.FEEDING,
+                category = ActivityCategory.VOEREN,
                 dateTime = createTimestamp(2025, 5, 15, 12, 0),
                 durationInMinutes = 60
             ),

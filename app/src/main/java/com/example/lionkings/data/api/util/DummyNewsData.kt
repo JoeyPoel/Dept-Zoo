@@ -23,7 +23,7 @@ class DummyNewsData {
                 description = "In het savannegebied is vanochtend een leeuwenwelpje geboren.",
                 image = "https://example.com/images/leeuwtje.jpg",
                 animalIds = listOf(lionId),
-                category = NewsCategory.ANIMALS,
+                category = NewsCategory.DIEREN,
                 date = Date()
             ),
             News(
@@ -31,7 +31,7 @@ class DummyNewsData {
                 description = "Onze favoriete planeet Aarde is vandaag 4 jaar geworden!",
                 image = "https://example.com/images/timon.jpg",
                 animalIds = listOf(aardeId),
-                category = NewsCategory.ANIMALS,
+                category = NewsCategory.DIEREN,
                 date = Date()
             ),
             News(
@@ -39,7 +39,7 @@ class DummyNewsData {
                 description = "Een jonge pinguïn uit de noordpool is vandaag aangekomen in onze dierentuin.",
                 image = "https://example.com/images/panda.jpg",
                 animalIds = listOf(pinguinId),
-                category = NewsCategory.ANIMALS,
+                category = NewsCategory.DIEREN,
                 date = Date()
             )
         )
