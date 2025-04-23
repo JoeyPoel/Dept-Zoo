@@ -85,65 +85,20 @@ fun NewsListScreen(viewModel: NewsViewModel = viewModel(), navController: NavCon
 
 @Composable
 fun NewsCard(news: News, navController: NavController) {
-    val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
-
-    CustomCard(onClick = {
-        navController.navigate("newsdetailscreen")
-    }) {
-        Box(modifier = Modifier.size(100.dp)) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(news.image)
-                    .crossfade(true)
-                    .error(R.drawable.image_error)
-                    .build(),
+    CustomCard(
+        title = news.title,
+        description = news.description,
+        imageUrl = news.image,
+        category = news.category.name,
+        date = news.date,
+        onClick = { navController.navigate("newsdetailscreen") },
+        trailingContent = {
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowRight,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(12.dp))
-            )
-
-            Text(
-                text = news.category.name,
-                color = Color.White,
-                fontSize = 12.sp,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .background(Color.Red, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 6.dp, vertical = 3.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = news.title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = news.description,
-                fontSize = 12.sp,
-                color = Color.Gray,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = dateFormatter.format(news.date),
-                fontSize = 11.sp,
-                color = Color.DarkGray
-            )
-        }
-
-        Icon(
-            imageVector = Icons.Default.KeyboardArrowRight,
-            contentDescription = stringResource(R.string.more),
-            modifier = Modifier.size(24.dp)
-        )
-    }
+    )
 }
+
