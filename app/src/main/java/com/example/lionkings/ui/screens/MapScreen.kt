@@ -1,6 +1,8 @@
 package com.example.lionkings.ui.screens
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -38,16 +40,22 @@ import com.example.lionkings.R
 import com.example.lionkings.ui.theme.customComposables.CustomLazyRow
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 import com.mapbox.geojson.Point
+import com.mapbox.maps.CameraBoundsOptions
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.MapView
 import com.mapbox.maps.Style
 import com.mapbox.maps.extension.style.layers.addLayer
 import com.mapbox.maps.extension.style.layers.generated.RasterLayer
+import com.mapbox.maps.extension.style.layers.generated.backgroundLayer
+import com.mapbox.maps.extension.style.layers.properties.generated.Visibility
 import com.mapbox.maps.extension.style.sources.addSource
 import com.mapbox.maps.extension.style.sources.generated.ImageSource
 import com.mapbox.maps.plugin.annotation.annotations
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotationOptions
 import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
+import com.mapbox.maps.plugin.gestures.gestures
+import java.io.File
+import java.io.FileOutputStream
 
 
 @Composable
@@ -71,6 +79,10 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             factory = {
+                val imageFileUrl = getImageFileUrlFromAssets(context, "map_official_scaled.png")
+                val gesturePlugin = mapView.gestures
+                gesturePlugin.rotateEnabled = false
+
                 mapView.apply {
                     mapboxMap.loadStyle(Style.STANDARD_EXPERIMENTAL) { style ->
                         mapboxMap.setCamera(
@@ -80,16 +92,34 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                                 .bearing(30.0)
                                 .build()
                         )
+                        // Remove all existing layers
+                        style.styleLayers.forEach { layer ->
+                            style.removeStyleLayer(layer.id)
+                        }
+
+// Add a new transparent background layer
+                        style.addLayer(
+                            backgroundLayer("custom-background") {
+                                backgroundColor("#d1ebcb") // transparent
+                                visibility(Visibility.VISIBLE)
+                            }
+                        )
+                        mapboxMap.setBounds(
+                            CameraBoundsOptions.Builder()
+                                .minZoom(15.0)
+                                .maxZoom(20.0)
+                                .build()
+                        )
                         val imageSource = ImageSource.Builder("overlay-image")
                             .coordinates(
                                 listOf(
-                                    listOf(4.913762, 52.369436), //left top
-                                    listOf(4.923325, 52.366162), // right top
-                                    listOf(4.920110, 52.362983), //right under
-                                    listOf(4.9108551681502135, 52.366282759938436) // left under 52.366282759938436, 4.9108551681502135
+                                    listOf(4.913347, 52.369507), //left top
+                                    listOf(4.923274, 52.366115), // right top
+                                    listOf(4.919923, 52.363165), //right under
+                                    listOf(4.910549, 52.366298) // left under 52.36634980186976, 4.91045365271368
                                 )
                             )
-                            .url("https://i.imgur.com/DYghSsm_d.webp?maxwidth=760&fidelity=grand")
+                            .url(imageFileUrl)
                             .build()
 
                         style.addSource(imageSource)
@@ -118,7 +148,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
 
                         if (bitmap != null) {
                             val pointAnnotationOptions = PointAnnotationOptions()
-                                .withPoint(Point.fromLngLat(  4.920269, 52.366085)) //52.36635175345521, 4.919032085035042
+                                .withPoint(Point.fromLngLat(  4.917202, 52.366997)) //52.36635175345521, 4.919032085035042
                                 .withIconImage(bitmap)
 
                             pointAnnotationManager.create(pointAnnotationOptions)
@@ -194,3 +224,19 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
         }
     }
 }
+
+fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
+    val file = File(context.cacheDir, assetFileName)
+
+    // Only copy if it doesn't already exist
+    if (!file.exists()) {
+        context.assets.open(assetFileName).use { input ->
+            FileOutputStream(file).use { output ->
+                input.copyTo(output)
+            }
+        }
+    }
+
+    return "file://${file.absolutePath}"
+}
+
