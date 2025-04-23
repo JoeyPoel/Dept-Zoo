@@ -46,7 +46,11 @@ import com.mapbox.maps.extension.style.layers.generated.backgroundLayer
 import com.mapbox.maps.extension.style.layers.properties.generated.Visibility
 import com.mapbox.maps.extension.style.sources.addSource
 import com.mapbox.maps.extension.style.sources.generated.ImageSource
+import com.mapbox.maps.plugin.attribution.attribution
+import com.mapbox.maps.plugin.compass.compass
 import com.mapbox.maps.plugin.gestures.gestures
+import com.mapbox.maps.plugin.logo.logo
+import com.mapbox.maps.plugin.scalebar.scalebar
 import java.io.File
 import java.io.FileOutputStream
 
@@ -72,7 +76,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             factory = {
-                val imageFileUrl = getImageFileUrlFromAssets(context, "map_official_scaled.png")
+                val imageFileUrl = getImageFileUrlFromAssets(context, "map_official.png")
                 val gesturePlugin = mapView.gestures
                 gesturePlugin.rotateEnabled = false
 
@@ -85,6 +89,11 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                                 .bearing(30.0)
                                 .build()
                         )
+                        compass.enabled = false
+                        scalebar.enabled = false
+                        attribution.enabled = false
+                        logo.enabled = false
+
                         // Remove all existing layers
                         style.styleLayers.forEach { layer ->
                             style.removeStyleLayer(layer.id)
@@ -186,7 +195,7 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = "Zoom button",
                 tint = Color.Black
             )
         }
