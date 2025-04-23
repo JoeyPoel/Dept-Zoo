@@ -19,13 +19,9 @@ class AnimalViewModel : ViewModel() {
 
     fun loadAnimals() {
         animalListState.value = Resource.Loading()
+
         viewModelScope.launch {
-            val result = repository.getAllAnimals()
-            if (result.isEmpty()) {
-                animalListState.value = Resource.Empty()
-            } else {
-                animalListState.value = Resource.Success(result)
-            }
+            animalListState.value = repository.getAllAnimals()
         }
     }
 
@@ -33,13 +29,9 @@ class AnimalViewModel : ViewModel() {
     // This will get the animal's information by matching his name to id
     fun searchAnimalByName(name: String) {
         searchedAnimalState.value = Resource.Loading()
+
         viewModelScope.launch {
-            val result = repository.getAnimalByName(name)
-            if (result != null) {
-                searchedAnimalState.value = Resource.Success(result)
-            } else {
-                searchedAnimalState.value = Resource.Empty()
-            }
+            searchedAnimalState.value = repository.getAnimalByName(name)
         }
     }
 
