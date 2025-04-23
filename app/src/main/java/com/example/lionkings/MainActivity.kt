@@ -135,7 +135,13 @@ fun BottomNavBar(navController: NavHostController) {
                 ) {
                     Image(
                         painter = painterResource(id = getDrawableId(iconName)),
-                        contentDescription = stringResource(id = screen.labelResId),
+                        contentDescription = when (screen.route) {
+                            ZooScreens.TestZoneScreen.route -> stringResource(R.string.desc_nav_home)
+                            ZooScreens.Map.route -> stringResource(R.string.desc_nav_map)
+                            ZooScreens.TestAnimalScreen.route -> stringResource(R.string.desc_nav_agenda)
+                            ZooScreens.Overview.route -> stringResource(R.string.desc_nav_overview)
+                            else -> stringResource(id = screen.labelResId)
+                        },
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.height(1.dp))
