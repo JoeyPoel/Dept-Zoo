@@ -1,4 +1,4 @@
-package com.example.lionkings.ui.screens.testScreens
+package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +32,8 @@ fun ActivityScreen(viewModel: ActivityViewModel) {
         viewModel.getActivityItemsByDate(date)
     }
 
-    val activityResource: Resource<List<Activity>> = viewModel.activityResource.observeAsState(Resource.Empty()).value
+    val activityResource: Resource<List<Activity>> =
+        viewModel.activityResource.observeAsState(Resource.Empty()).value
 
     Column(
         modifier = Modifier

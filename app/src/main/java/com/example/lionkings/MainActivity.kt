@@ -15,10 +15,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.lionkings.ui.screens.ActivityScreen
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.ZooScreens
-import com.example.lionkings.ui.screens.testScreens.ActivityScreen
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
@@ -92,7 +92,7 @@ fun NavigationHost(
                 viewModel = viewModel
             )
         }
-        composable(ZooScreens.TestActivityScreen.route) {
+        composable(ZooScreens.ActivityScreen.route) {
             val viewModel: ActivityViewModel = viewModel()
             ActivityScreen(
                 viewModel = viewModel
