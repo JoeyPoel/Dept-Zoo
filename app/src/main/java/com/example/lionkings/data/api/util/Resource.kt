@@ -9,3 +9,5 @@ sealed class Resource<T> (
     class Loading<T> : Resource<T>()
     class Empty<T> : Resource<T>()
 }
+
+fun <T> Resource<T>.getOrNull(): T? = if (this is Resource.Success) this.data else null
