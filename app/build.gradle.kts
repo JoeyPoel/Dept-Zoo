@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.cardview)
     implementation(libs.androidx.benchmark.macro)
+    implementation(libs.androidx.media3.common.ktx)
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("io.coil-kt:coil-compose:2.4.0")
 
