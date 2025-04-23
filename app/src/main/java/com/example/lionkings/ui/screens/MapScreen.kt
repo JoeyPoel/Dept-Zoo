@@ -161,9 +161,9 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             CustomLazyRow(names = names)
         }
 
-        Column(
+        Box(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(bottom = innerPadding.calculateBottomPadding() + 32.dp, end = 24.dp)
                 .align(Alignment.BottomEnd)
         ) {
             ZoomButton(

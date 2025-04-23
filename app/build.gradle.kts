@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,6 +8,18 @@ plugins {
     id("com.google.devtools.ksp")
     id("com.google.gms.google-services")
 }
+
+fun getLocalProperty(key: String): String {
+    val properties = Properties()
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        FileInputStream(localPropertiesFile).use { input ->
+            properties.load(input)
+        }
+    }
+    return properties.getProperty(key) ?: ""
+}
+
 
 android {
     namespace = "com.example.lionkings"
@@ -18,6 +33,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val mapboxApiKey = getLocalProperty("MAPBOX_ACCESS_TOKEN")
+        manifestPlaceholders["MAPBOX_ACCESS_TOKEN"] = mapboxApiKey
+        resValue("string", "mapbox_access_token", mapboxApiKey)
+
+        buildConfigField("String", "MAPBOX_ACCESS_TOKEN", "\"$mapboxApiKey\"")
     }
 
     buildTypes {
@@ -38,6 +59,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
