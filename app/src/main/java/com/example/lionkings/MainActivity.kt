@@ -18,10 +18,14 @@ import androidx.navigation.compose.rememberNavController
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.ZooScreens
+import com.example.lionkings.ui.screens.testScreens.ActivityScreen
+import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
 import com.example.lionkings.ui.theme.LionKingsTheme
+import com.example.lionkings.viewmodel.ActivityViewModel
 import com.example.lionkings.viewmodel.AnimalViewModel
+import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 
@@ -56,7 +60,10 @@ fun NavigationHost(
         startDestination = ZooScreens.Map.route,
     ) {
         composable(ZooScreens.Map.route) {
-            MapScreen(navController = navController, innerPadding = innerPadding)
+            MapScreen(
+                navController = navController,
+                innerPadding = innerPadding
+            )
         }
         composable(ZooScreens.Overview.route) {
             AnimalsOverviewScreen(navController = navController)
@@ -76,6 +83,18 @@ fun NavigationHost(
         composable(ZooScreens.TestNewsScreen.route) {
             val viewModel: NewsViewModel = viewModel()
             NewsScreen(
+                viewModel = viewModel
+            )
+        }
+        composable(ZooScreens.TestInformationScreen.route) {
+            val viewModel: InformationViewModel = viewModel()
+            InformationScreen(
+                viewModel = viewModel
+            )
+        }
+        composable(ZooScreens.TestActivityScreen.route) {
+            val viewModel: ActivityViewModel = viewModel()
+            ActivityScreen(
                 viewModel = viewModel
             )
         }
