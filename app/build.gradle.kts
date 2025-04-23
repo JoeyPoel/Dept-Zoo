@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.vision.common)
     implementation(libs.image.labeling.common)
     implementation(libs.image.labeling.default.common)
+    implementation(libs.litert)
     ksp("androidx.room:room-compiler:2.6.1")
 
     implementation ("com.squareup.retrofit2:retrofit:2.9.0")
