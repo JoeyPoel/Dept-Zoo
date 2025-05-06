@@ -71,7 +71,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     // Reactively add markers when zones are successfully loaded
     LaunchedEffect(zoneState) {
         if (zoneState is Resource.Success && bitmap != null) {
-            Log.d("ZoneMarker", "Zone data loaded with ${zoneState.data?.size} zones")
             zoneState.data?.let { addZoneMarkers(mapView, it, bitmap) }
         }
     }
@@ -201,7 +200,7 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = "zoom button",
                 tint = Color.Black
             )
         }
@@ -224,11 +223,10 @@ fun addZoneMarkers(mapView: MapView, zones: List<Zone>, bitmap: Bitmap) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
 
-    Log.d("ZoneMarker", "Adding markers for ${zones.size} zones")
+
 
     zones.forEach { zone ->
         zone.location?.let { location ->
-            Log.d("ZoneMarker", "Adding marker for zone: ${zone.name} at ${location.latitude}, ${location.longitude}")
             val point = Point.fromLngLat(location.longitude, location.latitude)
             val pointAnnotationOptions = PointAnnotationOptions()
                 .withPoint(point)
