@@ -1,9 +1,9 @@
 package com.example.lionkings.data.model
 
 enum class NewsCategory {
-    GENERAL,
-    ANIMALS,
+    ALGEMEEN,
+    DIEREN,
     PARK,
-    EVENTS,
-    EDUCATION
+    EVENEMENTEN,
+    LEERZAAM
 }
