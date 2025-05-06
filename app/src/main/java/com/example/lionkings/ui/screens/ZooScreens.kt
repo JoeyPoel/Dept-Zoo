@@ -6,11 +6,12 @@ import com.example.lionkings.R
 enum class ZooScreens(val route: String, val labelResId: Int, val iconBaseName: String) {
     Map("map", R.string.nav_map, "map"),
     Overview("overview", R.string.nav_overview, "dots"),
-    TestAnimalScreen("testanimalscreen", R.string.nav_agenda, "agenda"),
+    TestAnimalScreen("testanimalscreen", 1, "animals"),
     TestZoneScreen("testzonescreen", R.string.nav_home, "home"),
     TestNewsScreen("testnewsscreen", 1, "news"),
     TestInformationScreen("testInformationScreen", 1, "info"),
-    TestActivityScreen("testActivityScreen", 1, "activity");
+    ActivityScreen("activityscreen", R.string.nav_activities, "agenda"),
+    ActivityDetailScreen("activitydetailscreen", R.string.nav_activities, "agenda");
 
     fun iconName(selected: Boolean) = if (selected) "${iconBaseName}_active" else "${iconBaseName}_normal"
     fun backgroundColor(selected: Boolean) = if (selected) Color.Black else Color.White

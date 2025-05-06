@@ -30,11 +30,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.lionkings.ui.screens.ActivityScreen
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.lionkings.ui.screens.ActivityDetailScreen
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.ZooScreens
-import com.example.lionkings.ui.screens.testScreens.ActivityScreen
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
@@ -111,11 +112,15 @@ fun NavigationHost(
                 viewModel = viewModel
             )
         }
-        composable(ZooScreens.TestActivityScreen.route) {
+        composable(ZooScreens.ActivityScreen.route) {
             val viewModel: ActivityViewModel = viewModel()
             ActivityScreen(
-                viewModel = viewModel
+                viewModel = viewModel,
+                navController = navController
             )
+        }
+        composable(ZooScreens.ActivityDetailScreen.route) {
+            ActivityDetailScreen()
         }
     }
 }
@@ -135,7 +140,7 @@ fun BottomNavBar(navController: NavHostController) {
         val items = listOf(
             ZooScreens.TestZoneScreen,
             ZooScreens.Map,
-            ZooScreens.TestAnimalScreen,
+            ZooScreens.ActivityScreen,
             ZooScreens.Overview
         )
 
@@ -166,7 +171,7 @@ fun BottomNavBar(navController: NavHostController) {
                         contentDescription = when (screen.route) {
                             ZooScreens.TestZoneScreen.route -> stringResource(R.string.desc_nav_home)
                             ZooScreens.Map.route -> stringResource(R.string.desc_nav_map)
-                            ZooScreens.TestAnimalScreen.route -> stringResource(R.string.desc_nav_agenda)
+                            ZooScreens.ActivityScreen.route -> stringResource(R.string.desc_nav_activities)
                             ZooScreens.Overview.route -> stringResource(R.string.desc_nav_overview)
                             else -> stringResource(id = screen.labelResId)
                         },
