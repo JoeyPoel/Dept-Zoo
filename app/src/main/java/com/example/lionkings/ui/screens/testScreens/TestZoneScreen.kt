@@ -81,7 +81,9 @@ fun ZoneScreen(viewModel: ZoneViewModel = viewModel()) {
         }
         FaqSection(
             questions = listOf(
-                "Vraag" to "Antwoord"
+                "Wat is een paard?" to "Een paard is een specifieke dier.",
+                "Wanneer is een paard??" to "Een paard is af en toe",
+                "Hoe is een paard?" to "Ja best goed"
             )
         )
     }
