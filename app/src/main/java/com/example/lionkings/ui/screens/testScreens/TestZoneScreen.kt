@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Zone
+import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.ZoneViewModel
 
 @Composable
@@ -78,6 +79,11 @@ fun ZoneScreen(viewModel: ZoneViewModel = viewModel()) {
 
             is Resource.Empty -> Text("No zones found.")
         }
+        FaqSection(
+            questions = listOf(
+                "Vraag" to "Antwoord"
+            )
+        )
     }
 }
 
