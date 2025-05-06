@@ -85,3 +85,23 @@ fun formatTimeRange(startTime: Timestamp, durationInMinutes: Int): String {
 
     return "$start - $end"
 }
+
+/**
+ * Helper to format a Date to dd-MM-yyyy format.
+ * @param date is the Date to be formatted.
+ * @return a String formatted as 'dd-MM-yyyy'.
+ */
+fun formatDateToDayMonthYear(date: Date): String {
+    val formatter = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+    return formatter.format(date)
+}
+
+/**
+ * Helper to format a Date to EEEE d MMMM yyyy format.
+ * @param date is the Date to be formatted.
+ * @return a String formatted as 'EEEE d MMMM yyyy'.
+ */
+fun formatDutchDate(date: Date): String {
+    val formatter = SimpleDateFormat("EEEE d MMMM yyyy", Locale("nl"))
+    return formatter.format(date).replaceFirstChar { it.uppercaseChar() }
+}
