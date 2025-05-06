@@ -54,7 +54,7 @@ fun FaqSection(questions: List<Pair<String, String>>) {
                         )
                         Text(
                             text = if (expanded) "▾" else "▸",
-                            fontSize = 15.sp
+                            fontSize = 40.sp
                         )
                     }
                 }
