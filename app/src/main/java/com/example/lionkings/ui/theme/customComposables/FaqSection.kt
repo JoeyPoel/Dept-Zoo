@@ -11,6 +11,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
+import com.example.lionkings.R
 
 /**
  * FaqSection is a reusable composable that displays a list of frequently asked questions.
@@ -54,9 +57,10 @@ fun FaqSection(questions: List<Pair<String, String>>) {
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        Text(
-                            text = if (expanded) "▾" else "▸",
-                            fontSize = 40.sp
+                        Image(
+                            painter = painterResource(id = if (expanded) R.drawable.ic_arrow_down else R.drawable.ic_arrow_right),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
