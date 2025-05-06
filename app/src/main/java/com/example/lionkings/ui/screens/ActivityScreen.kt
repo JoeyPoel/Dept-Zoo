@@ -1,6 +1,7 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign.Companion.Center
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
@@ -54,7 +56,7 @@ import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ActivityScreen(viewModel: ActivityViewModel) {
+fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController) {
     val date = Date()
 
     LaunchedEffect(Unit) {
@@ -135,7 +137,9 @@ fun ActivityScreen(viewModel: ActivityViewModel) {
                         contentPadding = PaddingValues(vertical = 24.dp)
                     ) {
                         items(activities!!) { activity ->
-                            ActivityItem(activity)
+                            ActivityItem(activity, onClick = {
+                                navController.navigate(ZooScreens.ActivityDetailScreen.route) }
+                            )
                         }
                     }
                 }
@@ -174,9 +178,14 @@ fun DateHeader(date: Date) {
 
 
 @Composable
-fun ActivityItem(activity: Activity) {
+fun ActivityItem(
+    activity: Activity,
+    onClick: () -> Unit
+) {
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
     ) {
         Row(
          modifier = Modifier

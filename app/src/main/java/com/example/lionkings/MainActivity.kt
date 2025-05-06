@@ -32,6 +32,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.lionkings.ui.screens.ActivityScreen
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.lionkings.ui.screens.ActivityDetailScreen
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.ZooScreens
@@ -114,8 +115,12 @@ fun NavigationHost(
         composable(ZooScreens.ActivityScreen.route) {
             val viewModel: ActivityViewModel = viewModel()
             ActivityScreen(
-                viewModel = viewModel
+                viewModel = viewModel,
+                navController = navController
             )
+        }
+        composable(ZooScreens.ActivityDetailScreen.route) {
+            ActivityDetailScreen()
         }
     }
 }
