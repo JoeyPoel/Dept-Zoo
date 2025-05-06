@@ -2,31 +2,15 @@ package com.example.lionkings.ui.screens
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -35,15 +19,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.lionkings.R
+import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.model.Zone
 import com.example.lionkings.ui.theme.customComposables.CustomLazyRow
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
+import com.example.lionkings.viewmodel.ZoneViewModel
 import com.mapbox.geojson.Point
-import com.mapbox.maps.CameraBoundsOptions
-import com.mapbox.maps.CameraOptions
-import com.mapbox.maps.MapView
-import com.mapbox.maps.Style
+import com.mapbox.maps.*
 import com.mapbox.maps.extension.style.layers.addLayer
 import com.mapbox.maps.extension.style.layers.generated.RasterLayer
 import com.mapbox.maps.extension.style.layers.generated.backgroundLayer
@@ -57,16 +42,40 @@ import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
 
-
+@OptIn(MapboxExperimental::class)
 @Composable
 fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
+    val zoneViewModel: ZoneViewModel = viewModel()
+
     val context = LocalContext.current
-
     val mapView = remember { MapView(context) }
+    var zoomLevel by remember { mutableDoubleStateOf(16.0) }
 
-    var zoomLevel by remember { mutableStateOf(16.0) }
+    LaunchedEffect(Unit) {
+        zoneViewModel.getAllZones()
+    }
 
-    // Update map camera zoom
+    val zoneState = zoneViewModel.zoneState.value
+
+    val drawable = context.getDrawable(R.drawable.map_marker)
+    val bitmap = drawable?.let {
+        val width = it.intrinsicWidth
+        val height = it.intrinsicHeight
+        it.setBounds(0, 0, width, height)
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        it.draw(canvas)
+        bmp
+    }
+
+    // Reactively add markers when zones are successfully loaded
+    LaunchedEffect(zoneState) {
+        if (zoneState is Resource.Success && bitmap != null) {
+            Log.d("ZoneMarker", "Zone data loaded with ${zoneState.data?.size} zones")
+            zoneState.data?.let { addZoneMarkers(mapView, it, bitmap) }
+        }
+    }
+
     fun updateZoom(newZoom: Double) {
         zoomLevel = newZoom
         mapView.mapboxMap.setCamera(
@@ -92,31 +101,32 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                                 .bearing(30.0)
                                 .build()
                         )
-                        // Remove all existing layers
+
                         style.styleLayers.forEach { layer ->
                             style.removeStyleLayer(layer.id)
                         }
 
-// Add a new transparent background layer
                         style.addLayer(
                             backgroundLayer("custom-background") {
-                                backgroundColor("#d1ebcb") // transparent
+                                backgroundColor("#d1ebcb")
                                 visibility(Visibility.VISIBLE)
                             }
                         )
+
                         mapboxMap.setBounds(
                             CameraBoundsOptions.Builder()
                                 .minZoom(15.0)
                                 .maxZoom(20.0)
                                 .build()
                         )
+
                         val imageSource = ImageSource.Builder("overlay-image")
                             .coordinates(
                                 listOf(
-                                    listOf(4.913347, 52.369507), //left top
-                                    listOf(4.923274, 52.366115), // right top
-                                    listOf(4.919923, 52.363165), //right under
-                                    listOf(4.910549, 52.366298) // left under 52.36634980186976, 4.91045365271368
+                                    listOf(4.913347, 52.369507),
+                                    listOf(4.923274, 52.366115),
+                                    listOf(4.919923, 52.363165),
+                                    listOf(4.910549, 52.366298)
                                 )
                             )
                             .url(imageFileUrl)
@@ -130,32 +140,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
 
                         style.addLayer(rasterLayer)
 
-
-
-                        val drawable = context.getDrawable(R.drawable.map_marker)
-                        val bitmap = drawable?.let {
-                            val width = it.intrinsicWidth
-                            val height = it.intrinsicHeight
-                            it.setBounds(0, 0, width, height)
-                            val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                            val canvas = android.graphics.Canvas(bmp)
-                            it.draw(canvas)
-                            bmp
-                        }
-
-                        val annotationApi = mapView.annotations
-                        val pointAnnotationManager = annotationApi.createPointAnnotationManager()
-
-                        if (bitmap != null) {
-                            val pointAnnotationOptions = PointAnnotationOptions()
-                                .withPoint(Point.fromLngLat(  4.917202, 52.366997)) //52.36635175345521, 4.919032085035042
-                                .withIconImage(bitmap)
-
-                            pointAnnotationManager.create(pointAnnotationOptions)
-                        } else {
-                            Log.e("MapScreen", "Failed to decode marker drawable!")
-                        }
-
+                        Log.d("MapScreen", "Map style loaded")
                     }
                 }
             },
@@ -174,7 +159,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
                 onFocus = { navController.navigate(ZooScreens.Overview.route) },
-                onSearch = { /* handle search */ },
+                onSearch = { },
                 focusRequester = focusRequester
             )
 
@@ -193,9 +178,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 onClick = { updateZoom(zoomLevel + 0.5) },
                 icon = Icons.Default.Add
             )
-
             Spacer(modifier = Modifier.height(12.dp))
-
             ZoomButton(
                 onClick = { updateZoom(zoomLevel - 0.5) },
                 icon = Icons.Default.Remove
@@ -227,8 +210,6 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
 
 fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     val file = File(context.cacheDir, assetFileName)
-
-    // Only copy if it doesn't already exist
     if (!file.exists()) {
         context.assets.open(assetFileName).use { input ->
             FileOutputStream(file).use { output ->
@@ -236,7 +217,24 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
             }
         }
     }
-
     return "file://${file.absolutePath}"
 }
 
+fun addZoneMarkers(mapView: MapView, zones: List<Zone>, bitmap: Bitmap) {
+    val annotationApi = mapView.annotations
+    val pointAnnotationManager = annotationApi.createPointAnnotationManager()
+
+    Log.d("ZoneMarker", "Adding markers for ${zones.size} zones")
+
+    zones.forEach { zone ->
+        zone.location?.let { location ->
+            Log.d("ZoneMarker", "Adding marker for zone: ${zone.name} at ${location.latitude}, ${location.longitude}")
+            val point = Point.fromLngLat(location.longitude, location.latitude)
+            val pointAnnotationOptions = PointAnnotationOptions()
+                .withPoint(point)
+                .withIconImage(bitmap)
+
+            pointAnnotationManager.create(pointAnnotationOptions)
+        }
+    }
+}

@@ -10,7 +10,7 @@ import com.google.firebase.firestore.GeoPoint
 class AnimalDataBackup {
 
     val zones = listOf(
-        Zone(name = "Apenland", color = "FF5733", location = GeoPoint(0.0, 0.0)).apply {
+        Zone(name = "Apenland", color = "FF5733", location = GeoPoint(52.3673860294686, 4.914766258778316)).apply {
             habitats = listOf(
                 Habitat("Grote Apen", this).apply {
                     animals = listOf(
@@ -80,7 +80,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name = "Aquarium", color = "1E90FF", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name = "Aquarium", color = "1E90FF", location = GeoPoint(52.364691870181645, 4.9175791718653326)).apply {
             habitats = listOf(
                 Habitat("Zeezoogdieren", this).apply {
                     animals = listOf(
@@ -150,7 +150,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name = "Europese Gieren", color ="8A2BE2", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name = "Europese Gieren", color ="8A2BE2", location = GeoPoint(52.365650146992564, 4.918249009281416)).apply {
             habitats = listOf(
                 Habitat("Valken", this).apply {
                     animals = listOf(
@@ -220,7 +220,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name = "Grote Miereneters", color = "DC143C", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name = "Grote Miereneters", color = "DC143C", location = GeoPoint(52.36593840505595, 4.914823269353447)).apply {
             habitats = listOf(
                 Habitat("Miereneters", this).apply {
                     animals = listOf(
@@ -360,7 +360,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name= "Lemurenland", color = "FF6347", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name= "Lemurenland", color = "FF6347", location = GeoPoint(52.36680296849226, 4.915292097393541)).apply {
             habitats = listOf(
                 Habitat("Madagaskar Lemuren", this).apply {
                     animals = listOf(
@@ -430,7 +430,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name = "Micropia", color= "00FF00", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name = "Micropia", color= "00FF00", location = GeoPoint(52.36691900881773, 4.912739209833912)).apply {
             habitats = listOf(
                 Habitat("Bacteriën", this).apply {
                     animals = listOf(
@@ -500,7 +500,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name = "Planetarium",color = "00008B", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name = "Planetarium",color = "00008B", location = GeoPoint(52.36754995343493, 4.913336327096881)).apply {
             habitats = listOf(
                 Habitat("Planeten", this).apply {
                     animals = listOf(
@@ -570,7 +570,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name="Savannah", color= "FFD700", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name="Savannah", color= "FFD700", location = GeoPoint(52.36663663098758, 4.917910870995459)).apply {
             habitats = listOf(
                 Habitat("Giraffen", this).apply {
                     animals = listOf(
@@ -640,7 +640,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name="Vlinderpaviljoen", color="8A2BE2", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name="Vlinderpaviljoen", color="8A2BE2", location = GeoPoint(52.365239569027494, 4.920422672762847)).apply {
             habitats = listOf(
                 Habitat("Vlinders", this).apply {
                     animals = listOf(
@@ -710,7 +710,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name="Vogelhuis", color="DC143C", location= GeoPoint(0.0,0.0)).apply {
+        Zone(name="Vogelhuis", color="DC143C", location= GeoPoint(52.36753506412197, 4.914149350717092)).apply {
             habitats = listOf(
                 Habitat("Tropische Vogels", this).apply {
                     animals = listOf(
@@ -780,7 +780,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name="Zeeleeuwen",color= "00CED1", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name="Zeeleeuwen",color= "00CED1", location = GeoPoint(52.36531368849919, 4.920123008675861)).apply {
             habitats = listOf(
                 Habitat("Zeeleeuwen", this).apply {
                     animals = listOf(
@@ -850,7 +850,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name="Micropia", color="ADFF2F", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name="Micropia", color="ADFF2F", location = GeoPoint(52.36691900881773, 4.912739209833912)).apply {
             habitats = listOf(
                 Habitat("Bacteriën", this).apply {
                     animals = listOf(
@@ -920,7 +920,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name="Heimans-Eik", color="4A3C33", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name="Heimans-Eik", color="4A3C33", location = GeoPoint(52.36508920699156, 4.918312803321043)).apply {
             habitats = listOf(
                 Habitat("Eikenbos", this).apply {
                     animals = listOf(
@@ -990,7 +990,7 @@ class AnimalDataBackup {
             )
         },
 
-        Zone(name="Lemurenland", color="B2C8A3", location = GeoPoint(0.0,0.0)).apply {
+        Zone(name="Lemurenland", color="B2C8A3", location = GeoPoint(52.36680296849226, 4.915292097393541)).apply {
             habitats = listOf(
                 Habitat("Madagascar", this).apply {
                     animals = listOf(
