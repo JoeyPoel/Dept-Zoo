@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.Alignment
 
 /**
  * FaqSection is a reusable composable that displays a list of frequently asked questions.
@@ -45,7 +46,8 @@ fun FaqSection(questions: List<Pair<String, String>>) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = question,
