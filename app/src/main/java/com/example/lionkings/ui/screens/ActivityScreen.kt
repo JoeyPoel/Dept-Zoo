@@ -1,6 +1,5 @@
 package com.example.lionkings.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.NotificationsNone
-import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -29,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -45,12 +42,11 @@ import androidx.compose.ui.text.style.TextAlign.Companion.Center
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
-import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
-import com.example.lionkings.data.api.util.formatDutchDate
 import com.example.lionkings.data.api.util.formatTimeRange
 import com.example.lionkings.data.model.Activity
+import com.example.lionkings.ui.theme.customComposables.DateHeader
+import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.viewmodel.ActivityViewModel
 import java.util.Date
 
@@ -76,7 +72,7 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController) {
                 title = { Text("Activiteiten vandaag") },
                 navigationIcon = {
                     IconButton(onClick = {
-                        // TODO: Navigeer terug of sluit scherm
+                        navController.popBackStack()
                     }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Terug")
                     }
@@ -149,36 +145,7 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController) {
 }
 
 @Composable
-fun DateHeader(date: Date) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, Color.Black),
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Today,
-                contentDescription = "Vandaag",
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = formatDutchDate(date),
-                fontSize = 19.sp
-            )
-        }
-    }
-}
-
-
-@Composable
-fun ActivityItem(
+private fun ActivityItem(
     activity: Activity,
     onClick: () -> Unit
 ) {
@@ -188,63 +155,63 @@ fun ActivityItem(
             .clickable(onClick = onClick)
     ) {
         Row(
-         modifier = Modifier
-             .fillMaxWidth()
-             .padding(vertical = 8.dp),
-         verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-             AsyncImage(
-                 model = R.drawable.placeholder,
-                 contentDescription = "Afbeelding van ${activity.title}",
-                 modifier = Modifier
-                     .size(80.dp)
-                     .clip(RoundedCornerShape(12.dp)),
-                 contentScale = ContentScale.Crop
-             )
+            DrawableImageOrPlaceholder(
+                imageName = activity.image,
+                contentDescription = "Afbeelding van ${activity.title}",
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop
+            )
 
-             Spacer(modifier = Modifier.width(24.dp))
+            Spacer(modifier = Modifier.width(24.dp))
 
-             Column(
+            Column(
                 modifier = Modifier.weight(1f),
-             ) {
-                 Text(
-                     text = activity.category.name,
-                     style = MaterialTheme.typography.labelSmall,
-                     color = Color.Gray,
-                     fontWeight = FontWeight.SemiBold,
-                 )
+            ) {
+                Text(
+                    text = activity.category.name,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.Gray,
+                    fontWeight = FontWeight.SemiBold,
+                )
 
-                 Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-                 Text(
-                     text = activity.title,
-                     fontSize = 20.sp,
-                     letterSpacing = 0.8.sp
-                 )
+                Text(
+                    text = activity.title,
+                    fontSize = 20.sp,
+                    letterSpacing = 0.8.sp
+                )
 
-                 Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                 Row(
-                     modifier = Modifier.fillMaxWidth(),
-                     horizontalArrangement = Arrangement.SpaceBetween,
-                     verticalAlignment = Alignment.CenterVertically
-                 ) {
-                     Text(
-                         text = formatTimeRange(activity.dateTime, activity.durationInMinutes),
-                         style = MaterialTheme.typography.labelMedium
-                     )
-                     Icon(
-                         imageVector = Icons.Default.NotificationsNone,
-                         contentDescription = "Melding",
-                         modifier = Modifier.size(28.dp)
-                     )
-                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = formatTimeRange(activity.dateTime, activity.durationInMinutes),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Icon(
+                        imageVector = Icons.Default.NotificationsNone,
+                        contentDescription = "Melding",
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
             }
         }
-         HorizontalDivider(
-             color = Color.Gray.copy(alpha = 0.3f),
-             thickness = 1.dp,
-             modifier = Modifier.padding(vertical = 18.dp)
-         )
+        HorizontalDivider(
+            color = Color.Gray.copy(alpha = 0.3f),
+            thickness = 1.dp,
+            modifier = Modifier.padding(vertical = 18.dp)
+        )
     }
 }
