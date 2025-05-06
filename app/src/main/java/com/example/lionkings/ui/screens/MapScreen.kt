@@ -171,9 +171,9 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
 
         Column(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(end = 16.dp, bottom = innerPadding.calculateBottomPadding() + 16.dp)
                 .align(Alignment.BottomEnd)
-        ) {
+        ){
             ZoomButton(
                 onClick = { updateZoom(zoomLevel + 0.5) },
                 icon = Icons.Default.Add
