@@ -59,7 +59,7 @@ fun FaqSection(questions: List<Pair<String, String>>) {
                         )
                         Image(
                             painter = painterResource(id = if (expanded) R.drawable.ic_arrow_down else R.drawable.ic_arrow_right),
-                            contentDescription = null,
+                            contentDescription = if (expanded) "Vouw antwoord in" else "Vouw antwoord uit",
                             modifier = Modifier.size(16.dp)
                         )
                     }
