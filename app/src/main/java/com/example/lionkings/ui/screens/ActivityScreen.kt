@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -173,17 +174,16 @@ fun DateHeader(date: Date) {
 
 
 @Composable
- fun ActivityItem(activity: Activity) {
-     Column(
+fun ActivityItem(activity: Activity) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
          modifier = Modifier
              .fillMaxWidth()
-     ) {
-         Row(
-             modifier = Modifier
-                 .fillMaxWidth()
-                 .padding(vertical = 8.dp),
-             verticalAlignment = Alignment.CenterVertically
-         ) {
+             .padding(vertical = 8.dp),
+         verticalAlignment = Alignment.CenterVertically
+        ) {
              AsyncImage(
                  model = R.drawable.placeholder,
                  contentDescription = "Afbeelding van ${activity.title}",
@@ -196,7 +196,7 @@ fun DateHeader(date: Date) {
              Spacer(modifier = Modifier.width(24.dp))
 
              Column(
-                 modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f),
              ) {
                  Text(
                      text = activity.category.name,
@@ -215,16 +215,27 @@ fun DateHeader(date: Date) {
 
                  Spacer(modifier = Modifier.height(16.dp))
 
-                 Text(
-                     text = formatTimeRange(activity.dateTime, activity.durationInMinutes),
-                     style = MaterialTheme.typography.labelMedium
-                 )
-             }
-         }
+                 Row(
+                     modifier = Modifier.fillMaxWidth(),
+                     horizontalArrangement = Arrangement.SpaceBetween,
+                     verticalAlignment = Alignment.CenterVertically
+                 ) {
+                     Text(
+                         text = formatTimeRange(activity.dateTime, activity.durationInMinutes),
+                         style = MaterialTheme.typography.labelMedium
+                     )
+                     Icon(
+                         imageVector = Icons.Default.NotificationsNone,
+                         contentDescription = "Melding",
+                         modifier = Modifier.size(28.dp)
+                     )
+                 }
+            }
+        }
          HorizontalDivider(
              color = Color.Gray.copy(alpha = 0.3f),
              thickness = 1.dp,
              modifier = Modifier.padding(vertical = 18.dp)
          )
-     }
+    }
 }
