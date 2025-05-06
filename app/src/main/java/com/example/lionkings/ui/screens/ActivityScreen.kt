@@ -61,8 +61,6 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController) {
          */
         //viewModel.addDummyActivitiesToFirestore()
 
-        //viewModel.getAllActivityItems()
-
         viewModel.getActivityItemsByDate(date)
     }
 
@@ -130,7 +128,8 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController) {
                     val activities = activityResource.data
 
                     LazyColumn(
-                        contentPadding = PaddingValues(vertical = 24.dp)
+                        contentPadding = PaddingValues(vertical = 24.dp),
+                        modifier = Modifier.padding(bottom = 24.dp)
                     ) {
                         items(activities!!) { activity ->
                             ActivityItem(activity, onClick = {
