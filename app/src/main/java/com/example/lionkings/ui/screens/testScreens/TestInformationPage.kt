@@ -24,7 +24,7 @@ import com.example.lionkings.data.model.Information
 import com.example.lionkings.viewmodel.InformationViewModel
 
 @Composable
-fun InformationScreen(viewModel: InformationViewModel = viewModel()) {
+fun InformationScreen(viewModel: InformationViewModel = viewModel(), innerPadding: PaddingValues) {
     val informationListResource = viewModel.informationList.observeAsState()
     val addInformationStatus = viewModel.addInformationStatus.observeAsState()
 
@@ -33,6 +33,7 @@ fun InformationScreen(viewModel: InformationViewModel = viewModel()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .padding(innerPadding)
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

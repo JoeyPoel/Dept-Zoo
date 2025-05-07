@@ -1,6 +1,7 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -8,7 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
@@ -30,7 +29,11 @@ import com.example.lionkings.viewmodel.NewsViewModel
 
 
 @Composable
-fun NewsListScreen(viewModel: NewsViewModel = viewModel(), navController: NavController) {
+fun NewsListScreen(
+    viewModel: NewsViewModel,
+    navController: NavController,
+    innerPadding: PaddingValues
+) {
     val newsState by viewModel.newsResource.observeAsState(Resource.Empty())
 
     LaunchedEffect(Unit) {
@@ -63,6 +66,7 @@ fun NewsListScreen(viewModel: NewsViewModel = viewModel(), navController: NavCon
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(innerPadding)
                     .padding(16.dp)
             ) {
                 items(newsList ?: emptyList()) { news ->
@@ -86,7 +90,7 @@ fun NewsCard(news: News, navController: NavController) {
         date = news.date,
 
         //send user to detailScreen
-        onClick = { navController.navigate("newsdetailscreen") },
+        onClick = { navController.navigate(ZooScreens.NewsDetailScreen.route) },
         trailingContent = {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -96,4 +100,3 @@ fun NewsCard(news: News, navController: NavController) {
         }
     )
 }
-

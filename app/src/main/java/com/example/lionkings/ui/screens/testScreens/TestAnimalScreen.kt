@@ -10,11 +10,12 @@ import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.viewmodel.AnimalViewModel
 
 @Composable
-fun AnimalScreen(viewModel: AnimalViewModel) {
+fun AnimalScreen(viewModel: AnimalViewModel, innerPadding: PaddingValues) {
     var searchQuery by remember { mutableStateOf(TextFieldValue("")) }
 
     Column(modifier = Modifier
         .fillMaxSize()
+        .padding(innerPadding)
         .padding(16.dp)) {
 
         OutlinedTextField(
