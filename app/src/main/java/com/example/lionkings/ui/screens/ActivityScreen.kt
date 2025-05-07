@@ -161,7 +161,7 @@ private fun ActivityItem(
                     letterSpacing = 0.8.sp
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
