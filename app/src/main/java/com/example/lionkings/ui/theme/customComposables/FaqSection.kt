@@ -3,6 +3,7 @@ package com.example.lionkings.ui.theme.customComposables
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,10 +65,15 @@ fun FaqSection(questions: List<Pair<String, String>>) {
                             modifier = Modifier.weight(1f),
                             maxLines = Int.MAX_VALUE
                         )
+                        val rotationAngle by animateFloatAsState(targetValue = if (expanded) 90f else 0f, label = "")
                         Image(
-                            painter = painterResource(id = if (expanded) R.drawable.ic_arrow_down else R.drawable.ic_arrow_right),
+                            painter = painterResource(id = R.drawable.ic_arrow_right),
                             contentDescription = if (expanded) "Vouw antwoord in" else "Vouw antwoord uit",
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier
+                                .size(16.dp)
+                                .graphicsLayer {
+                                    rotationZ = rotationAngle
+                                }
                         )
                     }
                 }
