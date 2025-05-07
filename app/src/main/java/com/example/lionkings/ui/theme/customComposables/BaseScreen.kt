@@ -21,14 +21,16 @@ fun BaseScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = title,
-                showBackButton = showBackButton,
-                onBackClick = onBackClick,
-                actionIcon = actionIcon,
-                actionIconDescription = actionIconDescription,
-                onActionClick = onActionClick
-            )
+            if (title != null) {
+                TopAppBar(
+                    title = title,
+                    showBackButton = showBackButton,
+                    onBackClick = onBackClick,
+                    actionIcon = actionIcon,
+                    actionIconDescription = actionIconDescription,
+                    onActionClick = onActionClick
+                )
+            }
         },
         bottomBar = bottomBar,
         content = content
