@@ -59,7 +59,9 @@ fun FaqSection(questions: List<Pair<String, String>>) {
                         Text(
                             text = question,
                             fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                            maxLines = Int.MAX_VALUE
                         )
                         Image(
                             painter = painterResource(id = if (expanded) R.drawable.ic_arrow_down else R.drawable.ic_arrow_right),
