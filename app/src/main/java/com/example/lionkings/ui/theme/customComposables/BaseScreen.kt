@@ -12,7 +12,7 @@ fun BaseScreen(
     modifier: Modifier = Modifier,
     navController: NavController? = null,
     title: String? = null,
-    showBackButton: Boolean = false,
+    showBackButton: Boolean? = null,
     onBackClick: (() -> Unit)? = null,
     actionIcon: ImageVector? = null,
     actionIconDescription: String? = null,
@@ -20,9 +20,15 @@ fun BaseScreen(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
+    val shouldShowBackButton = when {
+        showBackButton == false -> false
+        showBackButton == true -> true
+        else -> navController?.previousBackStackEntry != null
+    }
+
     val resolvedOnBackClick: (() -> Unit)? = when {
-        showBackButton && onBackClick != null -> onBackClick
-        showBackButton && navController != null -> { { navController.popBackStack() } }
+        shouldShowBackButton && onBackClick != null -> onBackClick
+        shouldShowBackButton && navController != null -> { { navController.popBackStack() } }
         else -> null
     }
 
@@ -32,7 +38,7 @@ fun BaseScreen(
             if (title != null) {
                 TopAppBar(
                     title = title,
-                    showBackButton = showBackButton,
+                    showBackButton = shouldShowBackButton,
                     onBackClick = resolvedOnBackClick,
                     actionIcon = actionIcon,
                     actionIconDescription = actionIconDescription,

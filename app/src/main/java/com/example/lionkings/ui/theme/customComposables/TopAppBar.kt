@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 @Composable
 fun TopAppBar(
     title: String? = null,
-    showBackButton: Boolean = false,
+    showBackButton: Boolean = true,
     onBackClick: (() -> Unit)? = null,
     actionIcon: ImageVector? = null,
     actionIconDescription: String? = null,
