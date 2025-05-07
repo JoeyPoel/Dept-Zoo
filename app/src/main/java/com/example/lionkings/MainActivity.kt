@@ -103,7 +103,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.ActivityScreen.route,
+        startDestination = ZooScreens.TestZoneScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(
@@ -147,6 +147,19 @@ fun NavigationHost(
                 innerPadding = innerPadding
             )
         }
+//        composable(ZooScreens.NewsListScreen.route) {
+//            val viewModel: NewsViewModel = viewModel()
+//            NewsListScreen(
+//                viewModel = viewModel,
+//                navController
+//            )
+//        }
+//        composable(ZooScreens.NewsDetailScreen.route) {
+//            val viewModel: NewsViewModel = viewModel()
+//            NewsDetailScreen(
+//                viewModel = viewModel
+//            )
+//        }
         composable(ZooScreens.ActivityScreen.route) {
             val viewModel: ActivityViewModel = viewModel()
 
