@@ -5,13 +5,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.lionkings.ui.screens.ActivityScreen
 import com.example.lionkings.ui.screens.ActivityDetailScreen
@@ -22,8 +25,8 @@ import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
 import com.example.lionkings.ui.theme.LionKingsTheme
-import com.example.lionkings.ui.theme.customComposables.BaseScreen
 import com.example.lionkings.ui.theme.customComposables.BottomNavBar
+import com.example.lionkings.ui.theme.customComposables.TopAppBar
 import com.example.lionkings.viewmodel.ActivityViewModel
 import com.example.lionkings.viewmodel.AnimalViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
@@ -37,70 +40,92 @@ class MainActivity : ComponentActivity() {
         setContent {
             LionKingsTheme {
                 val navController = rememberNavController()
-                NavigationHost(navController = navController)
+                MainScaffold(navController = navController)
             }
         }
     }
 }
 
 @Composable
+fun MainScaffold(navController: NavHostController) {
+    val currentBackStackEntry = navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStackEntry.value?.destination?.route
+
+    val title = when (currentRoute) {
+        ZooScreens.TestZoneScreen.route -> "Zone Finder"
+        ZooScreens.ActivityScreen.route -> "Activiteiten Vandaag"
+        ZooScreens.ActivityDetailScreen.route -> "Activiteit Details"
+        ZooScreens.Overview.route -> "Dierenoverzicht"
+        ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
+        ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
+        else -> null
+    }
+
+    val actionIcon = when (currentRoute) {
+        ZooScreens.ActivityScreen.route -> Icons.Default.CalendarToday
+        else -> null
+    }
+
+    val showBack = navController.previousBackStackEntry != null
+
+    Scaffold(
+        topBar = {
+            if (title != null) {
+                TopAppBar(
+                    title = title,
+                    showBackButton = showBack,
+                    onBackClick = { navController.popBackStack() },
+                    actionIcon = actionIcon
+                )
+            }
+        },
+        bottomBar = {
+            BottomNavBar(navController = navController)
+        }
+    ) { innerPadding ->
+        NavigationHost(
+            navController = navController,
+            innerPadding = innerPadding
+        )
+    }
+}
+
+@Composable
 fun NavigationHost(
     navController: NavHostController,
+    innerPadding: PaddingValues
 ) {
     NavHost(
         navController = navController,
         startDestination = ZooScreens.ActivityScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
-            BaseScreen(
-                bottomBar = { BottomNavBar(navController) }
-            ) { padding ->
-                MapScreen(
-                    navController = navController,
-                    innerPadding = padding
-                )
-            }
+            MapScreen(
+                navController = navController,
+                innerPadding = innerPadding
+            )
         }
         composable(ZooScreens.Overview.route) {
-            BaseScreen(
-                title = "Dierenoverzicht",
+            AnimalsOverviewScreen(
                 navController = navController,
-                bottomBar = { BottomNavBar(navController) }
-            ) { padding ->
-                AnimalsOverviewScreen(
-                    navController = navController,
-                    innerPadding = padding
-                )
-            }
-
+                innerPadding = innerPadding
+            )
         }
         composable(ZooScreens.TestAnimalScreen.route) {
             val viewModel = AnimalViewModel()
 
-            BaseScreen(
-                title = "Test Zoek Dieren",
-                navController = navController,
-                bottomBar = { BottomNavBar(navController) }
-            ) { padding ->
-                AnimalScreen(
-                    viewModel = viewModel,
-                    innerPadding = padding
-                )
-            }
+            AnimalScreen(
+                viewModel = viewModel,
+                innerPadding = innerPadding
+            )
         }
         composable(ZooScreens.TestZoneScreen.route) {
             val viewModel = ZoneViewModel()
 
-            BaseScreen(
-                title = "Zone Finder",
-                navController = navController,
-                bottomBar = { BottomNavBar(navController) },
-            ) { padding ->
-                ZoneScreen(
-                    viewModel = viewModel,
-                    innerPadding = padding
-                )
-            }
+            ZoneScreen(
+                viewModel = viewModel,
+                innerPadding = innerPadding
+            )
         }
         composable(ZooScreens.TestNewsScreen.route) {
             val viewModel: NewsViewModel = viewModel()
@@ -111,45 +136,24 @@ fun NavigationHost(
         composable(ZooScreens.TestInformationScreen.route) {
             val viewModel: InformationViewModel = viewModel()
 
-            BaseScreen(
-                title = "Test Informatie Scherm",
-                navController = navController,
-                bottomBar = { BottomNavBar(navController) }
-            ) { padding ->
-                InformationScreen(
-                    viewModel = viewModel,
-                    innerPadding = padding
-                )
-            }
-
+            InformationScreen(
+                viewModel = viewModel,
+                innerPadding = innerPadding
+            )
         }
         composable(ZooScreens.ActivityScreen.route) {
             val viewModel: ActivityViewModel = viewModel()
 
-            BaseScreen(
-                title = "Activiteiten Vandaag",
+            ActivityScreen(
+                viewModel = viewModel,
                 navController = navController,
-                bottomBar = { BottomNavBar(navController) },
-                actionIcon = Icons.Default.CalendarToday,
-            ) { padding ->
-                ActivityScreen(
-                    viewModel = viewModel,
-                    navController = navController,
-                    innerPadding = padding
-                )
-            }
+                innerPadding = innerPadding
+            )
         }
         composable(ZooScreens.ActivityDetailScreen.route) {
-            BaseScreen(
-                title = "Activiteit Details",
-                navController = navController,
-                bottomBar = { BottomNavBar(navController) }
-            ) {
-                padding ->
-                ActivityDetailScreen(
-                    innerPadding = padding
-                )
-            }
+            ActivityDetailScreen(
+                innerPadding = innerPadding
+            )
         }
     }
 }
