@@ -15,7 +15,7 @@ import com.example.lionkings.data.model.Zone
 import com.example.lionkings.viewmodel.ZoneViewModel
 
 @Composable
-fun ZoneScreen(viewModel: ZoneViewModel = viewModel()) {
+fun ZoneScreen(viewModel: ZoneViewModel = viewModel(), innerPadding: PaddingValues) {
     var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
@@ -25,12 +25,9 @@ fun ZoneScreen(viewModel: ZoneViewModel = viewModel()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .padding(innerPadding)
             .padding(16.dp)
     ) {
-        Text("Zone Finder", style = MaterialTheme.typography.headlineMedium)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
