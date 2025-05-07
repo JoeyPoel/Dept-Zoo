@@ -7,7 +7,6 @@ import android.net.Uri
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import com.example.lionkings.data.api.util.ImageUtils
-import com.example.lionkings.utils.ImageUtils
 import org.tensorflow.lite.Interpreter
 import java.io.FileInputStream
 import java.nio.MappedByteBuffer
@@ -17,12 +16,12 @@ import java.util.Locale
 class AnimalRecognitionRepository {
 
     private val labels = listOf(
-        "Capybara", "Giraffe", "Kangaroo", "Leeuw", "Neushoorn", "Olifant",
-        "Penguin", "Schildpad", "Tijger", "Zebra"
+        "Giraffe", "Kangaroo", "Leeuw", "Neushoorn", "Olifant",
+        "Penguin", "Tijger", "Zebra"
     )
 
     private fun loadModelFile(context: Context): MappedByteBuffer {
-        val fileDescriptor = context.assets.openFd("final_model.tflite")
+        val fileDescriptor = context.assets.openFd("app/src/main/java/com/example/lionkings/data/ai/final_model.tflite")
         val inputStream = FileInputStream(fileDescriptor.fileDescriptor)
         val fileChannel = inputStream.channel
         return fileChannel.map(
