@@ -19,6 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
 import com.example.lionkings.R
 
 /**
@@ -49,7 +52,9 @@ fun FaqSection(questions: List<Pair<String, String>>) {
                     tonalElevation = 2.dp,
                     shadowElevation = 4.dp,
                     onClick = { expanded = !expanded },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { role = Role.Button }
                 ) {
                     Row(
                         modifier = Modifier
@@ -68,7 +73,7 @@ fun FaqSection(questions: List<Pair<String, String>>) {
                         val rotationAngle by animateFloatAsState(targetValue = if (expanded) 90f else 0f, label = "")
                         Image(
                             painter = painterResource(id = R.drawable.ic_arrow_right),
-                            contentDescription = if (expanded) "Vouw antwoord in" else "Vouw antwoord uit",
+                            contentDescription = if (expanded) "Vouw in om antwoord te verbergen" else "Vouw uit om antwoord te lezen",
                             modifier = Modifier
                                 .size(16.dp)
                                 .graphicsLayer {
