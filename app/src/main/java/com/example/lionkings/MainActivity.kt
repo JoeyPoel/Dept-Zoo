@@ -66,6 +66,11 @@ fun MainScaffold(navController: NavHostController) {
         else -> null
     }
 
+    val actionIconDescription = when (currentRoute) {
+        ZooScreens.ActivityScreen.route -> "Kalender"
+        else -> null
+    }
+
     val showBack = navController.previousBackStackEntry != null
 
     Scaffold(
@@ -75,7 +80,8 @@ fun MainScaffold(navController: NavHostController) {
                     title = title,
                     showBackButton = showBack,
                     onBackClick = { navController.popBackStack() },
-                    actionIcon = actionIcon
+                    actionIcon = actionIcon,
+                    actionIconDescription = actionIconDescription
                 )
             }
         },
