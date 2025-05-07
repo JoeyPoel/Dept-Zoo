@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Zone
+import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.ZoneViewModel
 
 @Composable
@@ -75,6 +76,15 @@ fun ZoneScreen(viewModel: ZoneViewModel = viewModel(), innerPadding: PaddingValu
 
             is Resource.Empty -> Text("No zones found.")
         }
+        FaqSection(
+            questions = listOf(
+                "Wat zijn de openingstijden van de dierentuin?" to "De dierentuin is dagelijks geopend van 9:00 tot 18:00 uur.",
+                "Mag ik mijn hond meenemen?" to "Huisdieren zijn niet toegestaan, met uitzondering van geregistreerde hulphonden.",
+                "Waar kan ik tickets kopen?" to "Tickets kunnen online worden gekocht via onze website of aan de kassa bij de ingang.",
+                "Zijn er eet- en drinkgelegenheden binnen de dierentuin?" to "Ja, er zijn meerdere cafés en restaurants verspreid over het park.",
+                "Is de dierentuin toegankelijk voor mindervaliden?" to "Ja, de dierentuin is rolstoelvriendelijk en er zijn rolstoelen te huur bij de ingang."
+            )
+        )
     }
 }
 
