@@ -37,11 +37,13 @@ fun TopAppBar(
             }
         },
         actions = {
-            if (actionIcon != null && onActionClick != null) {
-                IconButton(onClick = onActionClick) {
+            if (actionIcon != null) {
+                IconButton(
+                    onClick = onActionClick ?: {}
+                ) {
                     Icon(
                         imageVector = actionIcon,
-                        contentDescription = actionIconDescription
+                        contentDescription = actionIconDescription ?: "Actie"
                     )
                 }
             }
