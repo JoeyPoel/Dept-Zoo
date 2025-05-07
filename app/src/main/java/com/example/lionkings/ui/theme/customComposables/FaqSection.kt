@@ -82,6 +82,7 @@ fun FaqSection(questions: List<Pair<String, String>>) {
                         Text(
                             text = answer,
                             fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .padding(16.dp)
