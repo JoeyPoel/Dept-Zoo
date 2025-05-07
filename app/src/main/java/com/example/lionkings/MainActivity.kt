@@ -20,6 +20,8 @@ import com.example.lionkings.ui.screens.ActivityScreen
 import com.example.lionkings.ui.screens.ActivityDetailScreen
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
+import com.example.lionkings.ui.screens.NewsDetailScreen
+import com.example.lionkings.ui.screens.NewsListScreen
 import com.example.lionkings.ui.screens.ZooScreens
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
@@ -58,6 +60,8 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.Overview.route -> "Dierenoverzicht"
         ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
+        ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
+        ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
         else -> null
     }
 
@@ -103,7 +107,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.TestZoneScreen.route,
+        startDestination = ZooScreens.NewsListScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(
@@ -147,19 +151,20 @@ fun NavigationHost(
                 innerPadding = innerPadding
             )
         }
-//        composable(ZooScreens.NewsListScreen.route) {
-//            val viewModel: NewsViewModel = viewModel()
-//            NewsListScreen(
-//                viewModel = viewModel,
-//                navController
-//            )
-//        }
-//        composable(ZooScreens.NewsDetailScreen.route) {
-//            val viewModel: NewsViewModel = viewModel()
-//            NewsDetailScreen(
-//                viewModel = viewModel
-//            )
-//        }
+        composable(ZooScreens.NewsListScreen.route) {
+            val viewModel: NewsViewModel = viewModel()
+
+            NewsListScreen(
+                viewModel = viewModel,
+                navController = navController,
+                innerPadding = innerPadding
+            )
+        }
+        composable(ZooScreens.NewsDetailScreen.route) {
+            NewsDetailScreen(
+                innerPadding = innerPadding
+            )
+        }
         composable(ZooScreens.ActivityScreen.route) {
             val viewModel: ActivityViewModel = viewModel()
 
