@@ -2,12 +2,16 @@ package com.example.lionkings.ui.screens
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.util.Log
+import android.view.View
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,7 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -207,6 +213,44 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
     }
 }
 
+@Composable
+fun ZoneMarkerView(text: String, color: Color, icon: ImageVector): Bitmap {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+
+    val view = ComposeView(context).apply {
+        setContent {
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .background(color, shape = RoundedCornerShape(12.dp))
+                    .border(2.dp, Color.Black, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(icon, contentDescription = null, tint = Color.White)
+                    Text(text, color = Color.White, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+
+    return view.toBitmap()
+}
+fun View.toBitmap(): Bitmap {
+    measure(
+        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+    )
+    layout(0, 0, measuredWidth, measuredHeight)
+    val bitmap = Bitmap.createBitmap(measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    draw(canvas)
+    return bitmap
+}
+
+
+
 fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     val file = File(context.cacheDir, assetFileName)
     if (!file.exists()) {
@@ -219,15 +263,25 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     return "file://${file.absolutePath}"
 }
 
-fun addZoneMarkers(mapView: MapView, zones: List<Zone>, bitmap: Bitmap) {
+@Composable
+fun addZoneMarkers(mapView: MapView, zones: List<Zone>) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
-
-
+    val context = mapView.context
 
     zones.forEach { zone ->
         zone.location?.let { location ->
             val point = Point.fromLngLat(location.longitude, location.latitude)
+
+            // Parse color string to Color object
+            val color = Color(android.graphics.Color.parseColor(zone.color ?: "#FF0000"))
+
+            // Choose a default vector icon
+            val icon = Icons.Default.Place
+
+            // Compose marker view to bitmap
+            val bitmap = ZoneMarkerView(zone.name, color, icon)
+
             val pointAnnotationOptions = PointAnnotationOptions()
                 .withPoint(point)
                 .withIconImage(bitmap)
