@@ -54,7 +54,7 @@ fun CustomCard(
                         .clip(RoundedCornerShape(12.dp)),
                     contentScale = ContentScale.Crop,
                     contentDescription = null,
-                    )
+                )
 
                 Text(
                     text = category,

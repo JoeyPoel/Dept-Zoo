@@ -1,6 +1,7 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -18,7 +19,8 @@ import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 
 @Composable
 fun AnimalsOverviewScreen(
-    navController: NavHostController
+    navController: NavHostController,
+    innerPadding: PaddingValues
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
@@ -28,7 +30,8 @@ fun AnimalsOverviewScreen(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 40.dp, start = 16.dp, end = 16.dp)
+            .padding(innerPadding)
+            .padding(16.dp)
     ) {
         SearchBarComponent(
             query = searchQuery,

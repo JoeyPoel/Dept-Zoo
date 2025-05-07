@@ -17,18 +17,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.livedata.observeAsState
@@ -52,7 +47,7 @@ import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController) {
+fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, innerPadding: PaddingValues) {
     val date = Date()
 
     LaunchedEffect(Unit) {
@@ -64,78 +59,56 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController) {
         viewModel.getActivityItemsByDate(date)
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Activiteiten vandaag") },
-                navigationIcon = {
-                    IconButton(onClick = {
-                        navController.popBackStack()
-                    }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Terug")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = {
-                        // TODO: Open kalender selectie of filter
-                    }) {
-                        Icon(Icons.Default.CalendarToday, contentDescription = "Kalender")
-                    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .padding(horizontal = 24.dp, vertical = 8.dp)
+    ) {
+        val activityResource: Resource<List<Activity>> = viewModel.activityResource.observeAsState(Resource.Empty()).value
+
+        when (activityResource) {
+            is Resource.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
                 }
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 24.dp, vertical = 8.dp)
-        ) {
-            val activityResource: Resource<List<Activity>> = viewModel.activityResource.observeAsState(Resource.Empty()).value
+            }
 
-            when (activityResource) {
-                is Resource.Loading -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
+            is Resource.Empty -> {
+                DateHeader(date)
 
-                is Resource.Empty -> {
-                    DateHeader(date)
+                Text(
+                    text = "Geen activiteiten gevonden vandaag, probeer een andere datum.",
+                    modifier = Modifier.padding(16.dp),
+                    textAlign = Center
+                )
+            }
 
-                    Text(
-                        text = "Geen activiteiten gevonden vandaag, probeer een andere datum.",
-                        modifier = Modifier.padding(16.dp),
-                        textAlign = Center
-                    )
-                }
+            is Resource.Error -> {
+                Text(
+                    text = activityResource.message
+                        ?: "Er is iets misgegaan bij het ophalen van de activiteiten."
+                )
+            }
 
-                is Resource.Error -> {
-                    Text(
-                        text = activityResource.message
-                            ?: "Er is iets misgegaan bij het ophalen van de activiteiten."
-                    )
-                }
+            is Resource.Success -> {
+                DateHeader(date)
 
-                is Resource.Success -> {
-                    DateHeader(date)
+                val activities = activityResource.data
 
-                    val activities = activityResource.data
-
-                    LazyColumn(
-                        contentPadding = PaddingValues(vertical = 24.dp),
-                        modifier = Modifier.padding(bottom = 24.dp)
-                    ) {
-                        items(activities!!) { activity ->
-                            ActivityItem(activity, onClick = {
-                                navController.navigate(ZooScreens.ActivityDetailScreen.route) }
-                            )
-                        }
+                LazyColumn(
+                    contentPadding = PaddingValues(vertical = 24.dp),
+                    modifier = Modifier.padding(bottom = 24.dp)
+                ) {
+                    items(activities!!) { activity ->
+                        ActivityItem(activity, onClick = {
+                            navController.navigate(ZooScreens.ActivityDetailScreen.route) }
+                        )
                     }
                 }
             }
@@ -188,7 +161,7 @@ private fun ActivityItem(
                     letterSpacing = 0.8.sp
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
