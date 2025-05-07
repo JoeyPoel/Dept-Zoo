@@ -1,6 +1,5 @@
 package com.example.lionkings.ui.theme.customComposables
 
-
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -17,15 +16,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import java.text.SimpleDateFormat
 import java.util.*
-import com.example.lionkings.R
-
-
-
 
 @Composable
 fun CustomCard(
@@ -55,18 +47,14 @@ fun CustomCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(modifier = Modifier.size(100.dp)) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(imageUrl)
-                        .crossfade(true)
-                        .error(R.drawable.image_error)
-                        .build(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                DrawableImageOrPlaceholder(
+                    imageName = imageUrl,
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(12.dp))
-                )
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop,
+                    contentDescription = null,
+                    )
 
                 Text(
                     text = category,

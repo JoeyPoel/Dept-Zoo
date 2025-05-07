@@ -51,6 +51,7 @@ import com.example.lionkings.viewmodel.ZoneViewModel
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             LionKingsTheme {
                 val navController = rememberNavController()
@@ -79,7 +80,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.Overview.route,
+        startDestination = ZooScreens.NewsListScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(

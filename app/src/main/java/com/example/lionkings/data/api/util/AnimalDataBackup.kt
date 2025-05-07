@@ -592,7 +592,7 @@ class AnimalDataBackup {
                                     "Ze jagen in groepsverband en voeden zich met grotere herbivoren zoals zebra's.\n" +
                                     "Leeuwen hebben een prachtige manen, die de mannelijke exemplaren onderscheiden van de vrouwtjes.\n" +
                                     "Ze komen voor in Afrika en enkele delen van Azië, vooral in open savannes.",
-                            "Leeuw.png",
+                            "leeuw.png",
                             Weight(Range(150.0, 250.0), Range(120.0, 180.0)),
                             Range(12.0, 16.0),
                             Range(9.0, 15.0))
