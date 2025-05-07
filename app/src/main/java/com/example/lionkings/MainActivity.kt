@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -47,7 +49,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.TestInformationScreen.route,
+        startDestination = ZooScreens.ActivityScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             BaseScreen(
@@ -127,7 +129,8 @@ fun NavigationHost(
             BaseScreen(
                 title = "Activiteiten Vandaag",
                 navController = navController,
-                bottomBar = { BottomNavBar(navController) }
+                bottomBar = { BottomNavBar(navController) },
+                actionIcon = Icons.Default.CalendarToday,
             ) { padding ->
                 ActivityScreen(
                     viewModel = viewModel,
