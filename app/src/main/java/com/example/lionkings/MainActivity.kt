@@ -35,6 +35,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.lionkings.ui.screens.ActivityDetailScreen
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
+import com.example.lionkings.ui.screens.NewsDetailScreen
+import com.example.lionkings.ui.screens.NewsListScreen
 import com.example.lionkings.ui.screens.ZooScreens
 import com.example.lionkings.ui.screens.testScreens.AnimalDetectionScreen
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
@@ -72,6 +74,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
 @Composable
 fun NavigationHost(
     navController: NavHostController,
@@ -102,12 +105,19 @@ fun NavigationHost(
                 viewModel = viewModel
             )
         }
-        composable(ZooScreens.TestInformationScreen.route) {
-            val viewModel: InformationViewModel = viewModel()
-            InformationScreen(
-                viewModel = viewModel
+        composable(ZooScreens.NewsListScreen.route) {
+            val viewModel: NewsViewModel = viewModel()
+            NewsListScreen(
+                viewModel = viewModel,
+                navController
             )
         }
+//        composable(ZooScreens.NewsDetailScreen.route) {
+//            val viewModel: NewsViewModel = viewModel()
+//            NewsDetailScreen(
+//                viewModel = viewModel
+//            )
+//        }
         composable(ZooScreens.ActivityScreen.route) {
             val viewModel: ActivityViewModel = viewModel()
             ActivityScreen(

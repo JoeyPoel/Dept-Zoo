@@ -10,4 +10,9 @@
     <string name="desc_nav_map">Toon de kaart van het park</string>
     <string name="desc_nav_activities">Bekijk het activiteitenoverzicht</string>
     <string name="desc_nav_overview">Open het algemene overzicht</string>
+
+    <!--  NewsListScreen  -->
+    <string name="more">Meer</string>
+    <string name="load_error">Fout bij het laden</string>
+    <string name="no_news">Geen nieuws beschikbaar</string>
 </resources>
