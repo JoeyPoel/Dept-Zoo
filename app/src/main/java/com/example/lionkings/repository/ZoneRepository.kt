@@ -3,6 +3,7 @@ package com.example.lionkings.repository
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Zone
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.GeoPoint
 import kotlinx.coroutines.tasks.await
 
 class ZoneRepository {
@@ -23,9 +24,10 @@ class ZoneRepository {
                 val data = document.data
                 if (data != null) {
                     val zoneName = data["name"] as String
+                    val zoneLocation = data["location"] as GeoPoint
                     val zoneColor = document.getString("color")
 
-                    Zone(zoneName, zoneColor)
+                    Zone(name = zoneName, color = zoneColor, location = GeoPoint(zoneLocation.latitude, zoneLocation.longitude))
                 } else null
             }
             Resource.Success(zoneList)
@@ -50,8 +52,9 @@ class ZoneRepository {
             if (data != null) {
                 val name = data["name"] as String
                 val color = data["color"] as String
+                val zoneLocation = data["location"] as GeoPoint
 
-                Resource.Success(Zone(name, color))
+                Resource.Success(Zone(name = name, color = color, location = zoneLocation))
             } else Resource.Empty() // No zone with the given name was found
         } catch (e: Exception) {
             Resource.Error("Error retrieving zone by name: ${e.message}")
