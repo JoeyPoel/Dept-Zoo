@@ -79,13 +79,6 @@ fun ZoneScreen(viewModel: ZoneViewModel = viewModel()) {
 
             is Resource.Empty -> Text("No zones found.")
         }
-        FaqSection(
-            questions = listOf(
-                "Wat is een paard?" to "Een paard is een specifieke dier.",
-                "Wanneer is een paard??" to "Een paard is af en toe",
-                "Hoe is een paard?" to "Ja best goed"
-            )
-        )
     }
 }
 
