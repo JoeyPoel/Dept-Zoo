@@ -2,12 +2,12 @@
     <string name="app_name">Lion Kings</string>
     <string name="nav_home">Home</string>
     <string name="nav_map">Kaart</string>
-    <string name="nav_agenda">Activiteiten</string>
+    <string name="nav_activities">Activiteiten</string>
     <string name="nav_overview">Overige</string>
 
     <!-- Content descriptions for accessibility (TalkBack/screen readers) -->
     <string name="desc_nav_home">Navigeer naar de startpagina</string>
     <string name="desc_nav_map">Toon de kaart van het park</string>
-    <string name="desc_nav_agenda">Bekijk het activiteitenoverzicht</string>
+    <string name="desc_nav_activities">Bekijk het activiteitenoverzicht</string>
     <string name="desc_nav_overview">Open het algemene overzicht</string>
 </resources>

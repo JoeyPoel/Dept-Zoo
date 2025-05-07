@@ -8,6 +8,7 @@ espressoCore = "3.6.1"
 lifecycleRuntimeKtx = "2.8.7"
 activityCompose = "1.10.1"
 composeBom = "2024.09.00"
+maps = "3.1.0-beta"
 visionCommon = "17.3.0"
 imageLabelingCommon = "18.1.0"
 imageLabelingDefaultCommon = "17.0.0"
@@ -32,6 +33,7 @@ vision-common = { group = "com.google.mlkit", name = "vision-common", version.re
 image-labeling-common = { group = "com.google.mlkit", name = "image-labeling-common", version.ref = "imageLabelingCommon" }
 image-labeling-default-common = { group = "com.google.mlkit", name = "image-labeling-default-common", version.ref = "imageLabelingDefaultCommon" }
 litert = { group = "com.google.ai.edge.litert", name = "litert", version.ref = "litert" }
+maps = { group = "com.google.android.libraries.maps", name = "maps", version.ref = "maps" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
