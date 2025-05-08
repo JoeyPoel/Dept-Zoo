@@ -67,6 +67,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
         ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
+        ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
         else -> null
     }
 
@@ -112,7 +113,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.AnimalDetectionScreen.route,
+        startDestination = ZooScreens.AnimalRecogntionScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(
@@ -184,7 +185,7 @@ fun NavigationHost(
                 innerPadding = innerPadding
             )
         }
-        composable(ZooScreens.AnimalDetectionScreen.route) {
+        composable(ZooScreens.AnimalRecogntionScreen.route) {
             val viewModel: AnimalRecognitionViewModel = viewModel()
 
             AnimalRecognitionScreen(
@@ -203,8 +204,7 @@ fun NavigationHost(
             AnimalDetailScreen(
                 viewModel = viewModel,
                 backStackEntry = backStackEntry
-            )
+                )
         }
-
     }
 }

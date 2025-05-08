@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class AnimalRecognitionViewModel : ViewModel() {
 
-     private val _animalRecognitionRepository = AnimalRecognitionRepository()
+    private val _animalRecognitionRepository = AnimalRecognitionRepository()
 
     private val _detectedAnimal = MutableStateFlow<Resource<String>?>(null)
     val detectedAnimal: StateFlow<Resource<String>?> = _detectedAnimal
@@ -31,9 +31,18 @@ class AnimalRecognitionViewModel : ViewModel() {
      */
     fun detectAnimal(uri: Uri?, bitmap: Bitmap?, context: Context, navController: NavController) {
         _detectedAnimal.value = Resource.Loading()
+
         _animalRecognitionRepository.detectAnimal(uri, bitmap, context, navController) { result ->
             _detectedAnimal.value = result
         }
+    }
+
+    /**
+     * Resets the detected animal after successfull recognition
+     *
+     */
+    fun resetDetectedAnimal() {
+        _detectedAnimal.value = null
     }
 }
 

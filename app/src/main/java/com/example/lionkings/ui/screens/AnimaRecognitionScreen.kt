@@ -1,12 +1,13 @@
 package com.example.lionkings.ui.screens
 
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.launch
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -14,7 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +35,8 @@ fun AnimalRecognitionScreen(
 ) {
     val context = LocalContext.current
     var imageUri by remember { mutableStateOf<Uri?>(null) }
+    var capturedImage by remember { mutableStateOf<Bitmap?>(null) }
+    val resultState by viewModel.detectedAnimal.collectAsState()
 
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -51,7 +54,14 @@ fun AnimalRecognitionScreen(
         contract = ActivityResultContracts.TakePicturePreview()
     ) { bitmap ->
         if (bitmap != null) {
-            viewModel.detectAnimal(null, bitmap, context, navController)
+            capturedImage = bitmap
+        }
+    }
+
+    // Once a bitmap is captured, start recognition
+    LaunchedEffect(capturedImage) {
+        capturedImage?.let {
+            viewModel.detectAnimal(null, it, context, navController)
         }
     }
 
@@ -64,7 +74,14 @@ fun AnimalRecognitionScreen(
         }
     }
 
-    val resultState by viewModel.detectedAnimal.collectAsState()
+    // Show toast on success and then reset
+    LaunchedEffect(resultState) {
+        if (resultState is Resource.Success) {
+            val message = "Herkenning: ${(resultState as Resource.Success).data}"
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            viewModel.resetDetectedAnimal()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -81,14 +98,33 @@ fun AnimalRecognitionScreen(
             modifier = Modifier.padding(bottom = 24.dp)
         )
 
-        DrawableImageOrPlaceholder(
-            imageName = "monkeygroupselfie.png",
-            contentDescription = "Afbeelding van een aap die een selfie neemt",
-            modifier = Modifier
-                .size(400.dp)
-                .clip(RoundedCornerShape(12.dp)),
-            contentScale = ContentScale.Crop
-        )
+        // Display image: captured -> picked -> default
+        when {
+            capturedImage != null -> Image(
+                bitmap = capturedImage!!.asImageBitmap(),
+                contentDescription = "Foto genomen met camera",
+                modifier = Modifier
+                    .size(400.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop
+            )
+            imageUri != null -> Image(
+                painter = rememberAsyncImagePainter(imageUri),
+                contentDescription = "Afbeelding van het gekozen dier",
+                modifier = Modifier
+                    .size(400.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop
+            )
+            else -> DrawableImageOrPlaceholder(
+                imageName = "monkeygroupselfie.png",
+                contentDescription = "Afbeelding van een aap die een selfie neemt",
+                modifier = Modifier
+                    .size(400.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
 
         Spacer(modifier = Modifier.height(32.dp))
 
@@ -116,10 +152,11 @@ fun AnimalRecognitionScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
+        // Loading or error states
         when (resultState) {
             is Resource.Loading -> CircularProgressIndicator()
             is Resource.Error -> Text(
-                text = (resultState as Resource.Error).message ?: "Onbekende fout",
+                text = "AI kon het dier niet identificeren",
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 16.dp)
@@ -128,4 +165,3 @@ fun AnimalRecognitionScreen(
         }
     }
 }
-
