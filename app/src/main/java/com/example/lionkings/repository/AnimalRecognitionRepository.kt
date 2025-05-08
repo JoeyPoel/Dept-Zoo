@@ -33,6 +33,39 @@ class AnimalRecognitionRepository {
         )
     }
 
+    fun detectAnimal(bitmap: Bitmap, context: Context, onResult: (Resource<String>) -> Unit) {
+        try {
+            onResult(Resource.Loading())
+
+            val resizedBitmap = Bitmap.createScaledBitmap(bitmap, 224, 224, true)
+            val input = preprocessImage(resizedBitmap)
+
+            val interpreter = Interpreter(loadModelFile(context))
+            val output = Array(1) { FloatArray(labels.size) }
+
+            interpreter.run(input, output)
+
+            val prediction = output[0]
+            val bestIdx = prediction.indices.maxByOrNull { prediction[it] } ?: -1
+            val confidence = if (bestIdx != -1) prediction[bestIdx] else 0f
+
+            val resultText = if (bestIdx != -1 && confidence >= 0.10f) {
+                "${labels[bestIdx]} (zekerheid: ${(confidence * 100).toInt()}%)"
+            } else {
+                "Ik kon geen dier met voldoende zekerheid herkennen."
+            }
+
+            speakText(resultText, context)
+            onResult(Resource.Success(resultText))
+
+        } catch (e: Exception) {
+            Log.e("AnimalRecognition", "Failed to process bitmap", e)
+            val errorText = "Er ging iets mis bij het analyseren van de foto."
+            speakText(errorText, context)
+            onResult(Resource.Error(errorText))
+        }
+    }
+
     fun detectAnimal(imageUri: Uri, context: Context, onResult: (Resource<String>) -> Unit) {
         try {
             onResult(Resource.Loading())

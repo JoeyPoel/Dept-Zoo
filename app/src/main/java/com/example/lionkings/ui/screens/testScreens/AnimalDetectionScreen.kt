@@ -1,14 +1,17 @@
 package com.example.lionkings.ui.screens.testScreens
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.launch
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
@@ -19,17 +22,37 @@ import com.example.lionkings.viewmodel.AnimalRecognitionViewModel
 fun AnimalDetectionScreen(viewModel: AnimalRecognitionViewModel, innerPadding: PaddingValues) {
     val context = LocalContext.current
     var imageUri by remember { mutableStateOf<Uri?>(null) }
+    val resultState by viewModel.detectedAnimal.collectAsState()
 
+    // Camera launcher
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap ->
+        bitmap?.let {
+            viewModel.detectAnimal(it, context) // <-- uses Bitmap overload
+        }
+    }
+
+    // Request CAMERA permission launcher
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            cameraLauncher.launch(null)
+        } else {
+            Toast.makeText(context, "Camera-toestemming geweigerd", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // Gallery picker
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         imageUri = uri
         uri?.let {
-            viewModel.detectAnimal(it, context)
+            viewModel.detectAnimal(it, context) // <-- uses Uri overload
         }
     }
-
-    val resultState by viewModel.detectedAnimal.collectAsState()
 
     Column(
         modifier = Modifier
@@ -66,11 +89,17 @@ fun AnimalDetectionScreen(viewModel: AnimalRecognitionViewModel, innerPadding: P
                     color = MaterialTheme.colorScheme.error
                 )
             }
-            else -> {} // Resource.None of null, toon niets
+            else -> {}
         }
 
-        Button(onClick = { imagePickerLauncher.launch("image/*") }) {
-            Text(text = "Kies een afbeelding")
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Button(onClick = { permissionLauncher.launch(android.Manifest.permission.CAMERA) }) {
+                Text(text = "Maak een foto")
+            }
+
+            Button(onClick = { imagePickerLauncher.launch("image/*") }) {
+                Text(text = "Kies een afbeelding")
+            }
         }
     }
 }
