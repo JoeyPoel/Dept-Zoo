@@ -24,6 +24,7 @@ import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.ui.theme.customComposables.CustomButton
 import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.viewmodel.AnimalRecognitionViewModel
 
@@ -128,16 +129,16 @@ fun AnimalRecognitionScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        Button(
+        CustomButton(
+            text = "Selecteer afbeelding",
             onClick = { imagePickerLauncher.launch("image/*") },
             modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Selecteer afbeelding")
-        }
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Button(
+        CustomButton(
+            text = "Maak een foto",
             onClick = {
                 if (hasCameraPermission) {
                     cameraLauncher.launch()
@@ -146,9 +147,8 @@ fun AnimalRecognitionScreen(
                 }
             },
             modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Maak een foto")
-        }
+        )
+
 
         Spacer(modifier = Modifier.height(32.dp))
 
