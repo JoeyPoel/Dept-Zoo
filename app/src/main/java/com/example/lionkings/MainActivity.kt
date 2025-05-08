@@ -57,8 +57,9 @@ class MainActivity : ComponentActivity() {
 fun MainScaffold(navController: NavHostController) {
     val currentBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry.value?.destination?.route
+    val animalName = currentBackStackEntry.value?.arguments?.getString("animalName")
 
-    val title = when (currentRoute) {
+    val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
         ZooScreens.ActivityScreen.route -> "Activiteiten Vandaag"
         ZooScreens.ActivityDetailScreen.route -> "Activiteit Details"
@@ -68,6 +69,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
         ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
         ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
+        ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         else -> null
     }
 

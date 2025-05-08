@@ -86,7 +86,8 @@ class AnimalRecognitionRepository {
 
             if (bestIdx != -1 && confidence >= 0.60f) {
                 val label = labels[bestIdx]
-                resultText = "$label (zekerheid: ${(confidence * 100).toInt()}%)"
+                resultText = "Het model heeft met ${(confidence * 100).toInt()}% zekerheid een $label geidentificeerd. " +
+                        "U wordt naar de detailpagina van $label genavigeerd.)"
 
                 // Navigeer op de main thread
                 withContext(Dispatchers.Main) {
