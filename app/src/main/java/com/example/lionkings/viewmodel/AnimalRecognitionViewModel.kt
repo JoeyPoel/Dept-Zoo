@@ -20,8 +20,8 @@ class AnimalRecognitionViewModel : ViewModel() {
 
      private val _animalRecognitionRepository = AnimalRecognitionRepository()
 
-    private val _detectedAnimal = MutableStateFlow<Resource<String>>(Resource.Loading())
-    val detectedAnimal: StateFlow<Resource<String>> = _detectedAnimal
+    private val _detectedAnimal = MutableStateFlow<Resource<String>?>(null)
+    val detectedAnimal: StateFlow<Resource<String>?> = _detectedAnimal
 
     /**
      * Calls the repository's animal recognition function and updates the detected animal state.
@@ -30,6 +30,7 @@ class AnimalRecognitionViewModel : ViewModel() {
      * @param context The application context used for image processing.
      */
     fun detectAnimal(uri: Uri?, bitmap: Bitmap?, context: Context, navController: NavController) {
+        _detectedAnimal.value = Resource.Loading()
         _animalRecognitionRepository.detectAnimal(uri, bitmap, context, navController) { result ->
             _detectedAnimal.value = result
         }

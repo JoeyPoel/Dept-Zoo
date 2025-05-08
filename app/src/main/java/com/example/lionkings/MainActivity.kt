@@ -26,7 +26,7 @@ import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.NewsDetailScreen
 import com.example.lionkings.ui.screens.NewsListScreen
 import com.example.lionkings.ui.screens.ZooScreens
-import com.example.lionkings.ui.screens.testScreens.AnimalDetectionScreen
+import com.example.lionkings.ui.screens.AnimalRecognitionScreen
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
@@ -187,7 +187,7 @@ fun NavigationHost(
         composable(ZooScreens.AnimalDetectionScreen.route) {
             val viewModel: AnimalRecognitionViewModel = viewModel()
 
-            AnimalDetectionScreen(
+            AnimalRecognitionScreen(
                 viewModel = viewModel,
                 innerPadding = innerPadding,
                 navController = navController
