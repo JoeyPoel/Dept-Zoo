@@ -57,8 +57,6 @@ class AnimalRecognitionRepository {
         onResult: (Resource<String>) -> Unit
     ) {
         try {
-            onResult(Resource.Loading())
-
             val actualBitmap: Bitmap? = when {
                 bitmap != null -> bitmap
                 imageUri != null -> BitmapFactory.decodeStream(context.contentResolver.openInputStream(imageUri))

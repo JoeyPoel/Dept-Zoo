@@ -4,11 +4,14 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.repository.AnimalRecognitionRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 /**
  * ViewModel for animal recognition. It handles communication between the UI and the repository,
@@ -32,8 +35,10 @@ class AnimalRecognitionViewModel : ViewModel() {
     fun detectAnimal(uri: Uri?, bitmap: Bitmap?, context: Context, navController: NavController) {
         _detectedAnimal.value = Resource.Loading()
 
-        _animalRecognitionRepository.detectAnimal(uri, bitmap, context, navController) { result ->
-            _detectedAnimal.value = result
+        viewModelScope.launch(Dispatchers.IO) {
+            _animalRecognitionRepository.detectAnimal(uri, bitmap, context, navController) { result ->
+                _detectedAnimal.value = result
+            }
         }
     }
 
