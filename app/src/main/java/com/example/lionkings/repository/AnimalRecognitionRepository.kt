@@ -20,6 +20,13 @@ class AnimalRecognitionRepository {
         "Penguin", "Tijger", "Zebra"
     )
 
+    /**
+     * Loads the TFLite model file from the app's assets folder.
+     * This function opens the model file and returns it as a mapped byte buffer.
+     * @param context The application context used to access the assets.
+     * @return A MappedByteBuffer containing the TFLite model.
+     * @throws IOException If there is an error loading the model file.
+     */
     private fun loadModelFile(context: Context): MappedByteBuffer {
         val fileDescriptor = context.assets.openFd("final_model.tflite")
         val inputStream = FileInputStream(fileDescriptor.fileDescriptor)
@@ -31,6 +38,15 @@ class AnimalRecognitionRepository {
         )
     }
 
+    /**
+     * Detects the animal in the provided image and returns the prediction result.
+     * It preprocesses the image, runs the model, and returns the result through a callback.
+     * @param imageUri The URI of the image to analyze, if available.
+     * @param bitmap The Bitmap image to analyze, if available.
+     * @param context The application context used to access the image.
+     * @param onResult A callback function to return the result (either success or error).
+     * @throws Exception If there is an error during the image analysis or model inference.
+     */
     fun detectAnimal(imageUri: Uri?, bitmap: Bitmap?, context: Context, onResult: (Resource<String>) -> Unit) {
         try {
             onResult(Resource.Loading())
@@ -74,6 +90,12 @@ class AnimalRecognitionRepository {
         }
     }
 
+    /**
+     * Preprocesses the image to match the model's expected input format.
+     * This function resizes the image and converts pixel values to a byte buffer format.
+     * @param bitmap The Bitmap image to preprocess.
+     * @return A ByteBuffer containing the processed image data.
+     */
     private fun preprocessImage(bitmap: Bitmap): ByteBuffer {
         val inputImageSize  = 224
         val inputChannels   = 3
