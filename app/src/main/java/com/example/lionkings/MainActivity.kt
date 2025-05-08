@@ -181,5 +181,13 @@ fun NavigationHost(
                 innerPadding = innerPadding
             )
         }
+        composable(ZooScreens.AnimalDetectionScreen.route) {
+            val viewModel: AnimalRecognitionViewModel = viewModel()
+
+            AnimalDetectionScreen(
+                viewModel = viewModel,
+                innerPadding = innerPadding
+            )
+        }
     }
 }

@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.speech.tts.TextToSpeech
 import android.util.Log
+import com.example.lionkings.data.api.util.Resource
 import org.tensorflow.lite.Interpreter
 import java.io.FileInputStream
 import java.nio.ByteBuffer
@@ -17,7 +18,7 @@ import java.util.Locale
 class AnimalRecognitionRepository {
 
     private val labels = listOf(
-        "Giraffe", "Kangaroo", "Leeuw", "Neushoorn", "Olifant",
+        "Giraffe", "Kangaroe", "Leeuw", "Neushoorn", "Olifant",
         "Penguin", "Tijger", "Zebra"
     )
 
@@ -32,11 +33,12 @@ class AnimalRecognitionRepository {
         )
     }
 
-    fun detectAnimal(imageUri: Uri, context: Context, onResult: (String) -> Unit) {
+    fun detectAnimal(imageUri: Uri, context: Context, onResult: (Resource<String>) -> Unit) {
         try {
+            onResult(Resource.Loading())
+
             val bitmap = BitmapFactory.decodeStream(context.contentResolver.openInputStream(imageUri))
             val resizedBitmap = Bitmap.createScaledBitmap(bitmap, 224, 224, true)
-
             val input = preprocessImage(resizedBitmap)
 
             val interpreter = Interpreter(loadModelFile(context))
@@ -55,13 +57,13 @@ class AnimalRecognitionRepository {
             }
 
             speakText(resultText, context)
-            onResult(resultText)
+            onResult(Resource.Success(resultText))
 
         } catch (e: Exception) {
             Log.e("AnimalRecognition", "Failed to process image", e)
             val errorText = "Er ging iets mis bij het analyseren van de foto."
             speakText(errorText, context)
-            onResult(errorText)
+            onResult(Resource.Error(errorText))
         }
     }
 
@@ -78,21 +80,28 @@ class AnimalRecognitionRepository {
     }
 
     private fun preprocessImage(bitmap: Bitmap): ByteBuffer {
-        val inputImageSize = 224
-        val inputChannels = 3
-        val bytePerChannel = 4  // FLOAT32 = 4 bytes
+        val inputImageSize  = 224
+        val inputChannels   = 3
+        val bytesPerChannel = 4
 
-        val resizedBitmap = Bitmap.createScaledBitmap(bitmap, inputImageSize, inputImageSize, true)
-        val inputBuffer = ByteBuffer.allocateDirect(inputImageSize * inputImageSize * inputChannels * bytePerChannel)
-        inputBuffer.order(ByteOrder.nativeOrder())
+        // 1) Zorg voor directe allocatie
+        val inputBuffer = ByteBuffer
+            .allocateDirect(inputImageSize * inputImageSize * inputChannels * bytesPerChannel)
+            .order(ByteOrder.nativeOrder())
 
+        // 2) Haal alle pixels op als ints
         val intValues = IntArray(inputImageSize * inputImageSize)
-        resizedBitmap.getPixels(intValues, 0, inputImageSize, 0, 0, inputImageSize, inputImageSize)
+        bitmap.getPixels(
+            intValues, 0,
+            inputImageSize, 0, 0,
+            inputImageSize, inputImageSize
+        )
 
+        // 3) GEEN deling door 255: gebruik pixel-waarden 0–255 direct
         for (pixel in intValues) {
-            val r = (pixel shr 16 and 0xFF) / 255.0f
-            val g = (pixel shr 8 and 0xFF) / 255.0f
-            val b = (pixel and 0xFF) / 255.0f
+            val r = (pixel shr 16 and 0xFF).toFloat()
+            val g = (pixel shr 8  and 0xFF).toFloat()
+            val b = (pixel         and 0xFF).toFloat()
 
             inputBuffer.putFloat(r)
             inputBuffer.putFloat(g)

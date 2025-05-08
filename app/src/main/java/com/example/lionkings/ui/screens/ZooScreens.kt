@@ -9,6 +9,7 @@ enum class ZooScreens(val route: String, val labelResId: Int, val iconBaseName: 
     TestZoneScreen("testzonescreen", R.string.nav_home, "home"),
     TestNewsScreen("testnewsscreen", 1, "news"),
     TestInformationScreen("testInformationScreen", 1, "info"),
+    TestAnimalScreen("testAnimalScreen", 1, "testAnimalScreen"),
     AnimalDetectionScreen("AnimalDetectionScreen", 1, "AnimalDetection"),
     ActivityScreen("activityscreen", R.string.nav_activities, "agenda"),
     ActivityDetailScreen("activitydetailscreen", R.string.nav_activities, "agenda"),
