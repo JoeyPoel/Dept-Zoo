@@ -12,12 +12,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.lionkings.ui.screens.ActivityScreen
 import com.example.lionkings.ui.screens.ActivityDetailScreen
+import com.example.lionkings.ui.screens.AnimalDetailScreen
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.NewsDetailScreen
@@ -186,8 +189,22 @@ fun NavigationHost(
 
             AnimalDetectionScreen(
                 viewModel = viewModel,
-                innerPadding = innerPadding
+                innerPadding = innerPadding,
+                navController = navController
             )
         }
+        composable(
+            route = ZooScreens.AnimalDetailScreen.route,
+            arguments = listOf(navArgument("animalName") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val animalName = backStackEntry.arguments?.getString("animalName") ?: ""
+            val viewModel: AnimalViewModel = viewModel()
+            viewModel.searchAnimalByName(animalName)
+            AnimalDetailScreen(
+                viewModel = viewModel,
+                backStackEntry = backStackEntry
+            )
+        }
+
     }
 }

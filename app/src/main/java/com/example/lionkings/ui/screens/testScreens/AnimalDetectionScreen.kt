@@ -14,12 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.viewmodel.AnimalRecognitionViewModel
 
 @Composable
-fun AnimalDetectionScreen(viewModel: AnimalRecognitionViewModel, innerPadding: PaddingValues) {
+fun AnimalDetectionScreen(viewModel: AnimalRecognitionViewModel, innerPadding: PaddingValues, navController: NavController) {
     val context = LocalContext.current
     var imageUri by remember { mutableStateOf<Uri?>(null) }
     var hasCameraPermission by remember {
@@ -40,7 +41,7 @@ fun AnimalDetectionScreen(viewModel: AnimalRecognitionViewModel, innerPadding: P
         contract = ActivityResultContracts.TakePicturePreview()
     ) { bitmap ->
         if (bitmap != null) {
-            viewModel.detectAnimal(null, bitmap, context)
+            viewModel.detectAnimal(null, bitmap, context, navController)
         }
     }
 
@@ -49,7 +50,7 @@ fun AnimalDetectionScreen(viewModel: AnimalRecognitionViewModel, innerPadding: P
     ) { uri: Uri? ->
         imageUri = uri
         uri?.let {
-            viewModel.detectAnimal(it, null, context)
+            viewModel.detectAnimal(it, null, context, navController)
         }
     }
 

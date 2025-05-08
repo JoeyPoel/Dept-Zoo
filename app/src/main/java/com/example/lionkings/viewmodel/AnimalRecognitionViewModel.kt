@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.lifecycle.ViewModel
+import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.repository.AnimalRecognitionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,8 +29,8 @@ class AnimalRecognitionViewModel : ViewModel() {
      * @param bitmap The Bitmap of the image to be analyzed.
      * @param context The application context used for image processing.
      */
-    fun detectAnimal(uri: Uri?, bitmap: Bitmap?, context: Context) {
-        _animalRecognitionRepository.detectAnimal(uri, bitmap, context) { result ->
+    fun detectAnimal(uri: Uri?, bitmap: Bitmap?, context: Context, navController: NavController) {
+        _animalRecognitionRepository.detectAnimal(uri, bitmap, context, navController) { result ->
             _detectedAnimal.value = result
         }
     }

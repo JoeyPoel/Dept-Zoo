@@ -5,7 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
+import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.ui.screens.ZooScreens
 import org.tensorflow.lite.Interpreter
 import java.io.FileInputStream
 import java.nio.ByteBuffer
@@ -17,7 +19,7 @@ class AnimalRecognitionRepository {
 
     private val labels = listOf(
         "Giraffe", "Kangaroe", "Leeuw", "Neushoorn", "Olifant",
-        "Penguin", "Tijger", "Zebra"
+        "Pinguïn", "Tijger", "Zebra"
     )
 
     /**
@@ -47,7 +49,13 @@ class AnimalRecognitionRepository {
      * @param onResult A callback function to return the result (either success or error).
      * @throws Exception If there is an error during the image analysis or model inference.
      */
-    fun detectAnimal(imageUri: Uri?, bitmap: Bitmap?, context: Context, onResult: (Resource<String>) -> Unit) {
+    fun detectAnimal(
+        imageUri: Uri?,
+        bitmap: Bitmap?,
+        context: Context,
+        navController: NavController,
+        onResult: (Resource<String>) -> Unit
+    ) {
         try {
             onResult(Resource.Loading())
 
@@ -58,8 +66,7 @@ class AnimalRecognitionRepository {
             }
 
             if (actualBitmap == null) {
-                val errorText = "Geen geldige afbeelding gevonden."
-                onResult(Resource.Error(errorText))
+                onResult(Resource.Error("Geen geldige afbeelding gevonden."))
                 return
             }
 
@@ -76,7 +83,9 @@ class AnimalRecognitionRepository {
             val confidence = if (bestIdx != -1) prediction[bestIdx] else 0f
 
             val resultText = if (bestIdx != -1 && confidence >= 0.60f) {
-                "${labels[bestIdx]} (zekerheid: ${(confidence * 100).toInt()}%)"
+                val label = labels[bestIdx]
+                navController.navigate("animalDetail/$label")
+                "$label (zekerheid: ${(confidence * 100).toInt()}%)"
             } else {
                 "Ik kon geen dier met voldoende zekerheid herkennen."
             }
@@ -85,10 +94,11 @@ class AnimalRecognitionRepository {
 
         } catch (e: Exception) {
             Log.e("AnimalRecognition", "Failed to process image", e)
-            val errorText = "Er ging iets mis bij het analyseren van de foto."
-            onResult(Resource.Error(errorText))
+            onResult(Resource.Error("Er ging iets mis bij het analyseren van de foto."))
         }
     }
+
+
 
     /**
      * Preprocesses the image to match the model's expected input format.
