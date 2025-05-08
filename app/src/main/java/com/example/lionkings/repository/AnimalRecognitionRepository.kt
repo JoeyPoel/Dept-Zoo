@@ -8,6 +8,8 @@ import android.util.Log
 import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.ui.screens.ZooScreens
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.tensorflow.lite.Interpreter
 import java.io.FileInputStream
 import java.nio.ByteBuffer
@@ -49,7 +51,7 @@ class AnimalRecognitionRepository {
      * @param onResult A callback function to return the result (either success or error).
      * @throws Exception If there is an error during the image analysis or model inference.
      */
-    fun detectAnimal(
+    suspend fun detectAnimal(
         imageUri: Uri?,
         bitmap: Bitmap?,
         context: Context,
@@ -80,13 +82,24 @@ class AnimalRecognitionRepository {
             val bestIdx = prediction.indices.maxByOrNull { prediction[it] } ?: -1
             val confidence = if (bestIdx != -1) prediction[bestIdx] else 0f
 
-            val resultText = if (bestIdx != -1 && confidence >= 0.60f) {
+            val resultText: String
+
+            if (bestIdx != -1 && confidence >= 0.60f) {
                 val label = labels[bestIdx]
-                navController.navigate("animalDetail/$label")
-                "$label (zekerheid: ${(confidence * 100).toInt()}%)"
+                resultText = "$label (zekerheid: ${(confidence * 100).toInt()}%)"
+
+                // Navigeer op de main thread
+                withContext(Dispatchers.Main) {
+                    navController.navigate("animalDetail/$label")
+                    onResult(Resource.Success(resultText))
+                }
             } else {
-                "Ik kon geen dier met voldoende zekerheid herkennen."
+                resultText = "Ik kon geen dier met voldoende zekerheid herkennen."
+                withContext(Dispatchers.Main) {
+                    onResult(Resource.Success(resultText))
+                }
             }
+
 
             onResult(Resource.Success(resultText))
 
