@@ -56,7 +56,7 @@ fun MainScaffold(navController: NavHostController) {
     val title = when (currentRoute) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
         ZooScreens.ActivityScreen.route -> "Activiteiten Vandaag"
-        ZooScreens.ActivityDetailScreen.route -> "Activiteit Details"
+        ZooScreens.ActivityDetailScreen.route -> "Activiteit"
         ZooScreens.Overview.route -> "Dierenoverzicht"
         ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"

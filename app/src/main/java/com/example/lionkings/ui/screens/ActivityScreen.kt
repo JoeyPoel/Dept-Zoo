@@ -106,8 +106,12 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
                     modifier = Modifier.padding(bottom = 24.dp)
                 ) {
                     items(activities!!) { activity ->
-                        ActivityItem(activity, onClick = {
-                            navController.navigate(ZooScreens.ActivityDetailScreen.route) }
+                        ActivityItem(
+                            activity,
+                            onActivityClick = {
+                                viewModel.selectActivity(it)
+                                navController.navigate(ZooScreens.ActivityDetailScreen.route)
+                            },
                         )
                     }
                 }
@@ -119,12 +123,12 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
 @Composable
 private fun ActivityItem(
     activity: Activity,
-    onClick: () -> Unit
+    onActivityClick: (Activity) -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable { onActivityClick(activity) }
     ) {
         Row(
             modifier = Modifier
