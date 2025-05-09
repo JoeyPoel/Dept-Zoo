@@ -53,6 +53,12 @@ fun MainScaffold(navController: NavHostController) {
     val currentBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry.value?.destination?.route
 
+    val animalViewModel: AnimalViewModel = viewModel()
+    val zoneViewModel: ZoneViewModel = viewModel()
+    val newsViewModel: NewsViewModel = viewModel()
+    val informationViewModel: InformationViewModel = viewModel()
+    val activityViewModel: ActivityViewModel = viewModel()
+
     val title = when (currentRoute) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
         ZooScreens.ActivityScreen.route -> "Activiteiten Vandaag"
@@ -95,7 +101,12 @@ fun MainScaffold(navController: NavHostController) {
     ) { innerPadding ->
         NavigationHost(
             navController = navController,
-            innerPadding = innerPadding
+            innerPadding = innerPadding,
+            animalViewModel = animalViewModel,
+            zoneViewModel = zoneViewModel,
+            newsViewModel = newsViewModel,
+            informationViewModel = informationViewModel,
+            activityViewModel = activityViewModel
         )
     }
 }
@@ -103,7 +114,12 @@ fun MainScaffold(navController: NavHostController) {
 @Composable
 fun NavigationHost(
     navController: NavHostController,
-    innerPadding: PaddingValues
+    innerPadding: PaddingValues,
+    animalViewModel: AnimalViewModel,
+    zoneViewModel: ZoneViewModel,
+    newsViewModel: NewsViewModel,
+    informationViewModel: InformationViewModel,
+    activityViewModel: ActivityViewModel
 ) {
     NavHost(
         navController = navController,
@@ -122,40 +138,31 @@ fun NavigationHost(
             )
         }
         composable(ZooScreens.TestAnimalScreen.route) {
-            val viewModel = AnimalViewModel()
-
             AnimalScreen(
-                viewModel = viewModel,
+                viewModel = animalViewModel,
                 innerPadding = innerPadding
             )
         }
         composable(ZooScreens.TestZoneScreen.route) {
-            val viewModel = ZoneViewModel()
-
             ZoneScreen(
-                viewModel = viewModel,
+                viewModel = zoneViewModel,
                 innerPadding = innerPadding
             )
         }
         composable(ZooScreens.TestNewsScreen.route) {
-            val viewModel: NewsViewModel = viewModel()
             NewsScreen(
-                viewModel = viewModel
+                viewModel = newsViewModel
             )
         }
         composable(ZooScreens.TestInformationScreen.route) {
-            val viewModel: InformationViewModel = viewModel()
-
             InformationScreen(
-                viewModel = viewModel,
+                viewModel = informationViewModel,
                 innerPadding = innerPadding
             )
         }
         composable(ZooScreens.NewsListScreen.route) {
-            val viewModel: NewsViewModel = viewModel()
-
             NewsListScreen(
-                viewModel = viewModel,
+                viewModel = newsViewModel,
                 navController = navController,
                 innerPadding = innerPadding
             )
@@ -166,16 +173,15 @@ fun NavigationHost(
             )
         }
         composable(ZooScreens.ActivityScreen.route) {
-            val viewModel: ActivityViewModel = viewModel()
-
             ActivityScreen(
-                viewModel = viewModel,
+                viewModel = activityViewModel,
                 navController = navController,
                 innerPadding = innerPadding
             )
         }
         composable(ZooScreens.ActivityDetailScreen.route) {
             ActivityDetailScreen(
+                viewModel = activityViewModel,
                 innerPadding = innerPadding
             )
         }
