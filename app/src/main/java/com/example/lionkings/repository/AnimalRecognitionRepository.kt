@@ -7,7 +7,6 @@ import android.net.Uri
 import android.util.Log
 import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
-import com.example.lionkings.ui.screens.ZooScreens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.tensorflow.lite.Interpreter
@@ -55,10 +54,9 @@ class AnimalRecognitionRepository {
         imageUri: Uri?,
         bitmap: Bitmap?,
         context: Context,
-        navController: NavController,
-        onResult: (Resource<String>) -> Unit
-    ) {
-        try {
+        navController: NavController
+    ): Resource<String> {
+        return try {
             val actualBitmap: Bitmap? = when {
                 bitmap != null -> bitmap
                 imageUri != null -> BitmapFactory.decodeStream(context.contentResolver.openInputStream(imageUri))
@@ -66,11 +64,10 @@ class AnimalRecognitionRepository {
             }
 
             if (actualBitmap == null) {
-                onResult(Resource.Error("Geen geldige afbeelding gevonden."))
-                return
+                return Resource.Error("Geen geldige afbeelding gevonden.")
             }
 
-            val resizedBitmap = Bitmap.createScaledBitmap(actualBitmap, 224, 224, true)
+            val resizedBitmap = Bitmap.createScaledBitmap(actualBitmap, 224, 224, false)
             val input = preprocessImage(resizedBitmap)
 
             val interpreter = Interpreter(loadModelFile(context))
@@ -82,31 +79,24 @@ class AnimalRecognitionRepository {
             val bestIdx = prediction.indices.maxByOrNull { prediction[it] } ?: -1
             val confidence = if (bestIdx != -1) prediction[bestIdx] else 0f
 
-            val resultText: String
-
-            if (bestIdx != -1 && confidence >= 0.60f) {
+            return if (bestIdx != -1 && confidence >= 0.60f) {
                 val label = labels[bestIdx]
-                resultText = "Het model heeft met ${(confidence * 100).toInt()}% zekerheid een $label geidentificeerd. " +
-                        "U wordt naar de detailpagina van $label genavigeerd.)"
+                val resultText = "Het model heeft met ${(confidence * 100).toInt()}% zekerheid een $label geidentificeerd. " +
+                        "U wordt naar de detailpagina van $label genavigeerd."
 
-                // Navigeer op de main thread
                 withContext(Dispatchers.Main) {
                     navController.navigate("animalDetail/$label")
-                    onResult(Resource.Success(resultText))
                 }
+
+                Resource.Success(resultText)
             } else {
-                resultText = "Ik kon geen dier met voldoende zekerheid herkennen."
-                withContext(Dispatchers.Main) {
-                    onResult(Resource.Success(resultText))
-                }
+                val resultText = "Ik kon geen dier met voldoende zekerheid herkennen."
+                Resource.Success(resultText)
             }
-
-
-            onResult(Resource.Success(resultText))
 
         } catch (e: Exception) {
             Log.e("AnimalRecognition", "Failed to process image", e)
-            onResult(Resource.Error("Er ging iets mis bij het analyseren van de foto."))
+            Resource.Error("Er ging iets mis bij het analyseren van de foto.")
         }
     }
 

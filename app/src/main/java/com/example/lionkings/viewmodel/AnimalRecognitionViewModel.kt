@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
  */
 class AnimalRecognitionViewModel : ViewModel() {
 
-    private val _animalRecognitionRepository = AnimalRecognitionRepository()
+    private val animalRecognitionRepository = AnimalRecognitionRepository()
 
     private val _detectedAnimal = MutableStateFlow<Resource<String>?>(null)
     val detectedAnimal: StateFlow<Resource<String>?> = _detectedAnimal
@@ -36,18 +36,15 @@ class AnimalRecognitionViewModel : ViewModel() {
         _detectedAnimal.value = Resource.Loading()
 
         viewModelScope.launch(Dispatchers.IO) {
-            _animalRecognitionRepository.detectAnimal(uri, bitmap, context, navController) { result ->
-                _detectedAnimal.value = result
-            }
+            val result = animalRecognitionRepository.detectAnimal(uri, bitmap, context, navController)
+            _detectedAnimal.value = result
         }
     }
 
     /**
-     * Resets the detected animal after successfull recognition
-     *
+     * Resets the detected animal after successful recognition
      */
     fun resetDetectedAnimal() {
         _detectedAnimal.value = null
     }
 }
-

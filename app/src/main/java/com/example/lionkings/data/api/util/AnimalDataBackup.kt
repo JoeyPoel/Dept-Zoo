@@ -636,6 +636,61 @@ class AnimalDataBackup {
                             Range(15.0, 20.0),
                             Range(10.0, 18.0))
                     )
+                },
+                Habitat("Neushoorns", this).apply {
+                    animals = listOf(
+                        Animal("Neushoorn", this,
+                            "Neushoorns zijn grote, zwaar gebouwde herbivoren met een of twee hoorns op hun neus.\n" +
+                                    "Ze leven in graslanden en savannes in Afrika en Azië.\n" +
+                                    "Neushoorns hebben een dikke huid en worden bedreigd door stroperij.\n" +
+                                    "Ze zijn solitair en gebruiken hun uitstekende reukzin om gevaar te detecteren.",
+                            "Neushoorn.png",
+                            Weight(Range(1400.0, 2000.0), Range(1800.0, 2500.0)),
+                            Range(16.0, 20.0),
+                            Range(12.0, 16.0))
+                    )
+                },
+
+                Habitat("Kangaroes", this).apply {
+                    animals = listOf(
+                        Animal("Kangaroe", this,
+                            "Kangaroes zijn buideldieren afkomstig uit Australië, maar leven soms ook in savanneachtige omgevingen.\n" +
+                                    "Ze gebruiken hun krachtige achterpoten om zich voort te bewegen door te springen.\n" +
+                                    "Kangaroes leven in groepen en eten voornamelijk gras.\n" +
+                                    "Ze hebben een buidel waarin de jongen worden gedragen na de geboorte.",
+                            "Kangaroe.png",
+                            Weight(Range(18.0, 40.0), Range(30.0, 90.0)),
+                            Range(12.0, 16.0),
+                            Range(8.0, 12.0))
+                    )
+                },
+
+                Habitat("Olifanten", this).apply {
+                    animals = listOf(
+                        Animal("Olifant", this,
+                            "Olifanten zijn de grootste landdieren op aarde en komen voor in Afrika en Azië.\n" +
+                                    "Ze leven in familiegroepen en zijn zeer intelligent.\n" +
+                                    "Olifanten gebruiken hun slurf voor communicatie, voedsel, water en verzorging.\n" +
+                                    "Ze spelen een cruciale rol in het ecosysteem door bomen om te duwen en paden te creëren.",
+                            "Olifant.png",
+                            Weight(Range(2700.0, 3500.0), Range(4000.0, 6000.0)),
+                            Range(20.0, 24.0),
+                            Range(16.0, 20.0))
+                    )
+                },
+
+                Habitat("Tijgers", this).apply {
+                    animals = listOf(
+                        Animal("Tijger", this,
+                            "Tijgers zijn solitaire roofdieren en staan bekend om hun oranje vacht met zwarte strepen.\n" +
+                                    "Ze leven voornamelijk in bossen, maar worden soms gezien in savannegebieden in India.\n" +
+                                    "Tijgers zijn uitstekende jagers en gebruiken hun kracht en camouflage om prooien te besluipen.\n" +
+                                    "Ze zijn bedreigd door habitatverlies en stroperij.",
+                            "Tijger.png",
+                            Weight(Range(100.0, 160.0), Range(180.0, 310.0)),
+                            Range(14.0, 18.0),
+                            Range(10.0, 14.0))
+                    )
                 }
             )
         },
