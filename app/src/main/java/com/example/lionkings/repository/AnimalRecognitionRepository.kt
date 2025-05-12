@@ -18,7 +18,7 @@ import java.nio.channels.FileChannel
 
 class AnimalRecognitionRepository {
 
-    private val labels = listOf(
+    private val _labels = listOf(
         "Giraffe", "Kangaroe", "Leeuw", "Neushoorn", "Olifant",
         "Pinguïn", "Tijger", "Zebra"
     )
@@ -71,7 +71,7 @@ class AnimalRecognitionRepository {
             val input = preprocessImage(resizedBitmap)
 
             val interpreter = Interpreter(loadModelFile(context))
-            val output = Array(1) { FloatArray(labels.size) }
+            val output = Array(1) { FloatArray(_labels.size) }
 
             interpreter.run(input, output)
 
@@ -80,7 +80,7 @@ class AnimalRecognitionRepository {
             val confidence = if (bestIdx != -1) prediction[bestIdx] else 0f
 
             return if (bestIdx != -1 && confidence >= 0.60f) {
-                val label = labels[bestIdx]
+                val label = _labels[bestIdx]
                 val resultText = "Het model heeft met ${(confidence * 100).toInt()}% zekerheid een $label geidentificeerd. " +
                         "U wordt naar de detailpagina van $label genavigeerd."
 
