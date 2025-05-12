@@ -12,17 +12,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.lionkings.ui.screens.ActivityScreen
 import com.example.lionkings.ui.screens.ActivityDetailScreen
+import com.example.lionkings.ui.screens.AnimalDetailScreen
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.NewsDetailScreen
 import com.example.lionkings.ui.screens.NewsListScreen
 import com.example.lionkings.ui.screens.ZooScreens
+import com.example.lionkings.ui.screens.AnimalRecognitionScreen
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
@@ -30,6 +34,7 @@ import com.example.lionkings.ui.theme.LionKingsTheme
 import com.example.lionkings.ui.theme.customComposables.BottomNavBar
 import com.example.lionkings.ui.theme.customComposables.TopAppBar
 import com.example.lionkings.viewmodel.ActivityViewModel
+import com.example.lionkings.viewmodel.AnimalRecognitionViewModel
 import com.example.lionkings.viewmodel.AnimalViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
@@ -52,8 +57,9 @@ class MainActivity : ComponentActivity() {
 fun MainScaffold(navController: NavHostController) {
     val currentBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry.value?.destination?.route
+    val animalName = currentBackStackEntry.value?.arguments?.getString("animalName")
 
-    val title = when (currentRoute) {
+    val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
         ZooScreens.ActivityScreen.route -> "Activiteiten Vandaag"
         ZooScreens.ActivityDetailScreen.route -> "Activiteit Details"
@@ -62,6 +68,8 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
         ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
+        ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
+        ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         else -> null
     }
 
@@ -178,6 +186,27 @@ fun NavigationHost(
             ActivityDetailScreen(
                 innerPadding = innerPadding
             )
+        }
+        composable(ZooScreens.AnimalRecogntionScreen.route) {
+            val viewModel: AnimalRecognitionViewModel = viewModel()
+
+            AnimalRecognitionScreen(
+                viewModel = viewModel,
+                innerPadding = innerPadding,
+                navController = navController
+            )
+        }
+        composable(
+            route = ZooScreens.AnimalDetailScreen.route,
+            arguments = listOf(navArgument("animalName") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val animalName = backStackEntry.arguments?.getString("animalName") ?: ""
+            val viewModel: AnimalViewModel = viewModel()
+            viewModel.searchAnimalByName(animalName)
+            AnimalDetailScreen(
+                viewModel = viewModel,
+                backStackEntry = backStackEntry
+                )
         }
     }
 }
