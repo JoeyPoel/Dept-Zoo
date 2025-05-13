@@ -260,8 +260,6 @@ fun addZoneMarkers(mapView: MapView, zones: List<Zone>) {
     zones.forEach { zone ->
         zone.location?.let { location ->
             val point = Point.fromLngLat(location.longitude, location.latitude)
-            Log.d("MapScreen", "color: ${zone.color}")
-            Log.d("MapScreen", "textColor: ${zone.textColor}")
             val color = try {
                 android.graphics.Color.parseColor(zone.color ?: "#000000")
             } catch (e: Exception) {
