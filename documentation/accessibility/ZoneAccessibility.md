@@ -100,14 +100,11 @@ Met kleine aanpassingen is een palet gekozen dat bij alle drie de types kleurenz
 ---
 
 ## Test 2: Op de kaart
+ <img src="images/colors_before_map.png" alt="Onderscheidbare kleuren voor alle gebruikers" style="width:100%; margin-bottom: 24px;" />
+Dit is hoe het er op de kaart uit gaat zien, de tekst is ook veranderd op basis van de achtergrond ratio. Het is getest met een contrast checker[7].
+Om het verschil met de zones en de kaart nog beter te zien ben ik er achter gekomen om er borders om heen te doen in de kleur van de tekst en om schaduw toe te voegen.
 
-De kleuren zijn toegepast op een simulatie van de kaart. Hierbij is ook de tekstkleur aangepast op basis van contrastverhouding, gecontroleerd met een contrast checker.
-
-Om het verschil tussen zones en de kaart te versterken:
-
-* Is een **rand** toegevoegd in de kleur van de tekst.
-* Is **schaduw** gebruikt voor extra diepte.
-
+ <img src="images/colors_after_map.png" alt="Onderscheidbare kleuren voor alle gebruikers" style="width:100%; margin-bottom: 24px;" />
 ---
 
 ## Bronnen
