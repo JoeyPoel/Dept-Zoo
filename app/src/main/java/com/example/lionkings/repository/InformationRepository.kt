@@ -1,6 +1,5 @@
 package com.example.lionkings.repository
 
-import android.util.Log
 import com.example.lionkings.data.model.Information
 import com.example.lionkings.data.api.util.Resource
 import com.google.firebase.firestore.FirebaseFirestore
@@ -11,14 +10,22 @@ class InformationRepository {
     private val _firestore = FirebaseFirestore.getInstance()
     private val _informationCollection = _firestore.collection("Information")
 
-    // Add a list of Information documents to Firebase
+    /**
+     * Adds a list of Information objects to the Firestore "Information" collection.
+     * Each object in the list is added as a separate document.
+     * @author Joey van der Poel
+     */
     fun addInformationListToFirebase(informationList: List<Information>) {
         informationList.forEach { info ->
             _informationCollection.add(info)
         }
     }
 
-    // Retrieve all information documents from Firebase
+    /**
+     * Retrieves all Information documents from the Firestore "Information" collection.
+     * Returns a Resource containing a list of Information or an appropriate status/error message via callback.
+     * @author Joey van der Poel
+     */
     fun getAllInformationFromFirebase(onResult: (Resource<List<Information>>) -> Unit) {
         onResult(Resource.Loading())
         _informationCollection.get()
@@ -35,6 +42,11 @@ class InformationRepository {
             }
     }
 
+    /**
+     * Retrieves Information documents from Firestore filtered by a specific category.
+     * Returns a Resource with a list of Information that matches the category or an error/empty state via callback.
+     * @author Joey van der Poel
+     */
     fun getCategoryInformationFromFirebase(
         category: String,
         onResult: (Resource<List<Information>>) -> Unit

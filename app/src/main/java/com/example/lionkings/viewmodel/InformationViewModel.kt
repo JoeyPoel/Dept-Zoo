@@ -8,6 +8,12 @@ import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.repository.InformationRepository
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel for managing information data. It handles data fetching from Firestore,
+ * and the process of adding new information to Firestore.
+ *
+ * @author Joey van der Poel
+ */
 class InformationViewModel : ViewModel() {
 
     private val repository = InformationRepository()
@@ -18,7 +24,11 @@ class InformationViewModel : ViewModel() {
     var addInformationStatus = MutableLiveData<Resource<Unit>>(Resource.Empty())
         private set
 
-    // Function to fetch all information from Firestore
+    /**
+     * Fetches all information from Firestore and updates the information list.
+     *
+     * @author Joey van der Poel
+     */
     fun getAllInformation() {
         informationList.value = Resource.Loading()
         viewModelScope.launch {
@@ -28,6 +38,12 @@ class InformationViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Fetches information by category from Firestore and updates the information list.
+     *
+     * @param category The category of information to fetch.
+     * @author Joey van der Poel
+     */
     fun getCategoryInformation(category: String) {
         informationList.value = Resource.Loading()
         viewModelScope.launch {
@@ -37,7 +53,12 @@ class InformationViewModel : ViewModel() {
         }
     }
 
-    // Function to add a list of information to Firebase
+    /**
+     * Adds a list of information to Firestore.
+     *
+     * @param informationListToAdd The list of information to be added to Firestore.
+     * @author Joey van der Poel
+     */
     fun addInformationList(informationListToAdd: List<Information>) {
         addInformationStatus.value = Resource.Loading()
         viewModelScope.launch {

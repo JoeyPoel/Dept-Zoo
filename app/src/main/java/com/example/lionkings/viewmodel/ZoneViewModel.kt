@@ -8,6 +8,12 @@ import com.example.lionkings.data.model.Zone
 import com.example.lionkings.repository.ZoneRepository
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel for managing zone data. It handles the fetching of all zones
+ * or a specific zone by name from the repository.
+ *
+ * @author Joey van der Poel
+ */
 class ZoneViewModel : ViewModel() {
 
     private val repository = ZoneRepository()
@@ -18,6 +24,11 @@ class ZoneViewModel : ViewModel() {
     var zoneByName = mutableStateOf<Resource<Zone>>(Resource.Empty())
         private set
 
+    /**
+     * Fetches all zones from the repository and updates the zoneState.
+     *
+     * @author Joey van der Poel
+     */
     fun getAllZones() {
         zoneState.value = Resource.Loading()
 
@@ -26,6 +37,12 @@ class ZoneViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Fetches a zone by its name from the repository and updates the zoneByName.
+     *
+     * @param name The name of the zone to fetch.
+     * @author Joey van der Poel
+     */
     fun getZoneByName(name: String) {
         zoneByName.value = Resource.Loading()
 

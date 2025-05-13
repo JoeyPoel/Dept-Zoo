@@ -1,46 +1,40 @@
 package com.example.lionkings
 
 import AnimalScreen
-import androidx.compose.material3.*
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontWeight
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import com.example.lionkings.ui.screens.ActivityScreen
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.lionkings.ui.screens.ActivityScreen
 import com.example.lionkings.ui.screens.ActivityDetailScreen
+import com.example.lionkings.ui.screens.AnimalDetailScreen
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
 import com.example.lionkings.ui.screens.MapScreen
+import com.example.lionkings.ui.screens.NewsDetailScreen
+import com.example.lionkings.ui.screens.NewsListScreen
 import com.example.lionkings.ui.screens.ZooScreens
+import com.example.lionkings.ui.screens.AnimalRecognitionScreen
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
 import com.example.lionkings.ui.theme.LionKingsTheme
+import com.example.lionkings.ui.theme.customComposables.BottomNavBar
+import com.example.lionkings.ui.theme.customComposables.TopAppBar
 import com.example.lionkings.viewmodel.ActivityViewModel
+import com.example.lionkings.viewmodel.AnimalRecognitionViewModel
 import com.example.lionkings.viewmodel.AnimalViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
@@ -53,20 +47,64 @@ class MainActivity : ComponentActivity() {
         setContent {
             LionKingsTheme {
                 val navController = rememberNavController()
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    bottomBar = {
-                        BottomNavBar(navController = navController)
-                    },
-                    content = { innerPadding ->
-                        NavigationHost(
-                            navController = navController,
-                            innerPadding = innerPadding
-                        )
-                    }
-                )
+                MainScaffold(navController = navController)
             }
         }
+    }
+}
+
+@Composable
+fun MainScaffold(navController: NavHostController) {
+    val currentBackStackEntry = navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStackEntry.value?.destination?.route
+    val animalName = currentBackStackEntry.value?.arguments?.getString("animalName")
+
+    val title = when (currentRoute?.substringBefore("?")) {
+        ZooScreens.TestZoneScreen.route -> "Zone Finder"
+        ZooScreens.ActivityScreen.route -> "Activiteiten Vandaag"
+        ZooScreens.ActivityDetailScreen.route -> "Activiteit Details"
+        ZooScreens.Overview.route -> "Dierenoverzicht"
+        ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
+        ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
+        ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
+        ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
+        ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
+        ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
+        else -> null
+    }
+
+    val actionIcon = when (currentRoute) {
+        ZooScreens.ActivityScreen.route -> Icons.Default.CalendarToday
+        else -> null
+    }
+
+    val actionIconDescription = when (currentRoute) {
+        ZooScreens.ActivityScreen.route -> "Kalender"
+        else -> null
+    }
+
+    val showBack = navController.previousBackStackEntry != null
+
+    Scaffold(
+        topBar = {
+            if (title != null) {
+                TopAppBar(
+                    title = title,
+                    showBackButton = showBack,
+                    onBackClick = { navController.popBackStack() },
+                    actionIcon = actionIcon,
+                    actionIconDescription = actionIconDescription
+                )
+            }
+        },
+        bottomBar = {
+            BottomNavBar(navController = navController)
+        }
+    ) { innerPadding ->
+        NavigationHost(
+            navController = navController,
+            innerPadding = innerPadding
+        )
     }
 }
 
@@ -77,7 +115,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.Overview.route,
+        startDestination = ZooScreens.TestZoneScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(
@@ -86,18 +124,25 @@ fun NavigationHost(
             )
         }
         composable(ZooScreens.Overview.route) {
-            AnimalsOverviewScreen(navController = navController)
+            AnimalsOverviewScreen(
+                navController = navController,
+                innerPadding = innerPadding
+            )
         }
         composable(ZooScreens.TestAnimalScreen.route) {
             val viewModel = AnimalViewModel()
+
             AnimalScreen(
-                viewModel = viewModel
+                viewModel = viewModel,
+                innerPadding = innerPadding
             )
         }
         composable(ZooScreens.TestZoneScreen.route) {
             val viewModel = ZoneViewModel()
+
             ZoneScreen(
-                viewModel = viewModel
+                viewModel = viewModel,
+                innerPadding = innerPadding
             )
         }
         composable(ZooScreens.TestNewsScreen.route) {
@@ -108,92 +153,60 @@ fun NavigationHost(
         }
         composable(ZooScreens.TestInformationScreen.route) {
             val viewModel: InformationViewModel = viewModel()
+
             InformationScreen(
-                viewModel = viewModel
+                viewModel = viewModel,
+                innerPadding = innerPadding
+            )
+        }
+        composable(ZooScreens.NewsListScreen.route) {
+            val viewModel: NewsViewModel = viewModel()
+
+            NewsListScreen(
+                viewModel = viewModel,
+                navController = navController,
+                innerPadding = innerPadding
+            )
+        }
+        composable(ZooScreens.NewsDetailScreen.route) {
+            NewsDetailScreen(
+                innerPadding = innerPadding
             )
         }
         composable(ZooScreens.ActivityScreen.route) {
             val viewModel: ActivityViewModel = viewModel()
+
             ActivityScreen(
                 viewModel = viewModel,
-                navController = navController
+                navController = navController,
+                innerPadding = innerPadding
             )
         }
         composable(ZooScreens.ActivityDetailScreen.route) {
-            ActivityDetailScreen()
+            ActivityDetailScreen(
+                innerPadding = innerPadding
+            )
         }
-    }
-}
+        composable(ZooScreens.AnimalRecogntionScreen.route) {
+            val viewModel: AnimalRecognitionViewModel = viewModel()
 
-@Composable
-fun BottomNavBar(navController: NavHostController) {
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(72.dp)
-            .background(Color.White),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        val items = listOf(
-            ZooScreens.TestZoneScreen,
-            ZooScreens.Map,
-            ZooScreens.ActivityScreen,
-            ZooScreens.Overview
-        )
-
-        items.forEach { screen ->
-            val selected = currentRoute == screen.route
-            val iconName = screen.iconName(selected)
-            val background = screen.backgroundColor(selected)
-            val contentColor = screen.contentColor(selected)
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clickable { navController.navigate(screen.route) },
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = Modifier
-                        .width(64.dp)
-                        .height(56.dp)
-                        .background(background, shape = RoundedCornerShape(12.dp))
-                        .padding(top = 8.dp, bottom = 0.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Image(
-                        painter = painterResource(id = getDrawableId(iconName)),
-                        contentDescription = when (screen.route) {
-                            ZooScreens.TestZoneScreen.route -> stringResource(R.string.desc_nav_home)
-                            ZooScreens.Map.route -> stringResource(R.string.desc_nav_map)
-                            ZooScreens.ActivityScreen.route -> stringResource(R.string.desc_nav_activities)
-                            ZooScreens.Overview.route -> stringResource(R.string.desc_nav_overview)
-                            else -> stringResource(id = screen.labelResId)
-                        },
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.height(1.dp))
-                    Text(
-                        text = stringResource(id = screen.labelResId),
-                        color = contentColor,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
+            AnimalRecognitionScreen(
+                viewModel = viewModel,
+                innerPadding = innerPadding,
+                navController = navController
+            )
         }
-    }
-}
-
-@Composable
-fun getDrawableId(name: String): Int {
-    val context = LocalContext.current
-    return remember(name) {
-        context.resources.getIdentifier(name, "drawable", context.packageName)
+        composable(
+            route = ZooScreens.AnimalDetailScreen.route,
+            arguments = listOf(navArgument("animalName") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val animalName = backStackEntry.arguments?.getString("animalName") ?: ""
+            val viewModel: AnimalViewModel = viewModel()
+            viewModel.searchAnimalByName(animalName)
+            AnimalDetailScreen(
+                viewModel = viewModel,
+                backStackEntry = backStackEntry
+                )
+        }
     }
 }

@@ -77,6 +77,10 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     implementation ("androidx.compose.runtime:runtime-livedata:1.7.8")
     implementation("androidx.navigation:navigation-compose:2.7.3")
+    implementation(libs.vision.common)
+    implementation(libs.image.labeling.common)
+    implementation(libs.image.labeling.default.common)
+    implementation(libs.litert)
     ksp("androidx.room:room-compiler:2.6.1")
 
     implementation ("com.squareup.retrofit2:retrofit:2.9.0")
@@ -88,8 +92,8 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.10.0"))
     implementation("com.google.firebase:firebase-analytics")
 
-    implementation("io.coil-kt:coil:2.1.0")
-    implementation("io.coil-kt:coil-compose:2.1.0")
+    implementation("io.coil-kt:coil:2.4.0")
+    implementation("io.coil-kt:coil-compose:2.4.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -98,6 +102,10 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+    // Image Recognition
+    implementation("com.google.mlkit:image-labeling:17.0.7")
+    implementation("com.google.mlkit:vision-common:17.3.0")
 
     implementation("androidx.compose.material:material-icons-extended")
 

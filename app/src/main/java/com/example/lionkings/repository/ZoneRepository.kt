@@ -9,7 +9,11 @@ import kotlinx.coroutines.tasks.await
 class ZoneRepository {
     private val _firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
     private val _zonesDocument = _firestore.collection("Zones")
-
+    /**
+     * Retrieves all zones from the Firestore "Zones" collection.
+     * Returns a Resource containing a list of Zone objects or an error message.
+     * @author
+     */
     suspend fun getAllZones(): Resource<List<Zone>> {
         return try {
             // Get all documents from the "Zones" collection
@@ -37,8 +41,11 @@ class ZoneRepository {
         }
     }
 
-    // Use this function to view zones information
-    // This will get the zones information by matching his name to id
+    /**
+     * Retrieves a single zone from Firestore by matching its name.
+     * Returns a Resource containing the Zone object or an error message if not found or on failure.
+     * @author Joey van der Poel
+     */
     suspend fun getZoneByName(zoneName: String): Resource<Zone> {
         return try {
             // Query the collection to find the zone by its name

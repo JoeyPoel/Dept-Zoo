@@ -15,6 +15,11 @@ class AnimalRepository {
     private val _firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
     private val _zonesDocument = _firestore.collection("Zones")
 
+    /**
+     * Retrieves all animal documents from Firestore and maps them to a list of Animal objects.
+     * Returns a Resource with the list or an error/empty status accordingly.
+     * @author Joey van der Poel
+     */
     suspend fun getAllAnimals(): Resource<List<Animal>> {
         return try {
             val animalDocs: QuerySnapshot = _firestore.collection("Animals").get().await()
@@ -73,8 +78,11 @@ class AnimalRepository {
         }
     }
 
-    // Use this function to view animal's detail page
-    // This will get the animal's information by matching his name to id
+    /**
+     * Retrieves a specific animal from Firestore by using its name as the document ID.
+     * Returns a Resource containing the Animal object or appropriate error/empty state if not found.
+     * @author Joey van der Poel
+     */
     suspend fun getAnimalByName(name: String): Resource<Animal> {
         return try {
             if (name.isEmpty()) {
@@ -134,6 +142,12 @@ class AnimalRepository {
         }
     }
 
+    /**
+     * Adds zones, habitats, and animals to Firestore using the AnimalDataBackup class.
+     * Also saves animals to a flat "Animals" collection for easier querying.
+     * Throws an exception if the operation fails during the process.
+     * @author Joey van der Poel
+     */
     fun addAnimals() {
         try {
             // Loop through each zone
@@ -172,7 +186,12 @@ class AnimalRepository {
         }
     }
 
-    // Save animal to the flat collection
+    /**
+     * Saves a single Animal object to the flat "Animals" collection in Firestore.
+     * This structure simplifies retrieval by flattening nested data.
+     * Throws an exception if the save operation fails.
+     * @author Joey van der Poel
+     */
     private fun saveAnimalToFlatCollection(animal: Animal) {
         try {
             val flatAnimal = hashMapOf(
