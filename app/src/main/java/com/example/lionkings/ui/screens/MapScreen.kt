@@ -1,7 +1,7 @@
 package com.example.lionkings.ui.screens
 
 import android.content.Context
-import android.graphics.Bitmap
+import android.graphics.*
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Zone
 import com.example.lionkings.ui.theme.customComposables.CustomLazyRow
@@ -57,21 +56,9 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
 
     val zoneState = zoneViewModel.zoneState.value
 
-    val drawable = context.getDrawable(R.drawable.map_marker)
-    val bitmap = drawable?.let {
-        val width = it.intrinsicWidth
-        val height = it.intrinsicHeight
-        it.setBounds(0, 0, width, height)
-        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bmp)
-        it.draw(canvas)
-        bmp
-    }
-
-    // Reactively add markers when zones are successfully loaded
     LaunchedEffect(zoneState) {
-        if (zoneState is Resource.Success && bitmap != null) {
-            zoneState.data?.let { addZoneMarkers(mapView, it, bitmap) }
+        if (zoneState is Resource.Success) {
+            zoneState.data?.let { addZoneMarkers(mapView, it) }
         }
     }
 
@@ -172,7 +159,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             modifier = Modifier
                 .padding(end = 16.dp, bottom = innerPadding.calculateBottomPadding() + 16.dp)
                 .align(Alignment.BottomEnd)
-        ){
+        ) {
             ZoomButton(
                 onClick = { updateZoom(zoomLevel + 0.5) },
                 icon = Icons.Default.Add
@@ -207,6 +194,96 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
     }
 }
 
+fun createZoneMarker(context: Context, text: String, backgroundColor: Int, textColor: Int): Bitmap {
+    val textPaint = Paint().apply {
+        color = textColor
+        textSize = 36f
+        typeface = Typeface.DEFAULT_BOLD
+        textAlign = Paint.Align.LEFT
+        isAntiAlias = true
+        setShadowLayer(4f, 2f, 2f, android.graphics.Color.DKGRAY) // Add shadow
+    }
+
+    val drawableName = text.lowercase().replace(" ", "").replace("-", "")
+    val drawableId = context.resources.getIdentifier(drawableName, "drawable", context.packageName)
+
+    val originalIcon = if (drawableId != 0) {
+        BitmapFactory.decodeResource(context.resources, drawableId)
+    } else {
+        BitmapFactory.decodeResource(context.resources, android.R.drawable.ic_menu_help) // fallback icon
+    }
+
+    val iconSize = 64
+    val scaledIcon = Bitmap.createScaledBitmap(originalIcon, iconSize, iconSize, true)
+
+    val padding = 24f
+    val textWidth = textPaint.measureText(text)
+    val width = (iconSize + textWidth + padding * 3).toInt()
+    val height = 80
+
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+
+    val backgroundPaint = Paint().apply {
+        color = backgroundColor
+        isAntiAlias = true
+        style = Paint.Style.FILL
+        setShadowLayer(8f, 4f, 4f, android.graphics.Color.GRAY) // Add background shadow
+    }
+
+    val borderPaint = Paint().apply {
+        color = textColor // Use textColor for the border
+        isAntiAlias = true
+        style = Paint.Style.STROKE
+        strokeWidth = 6f
+    }
+
+    val rect = RectF(0f, 0f, width.toFloat(), height.toFloat())
+    canvas.drawRoundRect(rect, 20f, 20f, backgroundPaint)
+    canvas.drawRoundRect(rect, 20f, 20f, borderPaint)
+
+    val iconY = (height - iconSize) / 2
+    canvas.drawBitmap(scaledIcon, padding, iconY.toFloat(), null)
+
+    val textX = padding * 2 + iconSize
+    val textY = height / 2f - (textPaint.descent() + textPaint.ascent()) / 2
+    canvas.drawText(text, textX, textY, textPaint)
+
+    return bitmap
+}
+
+fun addZoneMarkers(mapView: MapView, zones: List<Zone>) {
+    val annotationApi = mapView.annotations
+    val pointAnnotationManager = annotationApi.createPointAnnotationManager()
+    val context = mapView.context
+
+    zones.forEach { zone ->
+        zone.location?.let { location ->
+            val point = Point.fromLngLat(location.longitude, location.latitude)
+            val color = try {
+                android.graphics.Color.parseColor(zone.color ?: "#000000")
+            } catch (e: Exception) {
+                android.graphics.Color.BLACK
+            }
+
+            val textColor = try {
+                android.graphics.Color.parseColor(zone.textColor ?: "#FFFFFF")
+            } catch (e: Exception) {
+                android.graphics.Color.WHITE
+            }
+
+            val bitmap = createZoneMarker(context, zone.name, color, textColor)
+
+
+            val pointAnnotationOptions = PointAnnotationOptions()
+                .withPoint(point)
+                .withIconImage(bitmap)
+
+            pointAnnotationManager.create(pointAnnotationOptions)
+        }
+    }
+}
+
 fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     val file = File(context.cacheDir, assetFileName)
     if (!file.exists()) {
@@ -219,20 +296,4 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     return "file://${file.absolutePath}"
 }
 
-fun addZoneMarkers(mapView: MapView, zones: List<Zone>, bitmap: Bitmap) {
-    val annotationApi = mapView.annotations
-    val pointAnnotationManager = annotationApi.createPointAnnotationManager()
 
-
-
-    zones.forEach { zone ->
-        zone.location?.let { location ->
-            val point = Point.fromLngLat(location.longitude, location.latitude)
-            val pointAnnotationOptions = PointAnnotationOptions()
-                .withPoint(point)
-                .withIconImage(bitmap)
-
-            pointAnnotationManager.create(pointAnnotationOptions)
-        }
-    }
-}
