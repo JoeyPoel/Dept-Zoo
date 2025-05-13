@@ -15,4 +15,6 @@
     <string name="more">Meer</string>
     <string name="load_error">Fout bij het laden</string>
     <string name="no_news">Geen nieuws beschikbaar</string>
+
+    <string name="something_went_wrong">Er is iets misgegaan...</string>
 </resources>

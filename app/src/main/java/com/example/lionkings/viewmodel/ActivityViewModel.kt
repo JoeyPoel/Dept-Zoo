@@ -1,6 +1,7 @@
 package com.example.lionkings.viewmodel
 
 import android.app.Application
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -17,9 +18,12 @@ class ActivityViewModel(application: Application): AndroidViewModel(application)
     private val _dummyActivityData = DummyActivityData()
 
     private val _activityResource: MutableLiveData<Resource<List<Activity>>> = MutableLiveData(Resource.Empty())
+    private val _selectedActivity = mutableStateOf<Activity?>(null)
 
     val activityResource: LiveData<Resource<List<Activity>>>
         get() = _activityResource
+
+    val selectedActivity = _selectedActivity
 
     /**
      * Inserts dummy data into the firestore database.
@@ -54,5 +58,13 @@ class ActivityViewModel(application: Application): AndroidViewModel(application)
         viewModelScope.launch {
             _activityResource.value = _activityRepository.getActivityItemsByDate(date)
         }
+    }
+
+    /**
+     * Method which selects an activity to show it on the activity detail page.
+     * @author Rowen Zaal.
+     */
+    fun selectActivity(activity: Activity) {
+        _selectedActivity.value = activity
     }
 }

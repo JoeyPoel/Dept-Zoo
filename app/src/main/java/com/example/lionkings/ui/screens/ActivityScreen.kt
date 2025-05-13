@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,7 +32,6 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign.Companion.Center
@@ -106,8 +107,12 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
                     modifier = Modifier.padding(bottom = 24.dp)
                 ) {
                     items(activities!!) { activity ->
-                        ActivityItem(activity, onClick = {
-                            navController.navigate(ZooScreens.ActivityDetailScreen.route) }
+                        ActivityItem(
+                            activity,
+                            onActivityClick = {
+                                viewModel.selectActivity(it)
+                                navController.navigate(ZooScreens.ActivityDetailScreen.route)
+                            },
                         )
                     }
                 }
@@ -119,12 +124,12 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
 @Composable
 private fun ActivityItem(
     activity: Activity,
-    onClick: () -> Unit
+    onActivityClick: (Activity) -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable { onActivityClick(activity) }
     ) {
         Row(
             modifier = Modifier
@@ -146,14 +151,25 @@ private fun ActivityItem(
             Column(
                 modifier = Modifier.weight(1f),
             ) {
-                Text(
-                    text = activity.category.name,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.Gray,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Category,
+                        contentDescription = "Categorie",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = activity.category.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = activity.title,
@@ -168,20 +184,30 @@ private fun ActivityItem(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = formatTimeRange(activity.dateTime, activity.durationInMinutes),
-                        style = MaterialTheme.typography.labelMedium
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.AccessTime,
+                            contentDescription = "Tijd",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = formatTimeRange(activity.dateTime, activity.durationInMinutes),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+
                     Icon(
                         imageVector = Icons.Default.NotificationsNone,
                         contentDescription = "Melding",
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
             }
         }
         HorizontalDivider(
-            color = Color.Gray.copy(alpha = 0.3f),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
             thickness = 1.dp,
             modifier = Modifier.padding(vertical = 18.dp)
         )

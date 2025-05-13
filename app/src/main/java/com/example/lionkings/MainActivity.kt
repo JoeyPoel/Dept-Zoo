@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -59,10 +60,17 @@ fun MainScaffold(navController: NavHostController) {
     val currentRoute = currentBackStackEntry.value?.destination?.route
     val animalName = currentBackStackEntry.value?.arguments?.getString("animalName")
 
+    val animalViewModel: AnimalViewModel = viewModel()
+    val zoneViewModel: ZoneViewModel = viewModel()
+    val newsViewModel: NewsViewModel = viewModel()
+    val informationViewModel: InformationViewModel = viewModel()
+    val activityViewModel: ActivityViewModel = viewModel()
+    val animalRecognitionViewModel: AnimalRecognitionViewModel = viewModel()
+
     val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
         ZooScreens.ActivityScreen.route -> "Activiteiten Vandaag"
-        ZooScreens.ActivityDetailScreen.route -> "Activiteit Details"
+        ZooScreens.ActivityDetailScreen.route -> "Activiteit"
         ZooScreens.Overview.route -> "Dierenoverzicht"
         ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
@@ -75,11 +83,13 @@ fun MainScaffold(navController: NavHostController) {
 
     val actionIcon = when (currentRoute) {
         ZooScreens.ActivityScreen.route -> Icons.Default.CalendarToday
+        ZooScreens.ActivityDetailScreen.route -> Icons.Default.NotificationsNone
         else -> null
     }
 
     val actionIconDescription = when (currentRoute) {
         ZooScreens.ActivityScreen.route -> "Kalender"
+        ZooScreens.ActivityDetailScreen.route -> "Notificatie bel"
         else -> null
     }
 
@@ -103,7 +113,13 @@ fun MainScaffold(navController: NavHostController) {
     ) { innerPadding ->
         NavigationHost(
             navController = navController,
-            innerPadding = innerPadding
+            innerPadding = innerPadding,
+            animalViewModel = animalViewModel,
+            zoneViewModel = zoneViewModel,
+            newsViewModel = newsViewModel,
+            informationViewModel = informationViewModel,
+            activityViewModel = activityViewModel,
+            animalRecognitionViewModel = animalRecognitionViewModel
         )
     }
 }
@@ -111,7 +127,13 @@ fun MainScaffold(navController: NavHostController) {
 @Composable
 fun NavigationHost(
     navController: NavHostController,
-    innerPadding: PaddingValues
+    innerPadding: PaddingValues,
+    animalViewModel: AnimalViewModel,
+    zoneViewModel: ZoneViewModel,
+    newsViewModel: NewsViewModel,
+    informationViewModel: InformationViewModel,
+    activityViewModel: ActivityViewModel,
+    animalRecognitionViewModel: AnimalRecognitionViewModel
 ) {
     NavHost(
         navController = navController,
@@ -130,40 +152,31 @@ fun NavigationHost(
             )
         }
         composable(ZooScreens.TestAnimalScreen.route) {
-            val viewModel = AnimalViewModel()
-
             AnimalScreen(
-                viewModel = viewModel,
+                viewModel = animalViewModel,
                 innerPadding = innerPadding
             )
         }
         composable(ZooScreens.TestZoneScreen.route) {
-            val viewModel = ZoneViewModel()
-
             ZoneScreen(
-                viewModel = viewModel,
+                viewModel = zoneViewModel,
                 innerPadding = innerPadding
             )
         }
         composable(ZooScreens.TestNewsScreen.route) {
-            val viewModel: NewsViewModel = viewModel()
             NewsScreen(
-                viewModel = viewModel
+                viewModel = newsViewModel
             )
         }
         composable(ZooScreens.TestInformationScreen.route) {
-            val viewModel: InformationViewModel = viewModel()
-
             InformationScreen(
-                viewModel = viewModel,
+                viewModel = informationViewModel,
                 innerPadding = innerPadding
             )
         }
         composable(ZooScreens.NewsListScreen.route) {
-            val viewModel: NewsViewModel = viewModel()
-
             NewsListScreen(
-                viewModel = viewModel,
+                viewModel = newsViewModel,
                 navController = navController,
                 innerPadding = innerPadding
             )
@@ -174,24 +187,21 @@ fun NavigationHost(
             )
         }
         composable(ZooScreens.ActivityScreen.route) {
-            val viewModel: ActivityViewModel = viewModel()
-
             ActivityScreen(
-                viewModel = viewModel,
+                viewModel = activityViewModel,
                 navController = navController,
                 innerPadding = innerPadding
             )
         }
         composable(ZooScreens.ActivityDetailScreen.route) {
             ActivityDetailScreen(
+                viewModel = activityViewModel,
                 innerPadding = innerPadding
             )
         }
         composable(ZooScreens.AnimalRecogntionScreen.route) {
-            val viewModel: AnimalRecognitionViewModel = viewModel()
-
             AnimalRecognitionScreen(
-                viewModel = viewModel,
+                viewModel = animalRecognitionViewModel,
                 innerPadding = innerPadding,
                 navController = navController
             )
@@ -201,10 +211,9 @@ fun NavigationHost(
             arguments = listOf(navArgument("animalName") { type = NavType.StringType })
         ) { backStackEntry ->
             val animalName = backStackEntry.arguments?.getString("animalName") ?: ""
-            val viewModel: AnimalViewModel = viewModel()
-            viewModel.searchAnimalByName(animalName)
+            animalViewModel.searchAnimalByName(animalName)
             AnimalDetailScreen(
-                viewModel = viewModel,
+                viewModel = animalViewModel,
                 backStackEntry = backStackEntry
                 )
         }
