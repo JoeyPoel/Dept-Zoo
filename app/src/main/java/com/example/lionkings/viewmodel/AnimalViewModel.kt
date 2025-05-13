@@ -8,6 +8,12 @@ import com.example.lionkings.data.model.Animal
 import com.example.lionkings.repository.AnimalRepository
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel for managing animal data. It communicates with the AnimalRepository to load,
+ * search, and add animal data, and updates the UI state accordingly.
+ *
+ * @author Joey van der Poel
+ */
 class AnimalViewModel : ViewModel() {
     private val repository = AnimalRepository()
 
@@ -17,6 +23,11 @@ class AnimalViewModel : ViewModel() {
     var searchedAnimalState = mutableStateOf<Resource<Animal>>(Resource.Empty())
         private set
 
+    /**
+     * Loads the list of animals from the repository and updates the state.
+     *
+     * @author Joey van der Poel
+     */
     fun loadAnimals() {
         animalListState.value = Resource.Loading()
 
@@ -25,8 +36,12 @@ class AnimalViewModel : ViewModel() {
         }
     }
 
-    // Use this function to view animal's detail page
-    // This will get the animal's information by matching his name to id
+    /**
+     * Searches for an animal by its name and updates the state with its details.
+     *
+     * @param name The name of the animal to search for.
+     * @author Joey van der Poel
+     */
     fun searchAnimalByName(name: String) {
         searchedAnimalState.value = Resource.Loading()
 
@@ -35,6 +50,11 @@ class AnimalViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Adds the animals to Firestore.
+     *
+     * @author Joey van der Poel
+     */
     fun addAnimalsToFirestore() {
         viewModelScope.launch {
             repository.addAnimals()
