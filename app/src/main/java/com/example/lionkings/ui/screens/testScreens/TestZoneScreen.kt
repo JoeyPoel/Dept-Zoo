@@ -21,7 +21,7 @@ fun ZoneScreen(viewModel: ZoneViewModel = viewModel(), innerPadding: PaddingValu
     var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
-        viewModel.getAllZones()
+        //viewModel.getAllZones()
     }
 
     Column(

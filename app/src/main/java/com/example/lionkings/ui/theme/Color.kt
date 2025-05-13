@@ -13,4 +13,4 @@ val Pink40 = Color(0xFF7D5260)
 // Custom colors
 val Black = Color(0xFF000000)
 val White = Color(0xFFFFFFFF)
-val Gray = Color.Gray
+val Gray = Color(0xFF888888)

@@ -19,7 +19,8 @@ private val DarkColorScheme = darkColorScheme(
     background = Black,
     surface = Black,
     onSurface = White,
-    tertiary = Pink80
+    tertiary = Pink80,
+    surfaceVariant = White
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -30,7 +31,8 @@ private val LightColorScheme = lightColorScheme(
     background = White,
     surface = White,
     onSurface = Black,
-    tertiary = Pink40
+    tertiary = Pink40,
+    surfaceVariant = White
 )
 
 @Composable

@@ -32,7 +32,6 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign.Companion.Center
@@ -165,7 +164,7 @@ private fun ActivityItem(
                     Text(
                         text = activity.category.name,
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.Gray,
+                        color = MaterialTheme.colorScheme.secondary,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -208,7 +207,7 @@ private fun ActivityItem(
             }
         }
         HorizontalDivider(
-            color = Color.Gray.copy(alpha = 0.3f),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
             thickness = 1.dp,
             modifier = Modifier.padding(vertical = 18.dp)
         )
