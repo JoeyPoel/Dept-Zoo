@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -71,124 +72,132 @@ fun ActivityDetailScreen(
                 .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
             Box {
-                DrawableImageOrPlaceholder(
-                    imageName = activity.image,
-                    contentDescription = "Afbeelding van ${activity.title}",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(300.dp)
-                        .clip(RoundedCornerShape(16.dp)),
-                    contentScale = ContentScale.Crop,
-                )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 260.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
-                        .shadow(4.dp, shape = RoundedCornerShape(16.dp))
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(
-                            width = 1.dp,
-                            color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.Transparent,
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                        .padding(24.dp)
-                ) {
-                    Text(
-                        text = activity.title,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Start,
-                        letterSpacing = 0.8.sp,
-                        lineHeight = 30.sp
-                    )
-
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                        thickness = 1.dp,
-                        modifier = Modifier.padding(vertical = 24.dp)
-                    )
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Category,
-                            contentDescription = "Categorie",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = activity.category.name,
-                            style = MaterialTheme.typography.labelLarge,
-                            letterSpacing = 0.5.sp
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.AccessTime,
-                            contentDescription = "Tijd",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = formatTimeRange(activity.dateTime, activity.durationInMinutes),
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Button(
-                        onClick = { /* TODO: Melding functionaliteit */ },
-                        shape = RoundedCornerShape(50),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Notifications,
-                            contentDescription = "Notificatie",
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = "Herinner me", style = MaterialTheme.typography.labelLarge)
-                    }
-
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                        thickness = 1.dp,
-                        modifier = Modifier.padding(vertical = 24.dp)
-                    )
-
-                    Text(
-                        text = "Beschrijving:",
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
-                    )
-
-                    Text(
-                        text = activity.description,
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.fillMaxWidth(),
-                        fontSize = 14.sp,
-                    )
-                }
+                ActivityImageHeader(activity)
+                ActivityInfoCard(activity)
             }
         }
     }
+}
+
+@Composable
+private fun ActivityImageHeader(activity: Activity) {
+    DrawableImageOrPlaceholder(
+        imageName = activity.image,
+        contentDescription = "Afbeelding van ${activity.title}",
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(300.dp)
+            .clip(RoundedCornerShape(16.dp)),
+        contentScale = ContentScale.Crop,
+    )
+}
+
+@Composable
+private fun ActivityInfoCard(activity: Activity) {
+    Column(
+        modifier = Modifier
+            .padding(top = 260.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
+            .shadow(4.dp, shape = RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(
+                1.dp,
+                color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.Transparent,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .padding(24.dp)
+    ) {
+        Text(
+            text = activity.title,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.8.sp,
+            lineHeight = 30.sp
+        )
+
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+            thickness = 1.dp,
+            modifier = Modifier.padding(vertical = 24.dp)
+        )
+
+        ActivityMetaRow(icon = Icons.Filled.Category, "Categorie", text = activity.category.name)
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        ActivityMetaRow(icon = Icons.Filled.AccessTime, "Tijd", text = formatTimeRange(activity.dateTime, activity.durationInMinutes))
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        ActivityReminderButton()
+
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+            thickness = 1.dp,
+            modifier = Modifier.padding(vertical = 24.dp)
+        )
+
+        ActivityDescription(activity.description)
+    }
+}
+
+@Composable
+private fun ActivityMetaRow(icon: ImageVector, iconDescription: String, text: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = iconDescription,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            letterSpacing = 0.5.sp
+        )
+    }
+}
+
+@Composable
+private fun ActivityReminderButton(onClick: () -> Unit = {}) {
+    Button(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Notifications,
+            contentDescription = "Notificatie",
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(text = "Herinner me", style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun ActivityDescription(description: String) {
+    Text(
+        text = "Beschrijving:",
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Start,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp)
+    )
+    Text(
+        text = description,
+        style = MaterialTheme.typography.bodyLarge,
+        fontSize = 14.sp,
+        textAlign = TextAlign.Start
+    )
 }
