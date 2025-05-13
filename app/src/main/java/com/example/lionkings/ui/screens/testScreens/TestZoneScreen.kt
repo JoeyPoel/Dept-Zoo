@@ -14,6 +14,7 @@ import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Zone
 import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.ZoneViewModel
+import androidx.core.graphics.toColorInt
 
 @Composable
 fun ZoneScreen(viewModel: ZoneViewModel = viewModel(), innerPadding: PaddingValues) {
@@ -100,7 +101,7 @@ fun ZoneItem(zone: Zone) {
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text("Name: ${zone.name}", style = MaterialTheme.typography.bodyLarge)
-            Text("Color: #${zone.color}", style = MaterialTheme.typography.bodyMedium)
+            Text("Color: ${zone.color}", style = MaterialTheme.typography.bodyMedium)
             if (zone.habitats.isNotEmpty()) {
                 Text("Habitats: ${zone.habitats.joinToString()}", style = MaterialTheme.typography.bodySmall)
             }
@@ -111,7 +112,7 @@ fun ZoneItem(zone: Zone) {
 @Composable
 fun parseColor(hex: String?): Color {
     return try {
-        Color(android.graphics.Color.parseColor("#$hex"))
+        Color("$hex".toColorInt())
     } catch (e: Exception) {
         MaterialTheme.colorScheme.surfaceVariant
     }
