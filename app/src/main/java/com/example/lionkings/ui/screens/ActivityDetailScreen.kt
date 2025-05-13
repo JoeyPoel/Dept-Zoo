@@ -69,7 +69,6 @@ fun ActivityDetailScreen(
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 24.dp, vertical = 12.dp)
-                .padding(bottom = 40.dp)
         ) {
             Box {
                 DrawableImageOrPlaceholder(
@@ -91,7 +90,7 @@ fun ActivityDetailScreen(
                         .background(MaterialTheme.colorScheme.surface)
                         .border(
                             width = 1.dp,
-                            color = if (isSystemInDarkTheme()) Color.White.copy(alpha = 0.5f) else Color.Transparent,
+                            color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.Transparent,
                             shape = RoundedCornerShape(16.dp)
                         )
                         .padding(24.dp)
@@ -106,7 +105,7 @@ fun ActivityDetailScreen(
                     )
 
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
                         thickness = 1.dp,
                         modifier = Modifier.padding(vertical = 24.dp)
                     )
@@ -146,8 +145,29 @@ fun ActivityDetailScreen(
                         )
                     }
 
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Button(
+                        onClick = { /* TODO: Melding functionaliteit */ },
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = "Notificatie",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = "Herinner me", style = MaterialTheme.typography.labelLarge)
+                    }
+
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
                         thickness = 1.dp,
                         modifier = Modifier.padding(vertical = 24.dp)
                     )
@@ -168,30 +188,6 @@ fun ActivityDetailScreen(
                         fontSize = 14.sp,
                     )
                 }
-            }
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 8.dp)
-        ) {
-            Button(
-                onClick = { /* TODO: Melding functionaliteit */ },
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Notifications,
-                    contentDescription = "Notificatie",
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(text = "Herinner me", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
