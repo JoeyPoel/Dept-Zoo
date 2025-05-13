@@ -30,8 +30,9 @@ class ZoneRepository {
                     val zoneName = data["name"] as String
                     val zoneLocation = data["location"] as GeoPoint
                     val zoneColor = document.getString("color")
+                    val zoneTextColor = document.getString("textColor")
 
-                    Zone(name = zoneName, color = zoneColor, location = GeoPoint(zoneLocation.latitude, zoneLocation.longitude))
+                    Zone(name = zoneName, color = zoneColor, location = GeoPoint(zoneLocation.latitude, zoneLocation.longitude), textColor = zoneTextColor)
                 } else null
             }
             Resource.Success(zoneList)
@@ -60,6 +61,7 @@ class ZoneRepository {
                 val name = data["name"] as String
                 val color = data["color"] as String
                 val zoneLocation = data["location"] as GeoPoint
+                val zoneTextColor = data["textColor"] as String
 
                 Resource.Success(Zone(name = name, color = color, location = zoneLocation))
             } else Resource.Empty() // No zone with the given name was found

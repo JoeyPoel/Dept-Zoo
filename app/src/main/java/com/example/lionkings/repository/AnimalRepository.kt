@@ -154,7 +154,7 @@ class AnimalRepository {
             for (zone in AnimalDataBackup().zones) {
                 // Add the zone to Firestore
                 val zoneRef = _zonesDocument.document(zone.name)
-                zoneRef.set(mapOf("name" to zone.name, "color" to zone.color, "location" to zone.location))
+                zoneRef.set(mapOf("name" to zone.name, "color" to zone.color, "location" to zone.location, "textColor" to zone.textColor))
 
                 // Loop through each habitat in the zone
                 for (habitat in zone.habitats) {
