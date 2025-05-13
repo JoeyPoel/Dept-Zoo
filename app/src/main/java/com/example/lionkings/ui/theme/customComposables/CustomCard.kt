@@ -79,7 +79,6 @@ fun CustomCard(
                 Text(
                     text = description,
                     fontSize = 12.sp,
-                    color = Color.Gray,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -87,7 +86,7 @@ fun CustomCard(
                 Text(
                     text = dateFormatter.format(date),
                     fontSize = 11.sp,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.secondary
                 )
             }
 
