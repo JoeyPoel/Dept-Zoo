@@ -82,16 +82,16 @@ Op basis van onderzoek zijn deze 12 kleuren als eerst gebruikt. Deze gaan we tes
 ## Test 1: Onderscheid tussen kleuren
 
 <p align="center">
-  <img src="images/kleurentest_volledig.png" alt="Onderscheidbare kleuren voor alle gebruikers" style="width:100%; margin-bottom: 24px;" />
+  <img src="images/colors_start.png" alt="Onderscheidbare kleuren voor alle gebruikers" style="width:100%; margin-bottom: 24px;" />
 </p>
 Hier zie je de kleuren op volgorde, er is er voor gekozen om geen groen te kiezen omdat de achtergrond ook groen is. Hieronder zie je de kleuren zoals mensen met verschillende types kleurenblindheid deze waarnemen.
 
 <p align="center"><strong>Deuteranopie &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; Protanopie &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; Tritanopie</strong></p>
 
 <p align="center">
-  <img src="images/deuteranopie.png" alt="Deuteranopie" width="30%" style="margin: 8px;" />
-  <img src="images/protanopie.png" alt="Protanopie" width="30%" style="margin: 8px;" />
-  <img src="images/tritanopie.png" alt="Tritanopie" width="30%" style="margin: 8px;" />
+  <img src="images/colors_deuteranopie.png" alt="Deuteranopie" width="30%" style="margin: 8px;" />
+  <img src="images/colors_protanopie.png" alt="Protanopie" width="30%" style="margin: 8px;" />
+  <img src="images/colors_tritanopie.png" alt="Tritanopie" width="30%" style="margin: 8px;" />
 </p>
 
 
