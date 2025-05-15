@@ -1,27 +1,16 @@
 package com.example.lionkings.ui.screens
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.ui.theme.customComposables.AnimalCard
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 import com.example.lionkings.viewmodel.AnimalViewModel
 
@@ -36,7 +25,6 @@ fun AnimalsOverviewScreen(
 
     val animalListState = viewModel.animalListState
 
-    // Load animals when this screen is launched
     LaunchedEffect(Unit) {
         viewModel.loadAnimals()
         focusRequester.requestFocus()
@@ -52,7 +40,7 @@ fun AnimalsOverviewScreen(
             query = searchQuery,
             onQueryChange = { searchQuery = it },
             onFocus = { focusRequester.requestFocus() },
-            onSearch = {}, // not needed anymore
+            onSearch = {},
             focusRequester = focusRequester
         )
 
@@ -67,10 +55,12 @@ fun AnimalsOverviewScreen(
                 } else {
                     result.data!!
                         .filter { it.name.contains(searchQuery, ignoreCase = true) }
-                        .sortedWith(compareBy(
-                            { !it.name.startsWith(searchQuery, ignoreCase = true) },
-                            { kotlin.math.abs(it.name.length - searchQuery.length) }
-                        ))
+                        .sortedWith(
+                            compareBy(
+                                { !it.name.startsWith(searchQuery, ignoreCase = true) },
+                                { kotlin.math.abs(it.name.length - searchQuery.length) }
+                            )
+                        )
                 }
 
                 if (filteredList.isEmpty()) {
@@ -78,8 +68,9 @@ fun AnimalsOverviewScreen(
                 } else {
                     LazyColumn {
                         items(filteredList) { animal ->
-                            Text("${animal.name} - ${animal.habitat.name} (${animal.habitat.zone.name},${animal.habitat.zone.color} )")
-                            Spacer(modifier = Modifier.height(8.dp))
+                            AnimalCard(animal = animal, onClick = {
+                                // navController.navigate("animalDetail/${animal.id}")
+                            })
                         }
                     }
                 }
