@@ -62,8 +62,15 @@ fun AnimalsOverviewScreen(
             is Resource.Loading -> CircularProgressIndicator()
             is Resource.Error -> Text("Error: ${result.message}", color = MaterialTheme.colorScheme.error)
             is Resource.Success -> {
-                val filteredList = result.data!!.filter {
-                    it.name.contains(searchQuery, ignoreCase = true)
+                val filteredList = if (searchQuery.isBlank()) {
+                    result.data!!.sortedBy { it.name.lowercase() }
+                } else {
+                    result.data!!
+                        .filter { it.name.contains(searchQuery, ignoreCase = true) }
+                        .sortedWith(compareBy(
+                            { !it.name.startsWith(searchQuery, ignoreCase = true) },
+                            { kotlin.math.abs(it.name.length - searchQuery.length) }
+                        ))
                 }
 
                 if (filteredList.isEmpty()) {
