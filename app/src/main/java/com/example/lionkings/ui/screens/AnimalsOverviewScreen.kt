@@ -10,6 +10,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.api.util.levenshtein
 import com.example.lionkings.ui.theme.customComposables.AnimalCard
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 import com.example.lionkings.viewmodel.AnimalViewModel
@@ -55,17 +56,18 @@ fun AnimalsOverviewScreen(
                 } else {
                     result.data!!
                         .filter { animal ->
-                            animal.name.contains(searchQuery, ignoreCase = true) ||
-                                    animal.habitat.zone.name.contains(searchQuery, ignoreCase = true)
+                            // Behoud alleen items die enigszins lijken op query
+                            val nameDistance = levenshtein(animal.name.lowercase(), searchQuery.lowercase())
+                            val zoneDistance = levenshtein(animal.habitat.zone.name.lowercase(), searchQuery.lowercase())
+                            nameDistance <= 3 || zoneDistance <= 3
                         }
                         .sortedWith(
                             compareBy(
-                                // Prioriteer alleen op diernaam
-                                { !it.name.startsWith(searchQuery, ignoreCase = true) },
-                                { kotlin.math.abs(it.name.length - searchQuery.length) }
+                                { levenshtein(it.name.lowercase(), searchQuery.lowercase()) }
                             )
                         )
                 }
+
 
                 if (filteredList.isEmpty()) {
                     Text("No animals found.")
