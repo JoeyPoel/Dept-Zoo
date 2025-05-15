@@ -148,7 +148,8 @@ fun NavigationHost(
         composable(ZooScreens.Overview.route) {
             AnimalsOverviewScreen(
                 navController = navController,
-                innerPadding = innerPadding
+                innerPadding = innerPadding,
+                viewModel = animalViewModel,
             )
         }
         composable(ZooScreens.TestAnimalScreen.route) {
