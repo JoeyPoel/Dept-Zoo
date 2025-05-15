@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import com.example.lionkings.ui.theme.customComposables.InformationCard
 import androidx.compose.ui.res.stringResource
 import com.example.lionkings.R
+import com.example.lionkings.data.model.Information
 
 
 @Composable
@@ -41,6 +42,13 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
     LaunchedEffect(Unit) {
         viewModel.getCategoryInformation(category)
     }
+
+    val staticCards = listOf(
+        Information("Route en parkeren", "Kom je met de auto?", "car", "Route en parkeren","https://www.artis.nl/nl/plan-je-bezoek/bereikbaarheid-parkeren"),
+        Information("Openbaar vervoer", "Kom je met het openbaar vervoer?", "tram", "Openbaar vervoer","https://www.artis.nl/nl/plan-je-bezoek/bereikbaarheid-parkeren"),
+        Information("Elektrische auto’s", "Heb je een elektrische auto?", "ev", "Electrische auto's","https://www.bing.com/videos/riverview/relatedvideo?q=dancing+happy+meals+singing+drake+fa+la+la+la&mid=F2419D62BB087CC77F90F2419D62BB087CC77F90&FORM=VIRE")
+    )
+
 
     Column(
         modifier = Modifier
@@ -87,17 +95,16 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White,
-                    contentColor = Color. Black
+                    contentColor = Color.Black
                 )
             ) {
                 Text("Zoek")
             }
         }
 
-
         Spacer(modifier = Modifier.height(8.dp))
 
-        val buttonLabels = listOf("Alle info", "Route", "Parkeren", "Tickets", "Openbaar vervoer")
+        val buttonLabels = listOf("Alle info", "Tickets", "Toegankelijkheid", "Eten en drinken", "Openbaar vervoer")
 
         Row(
             modifier = Modifier
@@ -129,6 +136,11 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
         }
 
         Spacer(modifier = Modifier.height(20.dp))
+
+        staticCards.forEach { info ->
+            InformationCard(info = info)
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
         when (val state = infoState) {
             is Resource.Loading -> {

@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForwardIos
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -20,7 +19,6 @@ import com.example.lionkings.R
 import com.example.lionkings.data.model.Information
 import androidx.compose.foundation.Image
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 
@@ -44,7 +42,7 @@ fun InformationCard(info: Information) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalAlignment = Alignment.Top
+            verticalAlignment = Alignment.CenterVertically
         ) {
             val imageRes = when (info.iconName.lowercase()) {
                 "car" -> R.drawable.car
@@ -80,7 +78,7 @@ fun InformationCard(info: Information) {
                 imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
                 contentDescription = "Open",
                 tint = Color.Black,
-                modifier = Modifier.size(10.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }
