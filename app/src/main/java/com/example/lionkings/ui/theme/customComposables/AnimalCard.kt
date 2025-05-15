@@ -2,6 +2,7 @@ package com.example.lionkings.ui.theme.customComposables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -13,6 +14,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.lionkings.data.model.Animal
 
+/**
+ * This composable can be used to show an animal,
+ * it shows image, zone with its color and name of the animal.
+ *
+ * @author Joey van der Poel
+ */
 @Composable
 fun AnimalCard(animal: Animal, onClick: () -> Unit) {
     Card(
@@ -74,9 +81,13 @@ fun AnimalCard(animal: Animal, onClick: () -> Unit) {
                 )
             }
 
+            // Detect Theme
+            val isDarkTheme = isSystemInDarkTheme()
+            val arrowIconName = if (isDarkTheme) "ic_arrow_right_white" else "ic_arrow_right"
+
             // Arrow icon
             DrawableImageOrPlaceholder(
-                imageName = "ic_arrow_right",
+                imageName = arrowIconName,
                 modifier = Modifier
                     .size(24.dp)
                     .align(Alignment.CenterVertically),
