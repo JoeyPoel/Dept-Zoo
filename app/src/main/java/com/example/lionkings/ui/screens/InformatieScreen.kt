@@ -104,7 +104,7 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        val buttonLabels = listOf("Alle info", "Tickets", "Toegankelijkheid", "Eten en drinken", "Openbaar vervoer")
+        val buttonLabels = listOf("Alle info", "Tickets", "Toegankelijkheid", "Zorgkaart", "Openbaar Vervoer", "Eten & drinken")
 
         Row(
             modifier = Modifier
