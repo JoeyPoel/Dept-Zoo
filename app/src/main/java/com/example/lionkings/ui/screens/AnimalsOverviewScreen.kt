@@ -18,15 +18,15 @@ import com.example.lionkings.viewmodel.AnimalViewModel
 fun AnimalsOverviewScreen(
     navController: NavHostController,
     innerPadding: PaddingValues,
-    viewModel: AnimalViewModel
+    animalViewModel: AnimalViewModel
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
 
-    val animalListState = viewModel.animalListState
+    val animalListState = animalViewModel.animalListState
 
     LaunchedEffect(Unit) {
-        viewModel.loadAnimals()
+        animalViewModel.loadAnimals()
         focusRequester.requestFocus()
     }
 
@@ -54,9 +54,13 @@ fun AnimalsOverviewScreen(
                     result.data!!.sortedBy { it.name.lowercase() }
                 } else {
                     result.data!!
-                        .filter { it.name.contains(searchQuery, ignoreCase = true) }
+                        .filter { animal ->
+                            animal.name.contains(searchQuery, ignoreCase = true) ||
+                                    animal.habitat.zone.name.contains(searchQuery, ignoreCase = true)
+                        }
                         .sortedWith(
                             compareBy(
+                                // Prioriteer alleen op diernaam
                                 { !it.name.startsWith(searchQuery, ignoreCase = true) },
                                 { kotlin.math.abs(it.name.length - searchQuery.length) }
                             )
