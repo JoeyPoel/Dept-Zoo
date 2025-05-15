@@ -17,4 +17,8 @@
     <string name="no_news">Geen nieuws beschikbaar</string>
 
     <string name="something_went_wrong">Er is iets misgegaan...</string>
+
+<!--    InformationScreen-->
+    <string name="no_info">Geen informatie gevonden</string>
+
 </resources>
