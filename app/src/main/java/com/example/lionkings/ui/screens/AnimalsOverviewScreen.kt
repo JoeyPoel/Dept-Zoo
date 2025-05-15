@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +34,14 @@ fun AnimalsOverviewScreen(
     var searchQuery by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
 
+    val animalListState = viewModel.animalListState
+
+    // Load animals when this screen is launched
+    LaunchedEffect(Unit) {
+        viewModel.loadAnimals()
+        focusRequester.requestFocus()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -42,36 +52,32 @@ fun AnimalsOverviewScreen(
             query = searchQuery,
             onQueryChange = { searchQuery = it },
             onFocus = { focusRequester.requestFocus() },
-            onSearch = {
-                viewModel.searchAnimalByName(searchQuery.trim())
-            },
+            onSearch = {}, // not needed anymore
             focusRequester = focusRequester
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        when (val result = viewModel.searchedAnimalState.value) {
+        when (val result = animalListState.value) {
             is Resource.Loading -> CircularProgressIndicator()
             is Resource.Error -> Text("Error: ${result.message}", color = MaterialTheme.colorScheme.error)
             is Resource.Success -> {
-                val animal = result.data!!
-                Text("Name: ${animal.name}")
-                Text("Habitat: ${animal.habitat.name}")
-                Text("Zone: ${animal.habitat.zone.name}")
-                Text("Description: ${animal.description ?: "N/A"}")
-                Text("Image URL: ${animal.imageUrl ?: "N/A"}")
-                animal.weight?.let {
-                    Text("Weight (Female): ${it.female?.min ?: "?"} - ${it.female?.max ?: "?"}")
-                    Text("Weight (Male): ${it.male?.min ?: "?"} - ${it.male?.max ?: "?"}")
+                val filteredList = result.data!!.filter {
+                    it.name.contains(searchQuery, ignoreCase = true)
                 }
-                Text("Age: ${animal.age?.min ?: "?"} - ${animal.age?.max ?: "?"}")
-                Text("Daily Rest: ${animal.dailyRestHours?.min ?: "?"} - ${animal.dailyRestHours?.max ?: "?"}")
-            }
-            is Resource.Empty -> Text("No animal found.")
-        }
-    }
 
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+                if (filteredList.isEmpty()) {
+                    Text("No animals found.")
+                } else {
+                    LazyColumn {
+                        items(filteredList) { animal ->
+                            Text("${animal.name} - ${animal.habitat.name} (${animal.habitat.zone.name},${animal.habitat.zone.color} )")
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+                    }
+                }
+            }
+            is Resource.Empty -> Text("No animals loaded.")
+        }
     }
 }

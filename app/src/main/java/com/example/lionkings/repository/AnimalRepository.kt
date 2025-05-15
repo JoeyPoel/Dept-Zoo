@@ -199,6 +199,7 @@ class AnimalRepository {
                 "description" to animal.description,
                 "imageUrl" to animal.imageUrl,
                 "zoneName" to animal.habitat.zone.name,
+                "zoneColor" to animal.habitat.zone.color,
                 "habitatName" to animal.habitat.name,
                 "weightMaleMin" to animal.weight?.male?.min,
                 "weightMaleMax" to animal.weight?.male?.max,
