@@ -40,6 +40,8 @@ import com.example.lionkings.viewmodel.AnimalViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
+import com.example.lionkings.ui.screens.InformationScreen
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -137,7 +139,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.TestZoneScreen.route,
+        startDestination = ZooScreens.InformationScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(
@@ -204,6 +206,12 @@ fun NavigationHost(
                 viewModel = animalRecognitionViewModel,
                 innerPadding = innerPadding,
                 navController = navController
+            )
+        }
+        composable(ZooScreens.InformationScreen.route) {
+            InformationScreen(
+                viewModel = informationViewModel,
+                category = String.toString()
             )
         }
         composable(
