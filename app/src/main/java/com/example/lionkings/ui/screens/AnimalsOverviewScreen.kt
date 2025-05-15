@@ -75,7 +75,7 @@ fun AnimalsOverviewScreen(
                     LazyColumn {
                         items(filteredList) { animal ->
                             AnimalCard(animal = animal, onClick = {
-                                // navController.navigate("animalDetail/${animal.id}")
+                                navController.navigate("animalDetail/${animal.name}")
                             })
                         }
                     }
