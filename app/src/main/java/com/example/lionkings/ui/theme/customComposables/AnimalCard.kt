@@ -2,19 +2,9 @@ package com.example.lionkings.ui.theme.customComposables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,11 +22,14 @@ fun AnimalCard(animal: Animal, onClick: () -> Unit) {
             .clickable { onClick() },
         elevation = CardDefaults.cardElevation(4.dp),
         shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+        )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp)
+                .padding(12.dp)
         ) {
             // Animal image
             DrawableImageOrPlaceholder(
@@ -50,12 +43,13 @@ fun AnimalCard(animal: Animal, onClick: () -> Unit) {
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                // Zone label
+                // Zone label with rounded shape
                 Text(
                     text = animal.habitat.zone.name,
                     modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
                         .background(
-                            color = try {
+                            try {
                                 Color(android.graphics.Color.parseColor(animal.habitat.zone.color))
                             } catch (e: Exception) {
                                 MaterialTheme.colorScheme.primary
@@ -63,7 +57,11 @@ fun AnimalCard(animal: Animal, onClick: () -> Unit) {
                         )
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.White
+                    color = try {
+                        Color(android.graphics.Color.parseColor(animal.habitat.zone.textColor))
+                    } catch (e: Exception) {
+                        MaterialTheme.colorScheme.onPrimary
+                    }
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -71,7 +69,8 @@ fun AnimalCard(animal: Animal, onClick: () -> Unit) {
                 // Animal name
                 Text(
                     text = animal.name,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 

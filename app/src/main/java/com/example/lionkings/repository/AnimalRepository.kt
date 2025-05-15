@@ -37,6 +37,7 @@ class AnimalRepository {
 
                     val zoneName = data["zoneName"] as String
                     val zoneColor = data["zoneColor"] as String
+                    val zoneTextColor = data["zoneTextColor"] as String
                     val habitatName = data["habitatName"] as String
 
                     val weightMaleMin = data["weightMaleMin"] as Double
@@ -59,7 +60,7 @@ class AnimalRepository {
                     val age = Range(ageMin, ageMax)
                     val dailyRestHours = Range(restMin, restMax)
 
-                    val zone = Zone(name = zoneName, color = zoneColor)
+                    val zone = Zone(name = zoneName, color = zoneColor, textColor = zoneTextColor)
                     val habitat = Habitat(habitatName, zone)
 
                     Animal(
@@ -102,6 +103,7 @@ class AnimalRepository {
 
                 val zoneName = data["zoneName"] as String
                 val zoneColor = data["zoneColor"] as String
+                val zoneTextColor = data["zoneTextColor"] as String
                 val habitatName = data["habitatName"] as String
 
                 val weightMaleMin = data["weightMaleMin"] as Double
@@ -124,7 +126,7 @@ class AnimalRepository {
                 val age = Range(ageMin, ageMax)
                 val dailyRestHours = Range(restMin, restMax)
 
-                val zone = Zone(name = zoneName, color = zoneColor)
+                val zone = Zone(name = zoneName, color = zoneColor, textColor = zoneTextColor)
                 val habitat = Habitat(habitatName, zone)
 
                 Resource.Success(
@@ -202,6 +204,7 @@ class AnimalRepository {
                 "imageUrl" to animal.imageUrl,
                 "zoneName" to animal.habitat.zone.name,
                 "zoneColor" to animal.habitat.zone.color,
+                "zoneTextColor" to animal.habitat.zone.textColor,
                 "habitatName" to animal.habitat.name,
                 "weightMaleMin" to animal.weight?.male?.min,
                 "weightMaleMax" to animal.weight?.male?.max,
