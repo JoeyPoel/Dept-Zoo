@@ -30,6 +30,7 @@ fun AnimalsOverviewScreen(
 
     val animalListState = animalViewModel.animalListState
     val zoneListState = zoneViewModel.zoneState
+    var selectedZoneName by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         animalViewModel.loadAnimals()
@@ -43,6 +44,7 @@ fun AnimalsOverviewScreen(
             .padding(innerPadding)
             .padding(16.dp)
     ) {
+        // Search bar
         SearchBarComponent(
             query = searchQuery,
             onQueryChange = { searchQuery = it },
@@ -53,51 +55,45 @@ fun AnimalsOverviewScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Show zone names in FilterBar (no filtering logic yet)
-        when (val zonesResult = zoneListState.value) {
-            is Resource.Success -> {
-                val zoneNames = zonesResult.data?.map { it.name } ?: emptyList()
-                if (zoneNames.isNotEmpty()) {
-                    FilterBar(names = zoneNames)
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
-            is Resource.Loading -> {
-                // Optional: show a loading indicator for zones
-            }
-            is Resource.Error -> {
-                Text("Failed to load zones: ${zonesResult.message}", color = MaterialTheme.colorScheme.error)
-            }
-            is Resource.Empty -> {
-                Text("No zones found.")
-            }
-        }
+        // Filter bar
+        val zones = (zoneListState.value as? Resource.Success)?.data.orEmpty()
+        val zoneNames = zones.map { it.name }
+
+        FilterBar(
+            names = zoneNames,
+            onSelectionChanged = { selected -> selectedZoneName = selected }
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Animal list handling
-        when (val result = animalListState.value) {
+        // Animal list with loading & results
+        when (val animalResult = animalListState.value) {
             is Resource.Loading -> Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
             }
-            is Resource.Error -> Text("Error: ${result.message}", color = MaterialTheme.colorScheme.error)
+
+            is Resource.Error -> Text("Error: ${animalResult.message}", color = MaterialTheme.colorScheme.error)
+
             is Resource.Success -> {
-                val filteredList = if (searchQuery.isBlank()) {
-                    result.data!!.sortedBy { it.name.lowercase() }
-                } else {
-                    result.data!!
-                        .filter { animal ->
+                val allAnimals = animalResult.data.orEmpty()
+
+                val filteredList = allAnimals
+                    .filter { animal ->
+                        val matchesZone = selectedZoneName == null || animal.habitat.zone.name.equals(selectedZoneName, ignoreCase = true)
+                        val matchesQuery = if (searchQuery.isBlank()) true else {
                             val nameDistance = levenshtein(animal.name.lowercase(), searchQuery.lowercase())
                             val zoneDistance = levenshtein(animal.habitat.zone.name.lowercase(), searchQuery.lowercase())
                             nameDistance <= 3 || zoneDistance <= 3
                         }
-                        .sortedWith(compareBy {
-                            levenshtein(it.name.lowercase(), searchQuery.lowercase())
-                        })
-                }
+                        matchesZone && matchesQuery
+                    }
+                    .let { list ->
+                        if (searchQuery.isBlank()) list.sortedBy { it.name.lowercase() }
+                        else list.sortedBy { levenshtein(it.name.lowercase(), searchQuery.lowercase()) }
+                    }
 
                 if (filteredList.isEmpty()) {
                     Text("No animals found.")
@@ -111,6 +107,7 @@ fun AnimalsOverviewScreen(
                     }
                 }
             }
+
             is Resource.Empty -> Text("No animals loaded.")
         }
     }
