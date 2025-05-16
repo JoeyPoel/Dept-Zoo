@@ -41,14 +41,26 @@ import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
 
+enum class MarkerType(val label: String) {
+    DIEREN("Dieren"),
+    THEMAGEBIEDEN("Themagebieden"),
+    RESTAURANTS("Restaurants"),
+    TOILETS("Toilets"),
+    WINKELS("Winkels"),
+    SPEELTUINEN("Speeltuinen")
+}
+
 @OptIn(MapboxExperimental::class)
 @Composable
 fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     val zoneViewModel: ZoneViewModel = viewModel()
-
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
     var zoomLevel by remember { mutableDoubleStateOf(16.0) }
+
+    var selectedFilter by remember { mutableStateOf<String?>(null) }
+
+    val allFilterNames = MarkerType.entries.map { it.label }
 
     LaunchedEffect(Unit) {
         zoneViewModel.getAllZones()
@@ -56,19 +68,25 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
 
     val zoneState = zoneViewModel.zoneState.value
 
-    LaunchedEffect(zoneState) {
+    LaunchedEffect(zoneState, selectedFilter) {
         if (zoneState is Resource.Success) {
-            zoneState.data?.let { addZoneMarkers(mapView, it) }
+            zoneState.data?.let { zones ->
+                mapView.annotations.cleanup()
+                when (selectedFilter) {
+                    null, MarkerType.THEMAGEBIEDEN.label -> addZoneMarkers(mapView, zones)
+                    MarkerType.RESTAURANTS.label -> { /* addRestaurantMarkers() */ }
+                    MarkerType.TOILETS.label -> { /* addToiletMarkers() */ }
+                    MarkerType.WINKELS.label -> { /* addShopMarkers() */ }
+                    MarkerType.SPEELTUINEN.label -> { /* addPlaygroundMarkers() */ }
+                    MarkerType.DIEREN.label -> { /* No dieren markers */ }
+                }
+            }
         }
     }
 
     fun updateZoom(newZoom: Double) {
         zoomLevel = newZoom
-        mapView.mapboxMap.setCamera(
-            CameraOptions.Builder()
-                .zoom(zoomLevel)
-                .build()
-        )
+        mapView.mapboxMap.setCamera(CameraOptions.Builder().zoom(zoomLevel).build())
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -88,9 +106,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                                 .build()
                         )
 
-                        style.styleLayers.forEach { layer ->
-                            style.removeStyleLayer(layer.id)
-                        }
+                        style.styleLayers.forEach { layer -> style.removeStyleLayer(layer.id) }
 
                         style.addLayer(
                             backgroundLayer("custom-background") {
@@ -100,10 +116,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                         )
 
                         mapboxMap.setBounds(
-                            CameraBoundsOptions.Builder()
-                                .minZoom(15.0)
-                                .maxZoom(20.0)
-                                .build()
+                            CameraBoundsOptions.Builder().minZoom(15.0).maxZoom(20.0).build()
                         )
 
                         val imageSource = ImageSource.Builder("overlay-image")
@@ -119,13 +132,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                             .build()
 
                         style.addSource(imageSource)
-
-                        val rasterLayer = RasterLayer("image-layer", "overlay-image").apply {
-                            rasterOpacity(0.8)
-                        }
-
+                        val rasterLayer = RasterLayer("image-layer", "overlay-image").apply { rasterOpacity(0.8) }
                         style.addLayer(rasterLayer)
-
                         Log.d("MapScreen", "Map style loaded")
                     }
                 }
@@ -133,11 +141,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             modifier = Modifier.fillMaxSize()
         )
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 40.dp)
-        ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(top = 40.dp)) {
             val focusRequester = remember { FocusRequester() }
             var searchQuery by remember { mutableStateOf("") }
 
@@ -148,11 +152,10 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 onSearch = { },
                 focusRequester = focusRequester
             )
-
             Spacer(modifier = Modifier.height(16.dp))
-
-            val names = listOf("Dieren", "Themagebieden", "Restaurants", "Toilets", "Winkels", "Speeltuinen")
-            FilterBar(names = names)
+            FilterBar(names = allFilterNames, onSelectionChanged = {
+                selectedFilter = if (selectedFilter == it) null else it
+            })
         }
 
         Column(
@@ -160,15 +163,9 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 .padding(end = 16.dp, bottom = innerPadding.calculateBottomPadding() + 16.dp)
                 .align(Alignment.BottomEnd)
         ) {
-            ZoomButton(
-                onClick = { updateZoom(zoomLevel + 0.5) },
-                icon = Icons.Default.Add
-            )
+            ZoomButton(onClick = { updateZoom(zoomLevel + 0.5) }, icon = Icons.Default.Add)
             Spacer(modifier = Modifier.height(12.dp))
-            ZoomButton(
-                onClick = { updateZoom(zoomLevel - 0.5) },
-                icon = Icons.Default.Remove
-            )
+            ZoomButton(onClick = { updateZoom(zoomLevel - 0.5) }, icon = Icons.Default.Remove)
         }
     }
 }
@@ -181,15 +178,9 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
     ) {
         IconButton(
             onClick = onClick,
-            modifier = Modifier
-                .background(Color.White)
-                .size(56.dp)
+            modifier = Modifier.background(Color.White).size(56.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = "zoom button",
-                tint = Color.Black
-            )
+            Icon(imageVector = icon, contentDescription = "zoom button", tint = Color.Black)
         }
     }
 }
@@ -206,12 +197,8 @@ fun createZoneMarker(context: Context, text: String, backgroundColor: Int, textC
 
     val drawableName = text.lowercase().replace(" ", "").replace("-", "")
     val drawableId = context.resources.getIdentifier(drawableName, "drawable", context.packageName)
-
-    val originalIcon = if (drawableId != 0) {
-        BitmapFactory.decodeResource(context.resources, drawableId)
-    } else {
-        BitmapFactory.decodeResource(context.resources, android.R.drawable.ic_menu_help) // fallback icon
-    }
+    val originalIcon = if (drawableId != 0) BitmapFactory.decodeResource(context.resources, drawableId)
+    else BitmapFactory.decodeResource(context.resources, android.R.drawable.ic_menu_help)
 
     val iconSize = 64
     val scaledIcon = Bitmap.createScaledBitmap(originalIcon, iconSize, iconSize, true)
@@ -265,20 +252,13 @@ fun addZoneMarkers(mapView: MapView, zones: List<Zone>) {
             } catch (e: Exception) {
                 android.graphics.Color.BLACK
             }
-
             val textColor = try {
                 android.graphics.Color.parseColor(zone.textColor ?: "#FFFFFF")
             } catch (e: Exception) {
                 android.graphics.Color.WHITE
             }
-
             val bitmap = createZoneMarker(context, zone.name, color, textColor)
-
-
-            val pointAnnotationOptions = PointAnnotationOptions()
-                .withPoint(point)
-                .withIconImage(bitmap)
-
+            val pointAnnotationOptions = PointAnnotationOptions().withPoint(point).withIconImage(bitmap)
             pointAnnotationManager.create(pointAnnotationOptions)
         }
     }
@@ -295,5 +275,3 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     }
     return "file://${file.absolutePath}"
 }
-
-
