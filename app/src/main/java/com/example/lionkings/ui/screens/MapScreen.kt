@@ -22,6 +22,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.model.MarkerType
 import com.example.lionkings.data.model.Zone
 import com.example.lionkings.ui.theme.customComposables.FilterBar
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
@@ -40,15 +41,6 @@ import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
 import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
-
-enum class MarkerType(val label: String) {
-    DIEREN("Dieren"),
-    THEMAGEBIEDEN("Themagebieden"),
-    RESTAURANTS("Restaurants"),
-    TOILETS("Toilets"),
-    WINKELS("Winkels"),
-    SPEELTUINEN("Speeltuinen")
-}
 
 @OptIn(MapboxExperimental::class)
 @Composable
@@ -73,12 +65,12 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             zoneState.data?.let { zones ->
                 mapView.annotations.cleanup()
                 when (selectedFilter) {
-                    null, MarkerType.THEMAGEBIEDEN.label -> addZoneMarkers(mapView, zones)
+                    null, MarkerType.ZONES.label -> addZoneMarkers(mapView, zones)
                     MarkerType.RESTAURANTS.label -> { /* addRestaurantMarkers() */ }
                     MarkerType.TOILETS.label -> { /* addToiletMarkers() */ }
-                    MarkerType.WINKELS.label -> { /* addShopMarkers() */ }
-                    MarkerType.SPEELTUINEN.label -> { /* addPlaygroundMarkers() */ }
-                    MarkerType.DIEREN.label -> { /* No dieren markers */ }
+                    MarkerType.SHOPS.label -> { /* addShopMarkers() */ }
+                    MarkerType.PLAYGROUNDS.label -> { /* addPlaygroundMarkers() */ }
+                    MarkerType.ANIMALS.label -> { /* No dieren markers */ }
                 }
             }
         }

@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
  *
  * @param names List of filter names.
  * @param onSelectionChanged Callback when a filter is selected or deselected. Passes selected name or null.
+ *
+ * @author Joey van der Poel
  */
 @Composable
 fun FilterBar(
