@@ -79,20 +79,31 @@ fun AnimalsOverviewScreen(
 
             is Resource.Success -> {
                 val allAnimals = animalResult.data.orEmpty()
+                val query = searchQuery.lowercase()
 
                 val filteredList = allAnimals
                     .filter { animal ->
                         val matchesZone = selectedZoneName == null || animal.habitat.zone.name.equals(selectedZoneName, ignoreCase = true)
-                        val matchesQuery = if (searchQuery.isBlank()) true else {
-                            val nameDistance = levenshtein(animal.name.lowercase(), searchQuery.lowercase())
-                            val zoneDistance = levenshtein(animal.habitat.zone.name.lowercase(), searchQuery.lowercase())
-                            nameDistance <= 3 || zoneDistance <= 3
-                        }
+
+                        val name = animal.name.lowercase()
+                        val zone = animal.habitat.zone.name.lowercase()
+
+                        val matchesQuery = query.isBlank() ||
+                                name.contains(query) ||
+                                zone.contains(query) ||
+                                levenshtein(name, query) <= 3 ||
+                                levenshtein(zone, query) <= 3
+
                         matchesZone && matchesQuery
                     }
                     .let { list ->
-                        if (searchQuery.isBlank()) list.sortedBy { it.name.lowercase() }
-                        else list.sortedBy { levenshtein(it.name.lowercase(), searchQuery.lowercase()) }
+                        if (query.isBlank()) list.sortedBy { it.name.lowercase() }
+                        else list.sortedWith(
+                            compareBy(
+                                { !it.name.lowercase().startsWith(query) }, // prefix matches first
+                                { levenshtein(it.name.lowercase(), query) } // then fuzzy
+                            )
+                        )
                     }
 
                 if (filteredList.isEmpty()) {
