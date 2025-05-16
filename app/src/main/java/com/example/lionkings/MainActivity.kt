@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -84,12 +85,24 @@ fun MainScaffold(navController: NavHostController) {
     val actionIcon = when (currentRoute) {
         ZooScreens.ActivityScreen.route -> Icons.Default.CalendarToday
         ZooScreens.ActivityDetailScreen.route -> Icons.Default.NotificationsNone
+        ZooScreens.Overview.route -> Icons.Default.CameraAlt
         else -> null
     }
 
     val actionIconDescription = when (currentRoute) {
         ZooScreens.ActivityScreen.route -> "Kalender"
         ZooScreens.ActivityDetailScreen.route -> "Notificatie bel"
+        ZooScreens.Overview.route -> "Dier Herkenning AI"
+        else -> null
+    }
+
+    // Lambda voor actie bij klikken op actionIcon
+    val actionIconClick: (() -> Unit)? = when (currentRoute) {
+        ZooScreens.Overview.route -> {
+            {
+                navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
+            }
+        }
         else -> null
     }
 
@@ -103,7 +116,8 @@ fun MainScaffold(navController: NavHostController) {
                     showBackButton = showBack,
                     onBackClick = { navController.popBackStack() },
                     actionIcon = actionIcon,
-                    actionIconDescription = actionIconDescription
+                    actionIconDescription = actionIconDescription,
+                    onActionClick = actionIconClick
                 )
             }
         },
@@ -148,7 +162,8 @@ fun NavigationHost(
         composable(ZooScreens.Overview.route) {
             AnimalsOverviewScreen(
                 navController = navController,
-                innerPadding = innerPadding
+                innerPadding = innerPadding,
+                animalViewModel = animalViewModel,
             )
         }
         composable(ZooScreens.TestAnimalScreen.route) {
