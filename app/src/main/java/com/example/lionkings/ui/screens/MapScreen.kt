@@ -23,7 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Zone
-import com.example.lionkings.ui.theme.customComposables.CustomLazyRow
+import com.example.lionkings.ui.theme.customComposables.FilterBar
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.mapbox.geojson.Point
@@ -152,7 +152,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             Spacer(modifier = Modifier.height(16.dp))
 
             val names = listOf("Dieren", "Themagebieden", "Restaurants", "Toilets", "Winkels", "Speeltuinen")
-            CustomLazyRow(names = names)
+            FilterBar(names = names)
         }
 
         Column(

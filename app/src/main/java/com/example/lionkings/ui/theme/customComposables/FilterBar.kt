@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
  * @param names The list of names to be displayed in the lazy row.
  */
 @Composable
-fun CustomLazyRow(names: List<String>) {
+fun FilterBar(names: List<String>) {
     LazyRow(
         modifier = Modifier
             .padding(0.dp)
