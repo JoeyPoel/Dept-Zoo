@@ -23,6 +23,7 @@ fun NotificationScreen() {
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-
+    // notifications here later
+        Text(text = "Je hebt nog geen meldingen.")
     }
 }
