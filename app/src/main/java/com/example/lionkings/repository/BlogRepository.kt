@@ -24,17 +24,24 @@ class BlogRepository {
                 .get()
                 .await()
 
-            val blogItems: List<Blog> = snapshot.toObjects(Blog::class.java)
-
-            if (blogItems.isEmpty()) {
+            if (snapshot.isEmpty) {
                 return Resource.Empty()
             }
 
-            Resource.Success(blogItems.first())
+            val document = snapshot.documents.first()
+            val blog = document.toObject(Blog::class.java)
+            blog?.id = document.id
+
+            if (blog != null) {
+                Resource.Success(blog)
+            } else {
+                Resource.Empty()
+            }
         } catch(e: Exception) {
             Resource.Error("Failed to load latest blog item: ${e.message}")
         }
     }
+
 
     /**
      * Retrieves all blog documents from the firestore collection "Blog".
@@ -44,7 +51,10 @@ class BlogRepository {
         return try {
             val snapshot: QuerySnapshot = _blogCollection.orderBy("date", Query.Direction.DESCENDING).get().await()
 
-            val blogItems: List<Blog> = snapshot.toObjects(Blog::class.java)
+            val blogItems = snapshot.documents.mapNotNull { doc ->
+                val blog = doc.toObject(Blog::class.java)
+                blog?.apply { id = doc.id }
+            }
 
             if (blogItems.isEmpty()) {
                 return Resource.Empty()
@@ -68,4 +78,29 @@ class BlogRepository {
             Resource.Error("Failed to add blog item: ${e.message}")
         }
     }
+
+    /**
+     * Retrieves a blog document by its id from Firestore collection "Blogs".
+     * @param id The document ID of the blog to retrieve.
+     * @return Resource<Blog> wrapping success, error, or empty result.
+     * @author Joey
+     */
+    suspend fun getBlogById(id: String): Resource<Blog> {
+        return try {
+            val documentSnapshot = _blogCollection.document(id).get().await()
+            if (documentSnapshot.exists()) {
+                val blog = documentSnapshot.toObject(Blog::class.java)
+                if (blog != null) {
+                    Resource.Success(blog)
+                } else {
+                    Resource.Empty()
+                }
+            } else {
+                Resource.Empty()
+            }
+        } catch (e: Exception) {
+            Resource.Error("Failed to load blog by id: ${e.message}")
+        }
+    }
+
 }

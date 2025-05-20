@@ -1,5 +1,6 @@
 package com.example.lionkings.ui.theme.customComposables
 
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,13 +23,14 @@ import androidx.compose.ui.unit.dp
 import com.example.lionkings.data.model.Blog
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.navigation.NavController
 
 @Composable
 fun BlogCard(
     blog: Blog,
-    onReadMoreClicked: () -> Unit = {}
+    navController: NavController
 ) {
-    val formatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
+    val blogId = blog.id ?: return // fallback als id null is
 
     Card(
         modifier = Modifier
@@ -60,7 +62,7 @@ fun BlogCard(
             )
 
             Text(
-                text = formatter.format(blog.date),
+                text = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(blog.date),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -78,7 +80,10 @@ fun BlogCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
-                onClick = onReadMoreClicked,
+                onClick = {
+                    Log.d("BlogCard", "Navigating to blogDetailScreen with ID: $blogId")
+                    navController.navigate("blogDetailScreen/$blogId")
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary

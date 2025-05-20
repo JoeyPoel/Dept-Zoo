@@ -84,6 +84,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.HomeScreen.route -> "Lion Kings"
+        ZooScreens.BlogDetailScreen.route -> "Blog"
         else -> null
     }
 
@@ -231,12 +232,17 @@ fun NavigationHost(
         }
         composable(ZooScreens.HomeScreen.route) {
             HomeScreen(
-                blogViewModel = blogViewmodel
+                blogViewModel = blogViewmodel,
+                navController = navController
             )
         }
-        composable(ZooScreens.BlogDetailScreen.route) {
+        composable(
+            route = ZooScreens.BlogDetailScreen.route,
+            arguments = listOf(navArgument("blogId") { type = NavType.StringType })
+        ) { backStackEntry ->
             BlogDetailScreen(
                 viewModel = blogViewmodel,
+                backStackEntry = backStackEntry
             )
         }
         composable(

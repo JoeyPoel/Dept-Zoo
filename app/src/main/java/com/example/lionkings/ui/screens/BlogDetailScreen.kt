@@ -1,76 +1,167 @@
 package com.example.lionkings.ui.screens
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.rememberImagePainter
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavBackStackEntry
+import coil.compose.AsyncImage
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Blog
 import com.example.lionkings.viewmodel.BlogViewModel
-import java.text.SimpleDateFormat
-import java.util.*
-import com.example.lionkings.data.api.util.DummyBlogData
-import com.example.lionkings.ui.theme.customComposables.BlogCard
+import kotlinx.coroutines.launch
 
 @Composable
-fun BlogDetailScreen(viewModel: BlogViewModel) {
-    val latestBlog by viewModel.latestBlog.collectAsState()
-    val addResult by viewModel.addBlogResult.collectAsState()
+fun BlogDetailScreen(
+    backStackEntry: NavBackStackEntry,
+    viewModel: BlogViewModel
+) {
+    val blogId = backStackEntry.arguments?.getString("blogId") ?: ""
 
-    val dummyData = remember { DummyBlogData() }
+    var blogResource by remember { mutableStateOf<Resource<Blog>>(Resource.Empty()) }
+    val scope = rememberCoroutineScope()
 
-    // Haal de nieuwste blog op wanneer dit scherm voor het eerst wordt geopend
-    LaunchedEffect(Unit) {
-        viewModel.fetchLatestBlog()
+    LaunchedEffect(blogId) {
+        if (blogId.isNotBlank()) {
+            blogResource = Resource.Loading()
+            val result = viewModel.getBlogById(blogId)
+            blogResource = result
+        }
     }
 
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(16.dp)) {
-
-        Text(text = "Latest Blog", style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(16.dp))
-
-        when (latestBlog) {
-            is Resource.Loading -> CircularProgressIndicator()
+    Box(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        when (val result = blogResource) {
+            is Resource.Loading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             is Resource.Success -> {
-                val blog = (latestBlog as Resource.Success<Blog>).data
+                val blog = result.data
                 if (blog != null) {
-                    BlogCard(blog)
+                    BlogDetailContent(blog)
                 } else {
-                    Text("No blog found")
+                    Text("Geen blog gevonden", modifier = Modifier.align(Alignment.Center).padding(16.dp))
                 }
             }
-            is Resource.Error -> Text("Error: ${(latestBlog as Resource.Error).message}")
-            is Resource.Empty -> Text("No blog found")
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Button(onClick = {
-            viewModel.addBlogs(dummyData.sampleBlogs)
-        }) {
-            Text("Add All Dummy Blogs")
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        when (addResult) {
-            is Resource.Loading -> Text("Adding blogs...")
-            is Resource.Success -> Text("Blogs added successfully!")
-            is Resource.Error -> Text("Failed to add blogs: ${(addResult as Resource.Error).message}")
-            else -> {}
+            is Resource.Error -> Text(
+                text = "Fout: ${result.message}",
+                modifier = Modifier.align(Alignment.Center).padding(16.dp)
+            )
+            is Resource.Empty -> Text("Geen blog gevonden", modifier = Modifier.align(Alignment.Center).padding(16.dp))
         }
     }
 }
 
+@Composable
+private fun BlogDetailContent(blog: Blog) {
+    val scrollState = rememberScrollState()
 
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+    ) {
+        BlogImageHeader(blog)
+        BlogInfoCard(blog)
+    }
+}
 
+@Composable
+private fun BlogImageHeader(blog: Blog) {
+    AsyncImage(
+        model = blog.imageUrl,
+        contentDescription = "Afbeelding van blog: ${blog.title}",
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(300.dp)
+            .clip(RoundedCornerShape(16.dp)),
+        contentScale = ContentScale.Crop
+    )
+}
+
+@Composable
+private fun BlogInfoCard(blog: Blog) {
+    Column(
+        modifier = Modifier
+            .padding(top = 260.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
+            .shadow(4.dp, shape = RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(
+                1.dp,
+                color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.Transparent,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .padding(24.dp)
+    ) {
+        Text(
+            text = blog.title,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.8.sp,
+            lineHeight = 30.sp
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        blog.date.let {
+            BlogMetaRow(label = "Datum", value = it.toString())
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        Divider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), thickness = 1.dp)
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        BlogDescription(blog.text)
+    }
+}
+
+@Composable
+private fun BlogMetaRow(label: String, value: String) {
+    Row {
+        Text(
+            text = "$label: ",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
+}
+
+@Composable
+private fun BlogDescription(description: String) {
+    Text(
+        text = "Beschrijving:",
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Start,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp)
+    )
+    Text(
+        text = description,
+        style = MaterialTheme.typography.bodyLarge,
+        fontSize = 14.sp,
+        textAlign = TextAlign.Start
+    )
+}

@@ -26,6 +26,9 @@ class BlogViewModel(private val repository: BlogRepository = BlogRepository()) :
     private val _addBlogResult = MutableStateFlow<Resource<Unit>>(Resource.Empty())
     val addBlogResult: StateFlow<Resource<Unit>> = _addBlogResult
 
+    private val _blogById = MutableStateFlow<Resource<Blog>>(Resource.Empty())
+    val blogById: StateFlow<Resource<Blog>> = _blogById
+
     /**
      * Fetches the most recent blog entry from Firestore and stores it in a StateFlow.
      */
@@ -69,6 +72,13 @@ class BlogViewModel(private val repository: BlogRepository = BlogRepository()) :
                 addBlog(blog)
             }
         }
+    }
+
+    /**
+     * Fetches the blog by id from Firestore and stores it in a StateFlow.
+     */
+    suspend fun getBlogById(blogId: String): Resource<Blog> {
+        return repository.getBlogById(blogId)
     }
 
 }

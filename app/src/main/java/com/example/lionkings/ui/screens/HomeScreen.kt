@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Blog
 import com.example.lionkings.ui.theme.customComposables.BlogCard
@@ -12,7 +13,7 @@ import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.BlogViewModel
 
 @Composable
-fun HomeScreen(blogViewModel: BlogViewModel) {
+fun HomeScreen(blogViewModel: BlogViewModel, navController: NavController) {
     val latestBlog by blogViewModel.latestBlog.collectAsState()
 
     // Laad de nieuwste blog als het scherm wordt opgebouwd
@@ -33,7 +34,10 @@ fun HomeScreen(blogViewModel: BlogViewModel) {
             is Resource.Success -> {
                 val blog = (latestBlog as Resource.Success<Blog>).data
                 if (blog != null) {
-                    BlogCard(blog = blog)
+                    BlogCard(
+                        blog = blog,
+                        navController = navController
+                    )
                 } else {
                     Text("Geen blog gevonden.")
                 }
