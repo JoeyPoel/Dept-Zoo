@@ -10,17 +10,40 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-
+/**
+ * ViewModel managing chatbot interactions with OpenAI.
+ *
+ * Acts as a virtual guide and animal expert for Artis Zoo in Amsterdam.
+ * Handles sending user messages, maintaining the last prompt,
+ * and exposing the current reply state as a flow.
+ *
+ * @author Joey van der Poel
+ */
 class ChatbotViewModel : ViewModel() {
 
     private val _openAIClient = OpenAIClient
 
+    /**
+     * Mutable state flow holding the current reply resource.
+     */
     private val _reply = MutableStateFlow<Resource<String>>(Resource.Empty())
+
+    /**
+     * Public immutable state flow exposing reply updates.
+     */
     val reply: StateFlow<Resource<String>> = _reply
 
+    /**
+     * Stores the last prompt sent by the user.
+     * Read-only outside this class.
+     */
     var lastUserPrompt: String = ""
         private set
 
+    /**
+     * The system prompt providing context and instructions for the AI model.
+     * Defines the chatbot's role as Artis Zoo virtual guide and animal expert.
+     */
     private val systemContext = """
         Je bent een virtuele gids en dierexpert van Artis, de dierentuin in Amsterdam. Je mag alleen antwoorden geven die direct te maken hebben met Artis, haar dieren, haar faciliteiten, haar geschiedenis, geplande activiteiten of toegankelijkheidsinformatie binnen het park.
         
@@ -44,6 +67,11 @@ class ChatbotViewModel : ViewModel() {
         Bezoeker:
     """.trimIndent()
 
+    /**
+     * Sends a user message to the OpenAI API and updates the reply state.
+     *
+     * @param message The user prompt to send.
+     */
     fun sendMessage(message: String) {
         viewModelScope.launch {
             _reply.value = Resource.Loading()

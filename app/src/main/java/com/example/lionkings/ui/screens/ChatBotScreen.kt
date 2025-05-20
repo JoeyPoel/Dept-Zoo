@@ -17,6 +17,14 @@ import androidx.compose.ui.unit.sp
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.viewmodel.ChatbotViewModel
 
+/**
+ * Composable screen for interacting with the chatbot.
+ *
+ * @param viewModel ViewModel providing chatbot logic and state.
+ * @param innerPadding Padding from the Scaffold or parent layout.
+ *
+ * @author Joey van der Poel
+ */
 @Composable
 fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
     var userInput by remember { mutableStateOf("") }
@@ -46,7 +54,7 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                     val response = (replyState as Resource.Success).data.orEmpty()
 
                     if (viewModel.lastUserPrompt.isNotBlank()) {
-                        // Gebruikerprompt (links)
+                        // User prompt (left side)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -62,7 +70,7 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                         }
                     }
 
-                    // AI-response (rechts)
+                    // AI response (right side)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -80,13 +88,13 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
 
                 is Resource.Error -> {
                     Text(
-                        text = "Fout: ${(replyState as Resource.Error).message ?: "Onbekende fout"}",
+                        text = "Error: ${(replyState as Resource.Error).message ?: "Unknown error"}",
                         color = MaterialTheme.colorScheme.error
                     )
                 }
 
                 is Resource.Empty -> {
-                    // Niets tonen
+                    // Show nothing
                 }
             }
         }
@@ -100,7 +108,7 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             OutlinedTextField(
                 value = userInput,
                 onValueChange = { userInput = it },
-                label = { Text("Typ je vraag hier...") },
+                label = { Text("Type your question here...") },
                 modifier = Modifier.weight(1f)
             )
 
@@ -113,7 +121,7 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                 },
                 modifier = Modifier.padding(start = 8.dp)
             ) {
-                Text("Verstuur")
+                Text("Send")
             }
         }
     }
