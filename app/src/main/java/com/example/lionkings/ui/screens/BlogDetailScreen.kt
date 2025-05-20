@@ -18,6 +18,7 @@ import com.example.lionkings.viewmodel.BlogViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 import com.example.lionkings.data.api.util.DummyBlogData
+import com.example.lionkings.ui.theme.customComposables.BlogCard
 
 @Composable
 fun BlogDetailScreen(viewModel: BlogViewModel) {
@@ -72,30 +73,4 @@ fun BlogDetailScreen(viewModel: BlogViewModel) {
 }
 
 
-@Composable
-fun BlogCard(blog: Blog) {
-    val formatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation()
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = blog.title, style = MaterialTheme.typography.titleLarge)
-            Text(text = formatter.format(blog.date), style = MaterialTheme.typography.bodySmall)
-            Spacer(modifier = Modifier.height(8.dp))
-            Image(
-                painter = rememberImagePainter(blog.imageUrl),
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = blog.text,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-    }
-}
