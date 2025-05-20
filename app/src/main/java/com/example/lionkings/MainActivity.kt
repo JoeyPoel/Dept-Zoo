@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.key.Key.Companion.I
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -88,6 +89,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.HomeScreen.route -> "Lion Kings"
         ZooScreens.BlogDetailScreen.route -> "Blog"
+        ZooScreens.ChatbotScreen.route -> "Uw Virtuele Gids"
         else -> null
     }
 
@@ -238,7 +240,8 @@ fun NavigationHost(
         composable(ZooScreens.ChatbotScreen.route) {
             ChatbotScreen(
                 viewModel = chatbotViewModel,
-            )
+                innerPadding = innerPadding
+                )
         }
         composable(ZooScreens.HomeScreen.route) {
             HomeScreen(

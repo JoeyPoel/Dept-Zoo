@@ -1,12 +1,16 @@
 package com.example.lionkings.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -14,35 +18,90 @@ import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.viewmodel.ChatbotViewModel
 
 @Composable
-fun ChatbotScreen(viewModel: ChatbotViewModel) {
+fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
     var userInput by remember { mutableStateOf("") }
     val replyState by viewModel.reply.collectAsState()
     val scrollState = rememberScrollState()
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .padding(16.dp)
     ) {
+
         Column(
             modifier = Modifier
-                .padding(16.dp)
-                .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .weight(1f)
+                .verticalScroll(scrollState)
+                .padding(top = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "Artis Virtuele Gids",
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp
-                )
-            )
+            when (replyState) {
+                is Resource.Loading -> {
+                    CircularProgressIndicator()
+                }
 
+                is Resource.Success -> {
+                    val response = (replyState as Resource.Success).data.orEmpty()
+
+                    if (viewModel.lastUserPrompt.isNotBlank()) {
+                        // Gebruikerprompt (links)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(end = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .border(1.dp, MaterialTheme.colorScheme.onBackground, RoundedCornerShape(12.dp))
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = viewModel.lastUserPrompt,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                        }
+                    }
+
+                    // AI-response (rechts)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.onBackground)
+                            .padding(12.dp)
+                    ) {
+                        Text(
+                            text = response,
+                            color = MaterialTheme.colorScheme.background
+                        )
+                    }
+                }
+
+                is Resource.Error -> {
+                    Text(
+                        text = "Fout: ${(replyState as Resource.Error).message ?: "Onbekende fout"}",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                is Resource.Empty -> {
+                    // Niets tonen
+                }
+            }
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        ) {
             OutlinedTextField(
                 value = userInput,
                 onValueChange = { userInput = it },
                 label = { Text("Typ je vraag hier...") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.weight(1f)
             )
 
             Button(
@@ -52,48 +111,9 @@ fun ChatbotScreen(viewModel: ChatbotViewModel) {
                         userInput = ""
                     }
                 },
-                modifier = Modifier.align(Alignment.End)
+                modifier = Modifier.padding(start = 8.dp)
             ) {
                 Text("Verstuur")
-            }
-
-            when (replyState) {
-                is Resource.Loading -> {
-                    CircularProgressIndicator()
-                }
-
-                is Resource.Success -> {
-                    val response = (replyState as Resource.Success).data
-                    if (!response.isNullOrBlank()) {
-                        Divider()
-                        Text(
-                            text = "Antwoord:",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
-                        )
-                        Text(
-                            text = response,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                }
-
-                is Resource.Error -> {
-                    Divider()
-                    Text(
-                        text = "Fout:",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                    Text(
-                        text = (replyState as Resource.Error).message ?: "Onbekende fout",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-
-                is Resource.Empty -> {
-                    // Toon niks of een placeholder
-                }
             }
         }
     }

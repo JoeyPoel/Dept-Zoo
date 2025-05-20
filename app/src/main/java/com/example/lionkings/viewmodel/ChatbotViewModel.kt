@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+
 class ChatbotViewModel : ViewModel() {
 
     private val _openAIClient = OpenAIClient
@@ -17,9 +18,12 @@ class ChatbotViewModel : ViewModel() {
     private val _reply = MutableStateFlow<Resource<String>>(Resource.Empty())
     val reply: StateFlow<Resource<String>> = _reply
 
+    var lastUserPrompt: String = ""
+        private set
+
     private val systemContext = """
         Je bent een virtuele gids en dierexpert van Artis, de dierentuin in Amsterdam. Je mag alleen antwoorden geven die direct te maken hebben met Artis, haar dieren, haar faciliteiten, haar geschiedenis, geplande activiteiten of toegankelijkheidsinformatie binnen het park.
-
+        
         Jouw functies zijn als volgt:
         • Beantwoord vragen over dieren in Artis, hun gedrag, leefgebied, voeding, en verzorging.
         • Geef bezoekers informatie over de locatie van dierenverblijven en routes in het park.
@@ -43,6 +47,8 @@ class ChatbotViewModel : ViewModel() {
     fun sendMessage(message: String) {
         viewModelScope.launch {
             _reply.value = Resource.Loading()
+            lastUserPrompt = message
+
             try {
                 val messages = listOf(
                     Message(role = "system", content = systemContext),
@@ -50,7 +56,7 @@ class ChatbotViewModel : ViewModel() {
                 )
 
                 val request = OpenAIRequest(
-                    model = "gpt-4o-mini", // of een ander beschikbaar model
+                    model = "gpt-4o-mini",
                     messages = messages,
                     max_tokens = 500,
                     temperature = 0.7
