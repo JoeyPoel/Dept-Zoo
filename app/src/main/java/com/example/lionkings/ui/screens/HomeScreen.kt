@@ -1,0 +1,58 @@
+package com.example.lionkings.ui.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.model.Blog
+import com.example.lionkings.ui.theme.customComposables.BlogCard
+import com.example.lionkings.ui.theme.customComposables.FaqSection
+import com.example.lionkings.viewmodel.BlogViewModel
+
+@Composable
+fun HomeScreen(blogViewModel: BlogViewModel) {
+    val latestBlog by blogViewModel.latestBlog.collectAsState()
+
+    // Laad de nieuwste blog als het scherm wordt opgebouwd
+    LaunchedEffect(Unit) {
+        blogViewModel.fetchLatestBlog()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text(text = "Welkom", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(16.dp))
+
+        when (latestBlog) {
+            is Resource.Loading -> CircularProgressIndicator()
+            is Resource.Success -> {
+                val blog = (latestBlog as Resource.Success<Blog>).data
+                if (blog != null) {
+                    BlogCard(blog = blog)
+                } else {
+                    Text("Geen blog gevonden.")
+                }
+            }
+            is Resource.Error -> Text("Fout: ${(latestBlog as Resource.Error).message}")
+            is Resource.Empty -> Text("Geen blog beschikbaar.")
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // FAQ Sectie
+        FaqSection(
+            questions = listOf(
+                "Wat zijn de openingstijden van de dierentuin?" to "De dierentuin is dagelijks geopend van 9:00 tot 18:00 uur.",
+                "Mag ik mijn hond meenemen?" to "Huisdieren zijn niet toegestaan, met uitzondering van geregistreerde hulphonden.",
+                "Waar kan ik tickets kopen?" to "Tickets kunnen online worden gekocht via onze website of aan de kassa bij de ingang.",
+                "Zijn er eet- en drinkgelegenheden binnen de dierentuin?" to "Ja, er zijn meerdere cafés en restaurants verspreid over het park.",
+                "Is de dierentuin toegankelijk voor mindervaliden?" to "Ja, de dierentuin is rolstoelvriendelijk en er zijn rolstoelen te huur bij de ingang."
+            )
+        )
+    }
+}
