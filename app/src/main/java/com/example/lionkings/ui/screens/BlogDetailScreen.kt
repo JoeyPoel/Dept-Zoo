@@ -33,7 +33,7 @@ import java.util.*
  *
  * @param backStackEntry Navigation back stack entry to retrieve blog ID argument.
  * @param viewModel ViewModel to fetch blog data by ID.
- * @param innerPadding PaddingValues to respect system UI such as top app bar.
+ * @param innerPadding PaddingValues to respect system UI such as top app bar and bottom nav.
  *
  * @author Joey van der Poel
  */
@@ -56,13 +56,13 @@ fun BlogDetailScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(innerPadding) // Apply inner padding to avoid overlap with system UI
+            .padding(innerPadding) // respect system UI padding incl bottom nav
     ) {
         when (val result = blogResource) {
             is Resource.Loading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             is Resource.Success -> {
                 result.data?.let { blog ->
-                    BlogDetailContentOverlap(blog)
+                    BlogDetailContentOverlap(blog, innerPadding)
                 } ?: Text(
                     "No blog found",
                     modifier = Modifier.align(Alignment.Center).padding(16.dp)
@@ -86,9 +86,10 @@ fun BlogDetailScreen(
  * The card overlaps the image and always stretches at least to the bottom of the screen.
  *
  * @param blog The blog data to display.
+ * @param innerPadding PaddingValues to respect system UI including bottom navigation bar.
  */
 @Composable
-private fun BlogDetailContentOverlap(blog: Blog) {
+private fun BlogDetailContentOverlap(blog: Blog, innerPadding: PaddingValues) {
     val dateFormat = remember { SimpleDateFormat("dd MMMM yyyy", Locale("nl", "NL")) }
     val formattedDate = blog.date?.let { dateFormat.format(it) } ?: "Unknown"
 
@@ -96,7 +97,12 @@ private fun BlogDetailContentOverlap(blog: Blog) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 12.dp)
+            .padding(
+                start = 24.dp,
+                end = 24.dp,
+                top = 12.dp,
+                bottom = innerPadding.calculateBottomPadding() + 8.dp // bottom nav + extra margin
+            )
     ) {
         DrawableImageOrPlaceholder(
             imageName = blog.imageUrl,
@@ -111,7 +117,7 @@ private fun BlogDetailContentOverlap(blog: Blog) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .offset(y = 150.dp)
+                .padding(top = 180.dp) // padding replaces offset for correct layout
                 .shadow(6.dp, RoundedCornerShape(20.dp))
                 .clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surface)
@@ -123,12 +129,6 @@ private fun BlogDetailContentOverlap(blog: Blog) {
                         Color.Transparent,
                     shape = RoundedCornerShape(20.dp)
                 )
-                .heightIn(
-                    min = (LocalConfiguration.current.screenHeightDp.dp
-                            - 200.dp
-                            - 12.dp * 2
-                            - 24.dp * 2)
-                )
                 .padding(24.dp)
         ) {
             Text(
@@ -136,7 +136,7 @@ private fun BlogDetailContentOverlap(blog: Blog) {
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.8.sp,
-                lineHeight = 32.sp,
+                lineHeight = 32.sp
             )
 
             Spacer(modifier = Modifier.height(12.dp))
