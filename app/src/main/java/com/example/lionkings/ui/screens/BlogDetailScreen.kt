@@ -1,6 +1,5 @@
 package com.example.lionkings.ui.screens
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -16,6 +15,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -28,10 +28,20 @@ import com.example.lionkings.viewmodel.BlogViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
+/**
+ * Blog detail screen displaying detailed information about a blog.
+ *
+ * @param backStackEntry Navigation back stack entry to retrieve blog ID argument.
+ * @param viewModel ViewModel to fetch blog data by ID.
+ * @param innerPadding PaddingValues to respect system UI such as top app bar.
+ *
+ * @author Joey van der Poel
+ */
 @Composable
 fun BlogDetailScreen(
     backStackEntry: NavBackStackEntry,
-    viewModel: BlogViewModel
+    viewModel: BlogViewModel,
+    innerPadding: PaddingValues
 ) {
     val blogId = backStackEntry.arguments?.getString("blogId") ?: ""
     var blogResource by remember { mutableStateOf<Resource<Blog>>(Resource.Empty()) }
@@ -43,121 +53,117 @@ fun BlogDetailScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding) // Apply inner padding to avoid overlap with system UI
+    ) {
         when (val result = blogResource) {
             is Resource.Loading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             is Resource.Success -> {
-                val blog = result.data
-                if (blog != null) {
-                    BlogDetailContent(blog)
-                } else {
-                    Text("Geen blog gevonden", modifier = Modifier.align(Alignment.Center).padding(16.dp))
-                }
+                result.data?.let { blog ->
+                    BlogDetailContentOverlap(blog)
+                } ?: Text(
+                    "No blog found",
+                    modifier = Modifier.align(Alignment.Center).padding(16.dp)
+                )
             }
-            is Resource.Error -> Text("Fout: ${result.message}", modifier = Modifier.align(Alignment.Center).padding(16.dp))
-            is Resource.Empty -> Text("Geen blog gevonden", modifier = Modifier.align(Alignment.Center).padding(16.dp))
+            is Resource.Error -> Text(
+                "Error: ${result.message}",
+                modifier = Modifier.align(Alignment.Center).padding(16.dp)
+            )
+            is Resource.Empty -> Text(
+                "No blog found",
+                modifier = Modifier.align(Alignment.Center).padding(16.dp)
+            )
         }
     }
 }
 
+/**
+ * Displays the detailed content of a blog with image and text.
+ *
+ * The card overlaps the image and always stretches at least to the bottom of the screen.
+ *
+ * @param blog The blog data to display.
+ */
 @Composable
-private fun BlogDetailContent(blog: Blog) {
-    val scrollState = rememberScrollState()
-    Column(
+private fun BlogDetailContentOverlap(blog: Blog) {
+    val dateFormat = remember { SimpleDateFormat("dd MMMM yyyy", Locale("nl", "NL")) }
+    val formattedDate = blog.date?.let { dateFormat.format(it) } ?: "Unknown"
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(scrollState)
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
-        BlogImageHeader(blog)
-        BlogInfoCard(blog)
-    }
-}
+        DrawableImageOrPlaceholder(
+            imageName = blog.imageUrl,
+            contentDescription = "Image of blog: ${blog.title}",
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .clip(RoundedCornerShape(12.dp)),
+            contentScale = ContentScale.Crop
+        )
 
-@Composable
-private fun BlogImageHeader(blog: Blog) {
-    DrawableImageOrPlaceholder(
-        imageName = blog.imageUrl,
-        contentDescription = "Afbeelding van blog: ${blog.title}",
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(180.dp)
-            .clip(RoundedCornerShape(12.dp)),
-        contentScale = ContentScale.Crop
-    )
-}
-
-@SuppressLint("SimpleDateFormat")
-@Composable
-private fun BlogInfoCard(blog: Blog) {
-    val dateFormat = remember { SimpleDateFormat("dd MMMM yyyy", Locale("nl", "NL")) }
-    val formattedDate = blog.date?.let { dateFormat.format(it) } ?: "Onbekend"
-
-    Column(
-        modifier = Modifier
-            .padding(top = 160.dp, start = 8.dp, end = 8.dp, bottom = 16.dp)
-            .shadow(6.dp, shape = RoundedCornerShape(20.dp))
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(
-                1.dp,
-                color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.Transparent,
-                shape = RoundedCornerShape(20.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(y = 150.dp)
+                .shadow(6.dp, RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(
+                    1.dp,
+                    color = if (isSystemInDarkTheme())
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                    else
+                        Color.Transparent,
+                    shape = RoundedCornerShape(20.dp)
+                )
+                .heightIn(
+                    min = (LocalConfiguration.current.screenHeightDp.dp
+                            - 200.dp
+                            - 12.dp * 2
+                            - 24.dp * 2)
+                )
+                .padding(24.dp)
+        ) {
+            Text(
+                text = blog.title,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp,
+                lineHeight = 32.sp,
             )
-            .padding(28.dp) // grotere padding
-    ) {
-        Text(
-            text = blog.title,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.8.sp,
-            lineHeight = 32.sp
-        )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-        BlogMetaRow(label = "Datum", value = formattedDate)
+            Row {
+                Text(
+                    text = formattedDate,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Justify
+                )
+            }
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        Divider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), thickness = 1.dp)
+            Divider(
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                thickness = 1.dp
+            )
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        BlogDescription(blog.text)
+            Text(
+                text = blog.text,
+                style = MaterialTheme.typography.bodyLarge,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Justify
+            )
+        }
     }
-}
-
-@Composable
-private fun BlogMetaRow(label: String, value: String) {
-    Row {
-        Text(
-            text = "$label: ",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
-}
-
-@Composable
-private fun BlogDescription(description: String) {
-    Text(
-        text = "Beschrijving:",
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.Bold,
-        textAlign = TextAlign.Start,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 6.dp)
-    )
-    Text(
-        text = description,
-        style = MaterialTheme.typography.bodyLarge,
-        fontSize = 14.sp,
-        textAlign = TextAlign.Start
-    )
 }

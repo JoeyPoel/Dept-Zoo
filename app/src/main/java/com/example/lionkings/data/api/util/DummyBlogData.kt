@@ -27,7 +27,7 @@ class DummyBlogData {
             imageUrl = "artis_bijentuin.jpg",
             title = "Nieuwe bijentuin geopend in Artis",
             date = Date(),
-            text = "Artis heeft een speciale bijentuin geopend. Bezoekers leren hier over het belang van bijen en kunnen een echte bijenkast van dichtbij bekijken."
+            text = "Artis, de beroemde dierentuin in Amsterdam, heeft onlangs een speciale bijentuin geopend waar bezoekers van alle leeftijden een unieke en leerzame ervaring kunnen opdoen. In deze bijentuin staat het belang van bijen centraal; het is een plek waar men niet alleen meer leert over het leven van deze belangrijke insecten, maar ook begrijpt hoe cruciaal zij zijn voor onze natuur en voedselvoorziening. Bezoekers krijgen de kans om met eigen ogen een echte bijenkast van dichtbij te bekijken, waarbij ze de mogelijkheid hebben om te zien hoe de bijen samenwerken, honing maken en hun kolonie organiseren. Deze bijzondere tuin is ontworpen om bewustwording te vergroten over de bedreigingen waar bijen mee te maken hebben, zoals verlies van leefomgeving en pesticidengebruik, en stimuleert mensen om actie te ondernemen om bijen te beschermen. Naast educatieve informatie en interactieve displays kunnen bezoekers ook deelnemen aan rondleidingen en workshops, waarbij deskundigen uitleg geven over het houden van bijen en het belang van biodiversiteit. Deze bijentuin is daarmee niet alleen een plek van vermaak, maar ook een waardevol educatief initiatief dat bijdraagt aan de bescherming van bijen en het milieu."
         ),
         Blog(
             imageUrl = "artis_earth_day_opruimactie.jpg",

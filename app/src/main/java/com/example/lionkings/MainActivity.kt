@@ -242,7 +242,8 @@ fun NavigationHost(
         ) { backStackEntry ->
             BlogDetailScreen(
                 viewModel = blogViewmodel,
-                backStackEntry = backStackEntry
+                backStackEntry = backStackEntry,
+                innerPadding = innerPadding
             )
         }
         composable(
