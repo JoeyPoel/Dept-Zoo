@@ -154,8 +154,8 @@ fun NavigationHost(
         navController = navController,
         startDestination = ZooScreens.NotificationScreen.route,
     ) {
-        composable(ZooScreens.NotificationScreen.route) {
-            NotificationScreen()
+       composable(ZooScreens.NotificationScreen.route) {
+            NotificationScreen(innerPadding = innerPadding)
         }
         composable(ZooScreens.Map.route) {
             MapScreen(

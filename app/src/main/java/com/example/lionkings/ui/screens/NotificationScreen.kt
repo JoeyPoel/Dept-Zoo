@@ -10,20 +10,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun NotificationScreen() {
+fun NotificationScreen(innerPadding: PaddingValues) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(innerPadding)
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.Start
     ) {
+        // notifications here later
         Text(
-            text = "Meldingen",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 16.dp)
+            text = "Je hebt nog geen meldingen.",
+            fontSize = 16.sp,
+            color = MaterialTheme.colorScheme.onBackground
         )
-
-    // notifications here later
-        Text(text = "Je hebt nog geen meldingen.")
     }
 }
