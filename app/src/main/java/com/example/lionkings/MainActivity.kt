@@ -20,11 +20,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.ActivityScreen
 import com.example.lionkings.ui.screens.ActivityDetailScreen
 import com.example.lionkings.ui.screens.AnimalDetailScreen
 import com.example.lionkings.ui.screens.AnimalsOverviewScreen
-import com.example.lionkings.ui.screens.MapScreen
 import com.example.lionkings.ui.screens.NewsDetailScreen
 import com.example.lionkings.ui.screens.NewsListScreen
 import com.example.lionkings.ui.screens.ZooScreens
@@ -151,7 +151,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.TestZoneScreen.route,
+        startDestination = ZooScreens.TestAnimalScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(

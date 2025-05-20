@@ -8,6 +8,7 @@ import com.example.lionkings.data.model.Range
 import com.example.lionkings.data.model.Weight
 import com.example.lionkings.data.model.Zone
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.GeoPoint
 import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.tasks.await
 
@@ -39,6 +40,7 @@ class AnimalRepository {
                     val zoneColor = data["zoneColor"] as String
                     val zoneTextColor = data["zoneTextColor"] as String
                     val habitatName = data["habitatName"] as String
+                    val habitatLocation = data["location"] as GeoPoint
 
                     val weightMaleMin = data["weightMaleMin"] as Double
                     val weightMaleMax = data["weightMaleMax"] as Double
@@ -61,7 +63,7 @@ class AnimalRepository {
                     val dailyRestHours = Range(restMin, restMax)
 
                     val zone = Zone(name = zoneName, color = zoneColor, textColor = zoneTextColor)
-                    val habitat = Habitat(habitatName, zone)
+                    val habitat = Habitat(habitatName, zone, habitatLocation)
 
                     Animal(
                         name = animalName,
@@ -105,6 +107,7 @@ class AnimalRepository {
                 val zoneColor = data["zoneColor"] as String
                 val zoneTextColor = data["zoneTextColor"] as String
                 val habitatName = data["habitatName"] as String
+                val habitatLocation = data["location"] as GeoPoint
 
                 val weightMaleMin = data["weightMaleMin"] as Double
                 val weightMaleMax = data["weightMaleMax"] as Double
@@ -127,7 +130,7 @@ class AnimalRepository {
                 val dailyRestHours = Range(restMin, restMax)
 
                 val zone = Zone(name = zoneName, color = zoneColor, textColor = zoneTextColor)
-                val habitat = Habitat(habitatName, zone)
+                val habitat = Habitat(habitatName ,zone, habitatLocation)
 
                 Resource.Success(
                     Animal(
@@ -154,18 +157,31 @@ class AnimalRepository {
      */
     fun addAnimals() {
         try {
-            // Loop through each zone
             for (zone in AnimalDataBackup().zones) {
-                // Add the zone to Firestore
                 val zoneRef = _zonesDocument.document(zone.name)
-                zoneRef.set(mapOf("name" to zone.name, "color" to zone.color, "location" to zone.location, "textColor" to zone.textColor))
 
-                // Loop through each habitat in the zone
+                // Prepare zone data map and add location only if not null
+                val zoneData = mutableMapOf<String, Any?>(
+                    "name" to zone.name,
+                    "color" to zone.color,
+                    "textColor" to zone.textColor
+                )
+                zone.location?.let { zoneData["location"] = it }
+
+                zoneRef.set(zoneData)
+
                 for (habitat in zone.habitats) {
                     val habitatRef = zoneRef.collection("Habitats").document(habitat.name)
-                    habitatRef.set(mapOf("name" to habitat.name))
+                    val habitatData = mutableMapOf<String, Any>(
+                        "name" to habitat.name
+                    )
 
-                    // Loop through each animal in the habitat
+                    habitat.location?.let {
+                        habitatData["location"] = GeoPoint(it.latitude, it.longitude)
+                    }
+
+                    habitatRef.set(habitatData)
+
                     for (animal in habitat.animals) {
                         val animalRef = habitatRef.collection("Animals").document(animal.name)
                         animalRef.set(mapOf(
@@ -180,7 +196,6 @@ class AnimalRepository {
                             "dailyRestHours" to mapOf("min" to animal.dailyRestHours?.min, "max" to animal.dailyRestHours?.max)
                         ))
 
-                        // Save the animal to the flat collection
                         saveAnimalToFlatCollection(animal)
                     }
                 }
@@ -189,7 +204,6 @@ class AnimalRepository {
             throw Exception("Error adding animals: ${e.message}")
         }
     }
-
     /**
      * Saves a single Animal object to the flat "Animals" collection in Firestore.
      * This structure simplifies retrieval by flattening nested data.

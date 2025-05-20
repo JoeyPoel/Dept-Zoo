@@ -42,7 +42,6 @@ import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
 
-@OptIn(MapboxExperimental::class)
 @Composable
 fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     val zoneViewModel: ZoneViewModel = viewModel()
@@ -89,7 +88,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 gesturePlugin.rotateEnabled = false
 
                 mapView.apply {
-                    mapboxMap.loadStyle(Style.STANDARD_EXPERIMENTAL) { style ->
+                    mapboxMap.loadStyle(Style.STANDARD) { style ->
                         mapboxMap.setCamera(
                             CameraOptions.Builder()
                                 .center(Point.fromLngLat(4.915, 52.366))
