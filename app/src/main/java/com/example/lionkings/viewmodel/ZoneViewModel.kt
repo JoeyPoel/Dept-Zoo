@@ -1,9 +1,11 @@
 package com.example.lionkings.viewmodel
 
+import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.Zone
 import com.example.lionkings.repository.ZoneRepository
 import kotlinx.coroutines.launch
@@ -50,4 +52,17 @@ class ZoneViewModel : ViewModel() {
             zoneByName.value = repository.getZoneByName(name)
         }
     }
+
+    var habitatState = mutableStateOf<Resource<List<Habitat>>>(Resource.Loading())
+        private set
+
+    fun getAllHabitats() {
+        viewModelScope.launch {
+            val result = repository.getHabitats()
+            Log.d("ZoneViewModel", "Fetched habitats result: $result")
+            habitatState.value = result
+        }
+    }
 }
+
+

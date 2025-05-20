@@ -22,6 +22,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.MarkerType
 import com.example.lionkings.data.model.Zone
 import com.example.lionkings.ui.theme.customComposables.FilterBar
@@ -54,26 +55,35 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     val allFilterNames = MarkerType.entries.map { it.label }
 
     LaunchedEffect(Unit) {
-        zoneViewModel.getAllZones()
+            zoneViewModel.getAllZones()
+            zoneViewModel.getAllHabitats()
     }
 
     val zoneState = zoneViewModel.zoneState.value
 
-    LaunchedEffect(zoneState, selectedFilter) {
-        if (zoneState is Resource.Success) {
-            zoneState.data?.let { zones ->
-                mapView.annotations.cleanup()
-                when (selectedFilter) {
-                    null, MarkerType.ZONES.label -> addZoneMarkers(mapView, zones)
-                    MarkerType.RESTAURANTS.label -> { /* addRestaurantMarkers() */ }
-                    MarkerType.TOILETS.label -> { /* addToiletMarkers() */ }
-                    MarkerType.SHOPS.label -> { /* addShopMarkers() */ }
-                    MarkerType.PLAYGROUNDS.label -> { /* addPlaygroundMarkers() */ }
-                    MarkerType.ANIMALS.label -> { /* No dieren markers */ }
+    val habitatState = zoneViewModel.habitatState.value
+
+    LaunchedEffect(zoneState, habitatState, selectedFilter) {
+        mapView.annotations.cleanup()
+
+        when (selectedFilter) {
+            null, MarkerType.ZONES.label -> {
+                if (zoneState is Resource.Success) {
+                    zoneState.data?.let { addZoneMarkers(mapView, it) }
+                }
+            }
+            MarkerType.ANIMALS.label -> {
+                Log.d("MapScreen", "Selected animals filter")
+                Log.d("MapScreen", "habitatState is: ${habitatState::class.simpleName}")
+                    habitatState.data?.let { habitats ->
+                        Log.d("MapScreen", "Adding habitat markers, count: ${habitats.size}")
+                        addHabitatMarkers(mapView, habitats)
+
                 }
             }
         }
     }
+
 
     fun updateZoom(newZoom: Double) {
         zoomLevel = newZoom
@@ -265,4 +275,35 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
         }
     }
     return "file://${file.absolutePath}"
+}
+
+fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>) {
+    val annotationApi = mapView.annotations
+    val pointAnnotationManager = annotationApi.createPointAnnotationManager()
+    val context = mapView.context
+
+    habitats.forEach { habitat ->
+        Log.d("MapScreen", "Processing habitat: ${habitat.name}")
+        habitat.location?.let { location ->
+            val point = Point.fromLngLat(location.longitude, location.latitude)
+            val habitatName = habitat.name
+            Log.d("MapScreen", "Adding marker for habitat: $habitatName")
+
+            val size = 48
+            val circleBitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(circleBitmap)
+            val paint = Paint().apply {
+                color = android.graphics.Color.RED
+                isAntiAlias = true
+                style = Paint.Style.FILL
+            }
+            canvas.drawCircle(size / 2f, size / 2f, size / 2.5f, paint)
+
+            val pointAnnotationOptions = PointAnnotationOptions()
+                .withPoint(point)
+                .withIconImage(circleBitmap)
+
+            pointAnnotationManager.create(pointAnnotationOptions)
+        }
+    }
 }
