@@ -1,5 +1,6 @@
 package com.example.lionkings.ui.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -20,11 +21,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavBackStackEntry
-import coil.compose.AsyncImage
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Blog
+import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.viewmodel.BlogViewModel
-import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
 fun BlogDetailScreen(
@@ -32,21 +34,16 @@ fun BlogDetailScreen(
     viewModel: BlogViewModel
 ) {
     val blogId = backStackEntry.arguments?.getString("blogId") ?: ""
-
     var blogResource by remember { mutableStateOf<Resource<Blog>>(Resource.Empty()) }
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(blogId) {
         if (blogId.isNotBlank()) {
             blogResource = Resource.Loading()
-            val result = viewModel.getBlogById(blogId)
-            blogResource = result
+            blogResource = viewModel.getBlogById(blogId)
         }
     }
 
-    Box(
-        modifier = Modifier.fillMaxSize()
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         when (val result = blogResource) {
             is Resource.Loading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             is Resource.Success -> {
@@ -57,10 +54,7 @@ fun BlogDetailScreen(
                     Text("Geen blog gevonden", modifier = Modifier.align(Alignment.Center).padding(16.dp))
                 }
             }
-            is Resource.Error -> Text(
-                text = "Fout: ${result.message}",
-                modifier = Modifier.align(Alignment.Center).padding(16.dp)
-            )
+            is Resource.Error -> Text("Fout: ${result.message}", modifier = Modifier.align(Alignment.Center).padding(16.dp))
             is Resource.Empty -> Text("Geen blog gevonden", modifier = Modifier.align(Alignment.Center).padding(16.dp))
         }
     }
@@ -69,7 +63,6 @@ fun BlogDetailScreen(
 @Composable
 private fun BlogDetailContent(blog: Blog) {
     val scrollState = rememberScrollState()
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -83,46 +76,49 @@ private fun BlogDetailContent(blog: Blog) {
 
 @Composable
 private fun BlogImageHeader(blog: Blog) {
-    AsyncImage(
-        model = blog.imageUrl,
+    DrawableImageOrPlaceholder(
+        imageName = blog.imageUrl,
         contentDescription = "Afbeelding van blog: ${blog.title}",
         modifier = Modifier
             .fillMaxWidth()
-            .height(300.dp)
-            .clip(RoundedCornerShape(16.dp)),
+            .height(180.dp)
+            .clip(RoundedCornerShape(12.dp)),
         contentScale = ContentScale.Crop
     )
 }
 
+@SuppressLint("SimpleDateFormat")
 @Composable
 private fun BlogInfoCard(blog: Blog) {
+    val dateFormat = remember { SimpleDateFormat("dd MMMM yyyy", Locale("nl", "NL")) }
+    val formattedDate = blog.date?.let { dateFormat.format(it) } ?: "Onbekend"
+
     Column(
         modifier = Modifier
-            .padding(top = 260.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
-            .shadow(4.dp, shape = RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
+            .padding(top = 160.dp, start = 8.dp, end = 8.dp, bottom = 16.dp)
+            .shadow(6.dp, shape = RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surface)
             .border(
                 1.dp,
                 color = if (isSystemInDarkTheme()) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.Transparent,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(20.dp)
             )
-            .padding(24.dp)
+            .padding(28.dp) // grotere padding
     ) {
         Text(
             text = blog.title,
-            fontSize = 20.sp,
+            fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp,
-            lineHeight = 30.sp
+            lineHeight = 32.sp
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        blog.date.let {
-            BlogMetaRow(label = "Datum", value = it.toString())
-            Spacer(modifier = Modifier.height(24.dp))
-        }
+        BlogMetaRow(label = "Datum", value = formattedDate)
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         Divider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), thickness = 1.dp)
 
