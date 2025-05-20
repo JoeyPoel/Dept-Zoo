@@ -8,10 +8,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NotificationScreen(innerPadding: PaddingValues) {
+fun NotificationScreen(navController: NavController, innerPadding: PaddingValues) {
     Scaffold(
         topBar = {
             TopAppBar(
