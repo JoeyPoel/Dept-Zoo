@@ -62,7 +62,7 @@ fun BlogCard(
             )
 
             Text(
-                text = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(blog.date),
+                text = SimpleDateFormat("dd MMM yyyy", Locale("nl", "NL")).format(blog.date),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
