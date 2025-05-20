@@ -2,8 +2,7 @@ package com.example.lionkings.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.lionkings.data.api.util.ChatbotAPIClient
-import com.example.lionkings.data.api.util.HFInput
+import com.example.lionkings.data.api.util.*
 import com.example.lionkings.data.api.util.Resource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,7 +12,7 @@ import kotlinx.coroutines.withContext
 
 class ChatbotViewModel : ViewModel() {
 
-    private val _chatbotAPIClient = ChatbotAPIClient
+    private val _openAIClient = OpenAIClient
 
     private val _reply = MutableStateFlow<Resource<String>>(Resource.Empty())
     val reply: StateFlow<Resource<String>> = _reply
@@ -42,18 +41,30 @@ class ChatbotViewModel : ViewModel() {
     """.trimIndent()
 
     fun sendMessage(message: String) {
-        val prompt = "$systemContext\n$message\nAntwoord:"
         viewModelScope.launch {
             _reply.value = Resource.Loading()
             try {
+                val messages = listOf(
+                    Message(role = "system", content = systemContext),
+                    Message(role = "user", content = message)
+                )
+
+                val request = OpenAIRequest(
+                    model = "gpt-4o-mini", // of een ander beschikbaar model
+                    messages = messages,
+                    max_tokens = 500,
+                    temperature = 0.7
+                )
+
                 val response = withContext(Dispatchers.IO) {
-                    _chatbotAPIClient.api.query(HFInput(inputs = prompt))
+                    _openAIClient.api.createChatCompletion(request)
                 }
-                val answer = response.firstOrNull()?.generated_text
-                    ?.removePrefix(prompt)
-                    ?.trim()
+
+                val answer = response.choices.firstOrNull()?.message?.content?.trim()
                     ?: "Geen antwoord ontvangen."
+
                 _reply.value = Resource.Success(answer)
+
             } catch (e: Exception) {
                 _reply.value = Resource.Error("Er ging iets mis: ${e.message}")
             }
