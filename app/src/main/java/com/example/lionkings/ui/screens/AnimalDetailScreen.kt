@@ -1,31 +1,23 @@
 package com.example.lionkings.ui.screens
 
-import androidx.compose.foundation.Image
+import android.graphics.Color.parseColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
-import coil.compose.rememberAsyncImagePainter
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Animal
+import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.viewmodel.AnimalViewModel
 
 @Composable
@@ -65,10 +57,14 @@ fun AnimalDetailScreen(
         is Resource.Success -> {
             val animal = currentState.data ?: return
 
+            val zoneColorHex = animal.habitat?.zone?.color ?: "#FFE0C0"
+            val backgroundColor = parseHexColor(zoneColorHex, 0.15f)
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFFFFE0C0)) // zachte oranje achtergrond
+                    .background(backgroundColor)
+                    .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
                 DrawableImageOrPlaceholder(
@@ -80,13 +76,11 @@ fun AnimalDetailScreen(
                     contentDescription = "${animal.name} afbeelding"
                 )
 
-
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Naam en zone
                 Text(
                     text = animal.name ?: "",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmall
                 )
 
                 Text(
@@ -96,11 +90,7 @@ fun AnimalDetailScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Info tabel
                 InfoTable(animal)
-
-                Spacer(modifier = Modifier.height(16.dp))
-
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -118,8 +108,6 @@ fun AnimalDetailScreen(
                     style = MaterialTheme.typography.titleMedium
                 )
 
-
-
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
@@ -133,15 +121,9 @@ fun AnimalDetailScreen(
 
 @Composable
 fun InfoTable(animal: Animal) {
-    val scrollState = rememberScrollState()
-
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(scrollState)
-            .padding(16.dp)
-    )
-    {
+        modifier = Modifier.fillMaxWidth()
+    ) {
         InfoRow("Gemiddelde leeftijd", "${animal.age?.min ?: "?"} - ${animal.age?.max ?: "?"} jaar")
         Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), thickness = 1.dp)
 
@@ -152,10 +134,8 @@ fun InfoTable(animal: Animal) {
         Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), thickness = 1.dp)
 
         InfoRow("Rust per dag", "${animal.dailyRestHours?.min ?: "?"} - ${animal.dailyRestHours?.max ?: "?"} uur")
-         Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), thickness = 1.dp)
-
-     }
-
+        Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), thickness = 1.dp)
+    }
 }
 
 @Composable
@@ -174,5 +154,14 @@ fun InfoRow(label: String, value: String) {
             text = value,
             style = MaterialTheme.typography.bodyMedium
         )
+    }
+}
+
+fun parseHexColor(hex: String, alpha: Float = 0.3f): Color {
+    return try {
+        val baseColor = Color(parseColor(hex))
+        baseColor.copy(alpha = alpha)
+    } catch (e: Exception) {
+        Color(0xFFFFCEA0).copy(alpha = alpha)
     }
 }
