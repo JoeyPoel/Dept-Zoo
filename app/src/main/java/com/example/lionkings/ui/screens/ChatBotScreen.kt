@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -19,7 +18,6 @@ import androidx.compose.ui.unit.sp
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.ui.theme.customComposables.ChatBotSearch
 import com.example.lionkings.viewmodel.ChatbotViewModel
-import kotlinx.coroutines.launch
 
 /**
  * Composable screen for interacting with the chatbot.
@@ -92,7 +90,7 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                     )
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // AI message (links)
                 Box(
