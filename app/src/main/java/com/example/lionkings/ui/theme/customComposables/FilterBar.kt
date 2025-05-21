@@ -1,0 +1,71 @@
+package com.example.lionkings.ui.theme.customComposables
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/**
+ * A filter bar that allows only one filter selection at a time.
+ * Selecting an active filter will deselect it.
+ *
+ * @param names List of filter names.
+ * @param onSelectionChanged Callback when a filter is selected or deselected. Passes selected name or null.
+ *
+ * @author Joey van der Poel
+ */
+@Composable
+fun FilterBar(
+    names: List<String>,
+    onSelectionChanged: (String?) -> Unit = {}
+) {
+    var selectedName by remember { mutableStateOf<String?>(null) }
+
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        itemsIndexed(names) { index, name ->
+            val isSelected = selectedName == name
+            val startPadding = if (index == 0) 16.dp else 8.dp
+            val endPadding = if (index == names.lastIndex) 16.dp else 8.dp
+
+            Box(
+                modifier = Modifier
+                    .padding(start = startPadding, end = endPadding)
+                    .clickable {
+                        selectedName = if (isSelected) {
+                            onSelectionChanged(null)
+                            null
+                        } else {
+                            onSelectionChanged(name)
+                            name
+                        }
+                    }
+            ) {
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isSelected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) {
+                    Text(
+                        text = name,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}
