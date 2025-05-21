@@ -13,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,6 +90,7 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
                                     ) {
                                         Text(
                                             text = title,
+                                            modifier = Modifier.semantics { heading() },
                                             fontWeight = if (time != "Gelezen") FontWeight.Bold else FontWeight.Normal,
                                             fontSize = 16.sp,
                                             color = MaterialTheme.colorScheme.onBackground
