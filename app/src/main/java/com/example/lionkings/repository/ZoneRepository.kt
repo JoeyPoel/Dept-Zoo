@@ -80,47 +80,72 @@ class ZoneRepository {
      */
     suspend fun getHabitats(): Resource<List<Habitat>> {
         return try {
-            val habitatsSnapshot = _firestore
-                .collection("Habitats")
+            val zonesSnapshot = _firestore
+                .collection("Zones")
                 .get()
                 .await()
 
-            Log.d("Repository", "Habitats count: ${habitatsSnapshot.size()}")
-            if (habitatsSnapshot.isEmpty) {
-                return Resource.Empty()
-            }
+            val allHabitats = mutableListOf<Habitat>()
 
-            val habitats = habitatsSnapshot.documents.mapNotNull { doc ->
-                val name = doc.getString("name") ?: return@mapNotNull null
-                val location = doc.getGeoPoint("location")
-                val zoneData = doc.get("zone") as? Map<*, *>
-                val zoneName = zoneData?.get("name") as? String
-                val zoneColor = zoneData?.get("color") as? String
-                val zoneTextColor = zoneData?.get("textColor") as? String
-                val zoneLocation = zoneData?.get("location") as? GeoPoint
+            for (zoneDoc in zonesSnapshot.documents) {
+                val zoneName = zoneDoc.getString("name") ?: continue
+                val zoneColor = zoneDoc.getString("color")
+                val zoneTextColor = zoneDoc.getString("textColor")
+                val zoneLocation = zoneDoc.getGeoPoint("location")
 
-                val zone = if (zoneName != null && zoneLocation != null) {
-                    Zone(name = zoneName, color = zoneColor, location = zoneLocation, textColor = zoneTextColor)
-                } else null
+                val zone = Zone(
+                    name = zoneName,
+                    color = zoneColor,
+                    textColor = zoneTextColor,
+                    location = zoneLocation
+                )
 
-                val animalsSnapshot = doc.reference.collection("animals").get().await()
-                val animals = animalsSnapshot.documents.mapNotNull { animalDoc ->
-                    val animalName = animalDoc.getString("name") ?: return@mapNotNull null
-                    val description = animalDoc.getString("description")
-                    val imageUrl = animalDoc.getString("imageUrl")
+                // Now access the "Habitats" subcollection of this zone
+                val habitatsSnapshot = zoneDoc.reference
+                    .collection("Habitats")
+                    .get()
+                    .await()
 
-                    Animal(
-                        name = animalName,
-                        habitat = Habitat(name, zone ?: Zone(name = "", color = null), location),
-                        description = description,
-                        imageUrl = imageUrl
+                for (habitatDoc in habitatsSnapshot.documents) {
+                    val habitatName = habitatDoc.getString("name") ?: continue
+                    val habitatLocation = habitatDoc.getGeoPoint("location")
+
+                    // Now get the "animals" subcollection for this habitat
+                    val animalsSnapshot = habitatDoc.reference
+                        .collection("animals")
+                        .get()
+                        .await()
+
+                    val animals = animalsSnapshot.documents.mapNotNull { animalDoc ->
+                        val animalName = animalDoc.getString("name") ?: return@mapNotNull null
+                        val description = animalDoc.getString("description")
+                        val imageUrl = animalDoc.getString("imageUrl")
+
+                        Animal(
+                            name = animalName,
+                            habitat = Habitat(habitatName, zone, habitatLocation), // reference to current habitat
+                            description = description,
+                            imageUrl = imageUrl
+                        )
+                    }
+
+                    val habitat = Habitat(
+                        name = habitatName,
+                        location = habitatLocation,
+                        zone = zone,
+                        animals = animals
                     )
-                }
 
-                Habitat(name = name, zone = zone ?: Zone(name = "", color = null), location = location, animals = animals)
+                    allHabitats.add(habitat)
+                }
             }
 
-            Resource.Success(habitats)
+            if (allHabitats.isEmpty()) {
+                Resource.Empty()
+            } else {
+                Resource.Success(allHabitats)
+            }
+
         } catch (e: Exception) {
             Resource.Error("Failed to fetch habitats: ${e.message}")
         }
