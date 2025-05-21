@@ -53,7 +53,9 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
             horizontalAlignment = Alignment.Start
         ) {
             val notifications = listOf(
-                Triple("test", "test", "Gelezen")
+                Triple("Nieuw dier toegevoegd", "Er is een nieuwe leeuw geboren in het park.", "5 min geleden"),
+                Triple("Voedertijd update", "De voedertijd van de olifanten is gewijzigd.", "1 uur geleden"),
+                Triple("Evenement morgen", "Vergeet het voedermoment met giraffen niet!", "Gelezen")
             )
 
             notifications.forEachIndexed { index, (title, description, time) ->
