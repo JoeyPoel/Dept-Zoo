@@ -2,6 +2,7 @@ package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -41,17 +42,56 @@ fun HomeScreen(
             .padding(horizontal = 24.dp, vertical = 12.dp)
             .verticalScroll(scrollState)
     ) {
+        NewsSection(navController)
+        Spacer(modifier = Modifier.height(32.dp))
+
+        ActivitiesSection(navController)
+        Spacer(modifier = Modifier.height(32.dp))
+
         BlogSection(latestBlog, navController)
-        Spacer(modifier = Modifier.height(32.dp))
-
-        ActivitiesSection()
-        Spacer(modifier = Modifier.height(32.dp))
-
-        NewsSection()
         Spacer(modifier = Modifier.height(32.dp))
 
         FaqSection(faqList)
     }
+}
+
+@Composable
+private fun NewsSection(navController: NavController) {
+    // TODO: Code hieronder later weghalen en vervangen met de recente nieuwsberichten composable.
+    Text(text = "Nieuws", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text("Nog geen nieuwsberichten gevonden...")
+    Button(
+        shape = RoundedCornerShape(50),
+        onClick = { navController.navigate(ZooScreens.NewsListScreen.route) },
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+    ) {
+        Text("Alle nieuwsberichten bekijken")
+    }
+
+    Spacer(modifier = Modifier.height(14.dp))
+}
+
+@Composable
+private fun ActivitiesSection(navController: NavController) {
+    Text(text = "Activiteiten vandaag", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+    // TODO: Code hieronder later weghalen en vervangen met de recente activiteiten composable.
+    Text("Nog geen activiteiten gevonden...")
+    Button(
+        shape = RoundedCornerShape(50),
+        onClick = { navController.navigate(ZooScreens.ActivityScreen.route) },
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+    ) {
+        Text("Alle activiteiten vandaag")
+    }
+
+    Spacer(modifier = Modifier.height(14.dp))
 }
 
 @Composable
@@ -80,30 +120,6 @@ private fun BlogSection(latestBlog: Resource<Blog>, navController: NavController
         is Resource.Error -> Text("Fout: ${latestBlog.message}")
         is Resource.Empty -> Text("Geen blog beschikbaar.")
     }
-}
-
-@Composable
-private fun ActivitiesSection() {
-    // TODO: Composable voor de recente activiteiten tonen.
-    Text(
-        text = "Activiteiten vandaag",
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold
-    )
-
-    Spacer(modifier = Modifier.height(14.dp))
-}
-
-@Composable
-private fun NewsSection() {
-    // TODO: Composable voor de recente nieuwsberichten tonen.
-    Text(
-        text = "Nieuws",
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold
-    )
-
-    Spacer(modifier = Modifier.height(14.dp))
 }
 
 private val faqList = listOf(
