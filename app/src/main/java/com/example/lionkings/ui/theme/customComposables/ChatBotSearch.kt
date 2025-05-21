@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -49,22 +50,29 @@ fun ChatBotSearch(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Surface(
+        Box(
             modifier = Modifier
                 .weight(1f)
                 .defaultMinSize(minHeight = 56.dp)
                 .heightIn(min = 56.dp, max = maxHeight)
-                .focusRequester(focusRequester),
-            tonalElevation = 4.dp,
-            shape = RoundedCornerShape(17.dp),
-            shadowElevation = 8.dp,
-            color = colorResource(id = R.color.white)
         ) {
+            Surface(
+                modifier = Modifier
+                    .matchParentSize()
+                    .focusRequester(focusRequester),
+                tonalElevation = 4.dp,
+                shape = RoundedCornerShape(17.dp),
+                shadowElevation = 8.dp,
+                color = colorResource(id = R.color.white)
+            ) {}
+
             TextField(
                 value = query,
                 onValueChange = { onQueryChange(it) },
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(end = 70.dp) // ruimte voor de knop
+                    .align(Alignment.TopStart)
                     .focusRequester(focusRequester)
                     .onFocusChanged { focusState ->
                         if (focusState.isFocused && !isFocused) {
@@ -74,7 +82,7 @@ fun ChatBotSearch(
                             isFocused = false
                         }
                     },
-                placeholder = { Text("Type hier...", fontSize = 16.sp) },
+                placeholder = { Text("Zoek hier...", fontSize = 16.sp) },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
@@ -112,19 +120,19 @@ fun ChatBotSearch(
                 singleLine = false,
                 maxLines = 5
             )
-        }
 
-        Button(
-            onClick = {
-                focusManager.clearFocus()
-                onSearch(query)
-            },
-            modifier = Modifier
-                .height(56.dp)
-                .defaultMinSize(minWidth = 100.dp)
-        ) {
-            Text("Send")
+            Button(
+                onClick = {
+                    focusManager.clearFocus()
+                    onSearch(query)
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                Text("Send")
+            }
         }
     }
 }
-
