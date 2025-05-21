@@ -28,7 +28,7 @@ import com.example.lionkings.viewmodel.ChatbotViewModel
 @Composable
 fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
     var userInput by remember { mutableStateOf("") }
-    val conversationState by viewModel.conversation.collectAsState()
+    val replyState by viewModel.reply.collectAsState()
     val scrollState = rememberScrollState()
 
     Column(
@@ -37,83 +37,78 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             .padding(innerPadding)
             .padding(16.dp)
     ) {
+
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                .padding(top = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            when (conversationState) {
+            when (replyState) {
                 is Resource.Loading -> {
                     CircularProgressIndicator()
                 }
 
                 is Resource.Success -> {
-                    val messages = (conversationState as Resource.Success).data.orEmpty()
-                    messages.forEach { (user, ai) ->
-                        // User message (left)
+                    val response = (replyState as Resource.Success).data.orEmpty()
+
+                    if (viewModel.lastUserPrompt.isNotBlank()) {
+                        // User prompt (left side)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(end = 48.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .border(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.onBackground,
-                                    RoundedCornerShape(12.dp)
-                                )
+                                .border(1.dp, MaterialTheme.colorScheme.onBackground, RoundedCornerShape(12.dp))
                                 .padding(12.dp)
                         ) {
                             Text(
-                                text = user,
+                                text = viewModel.lastUserPrompt,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                         }
+                    }
 
-                        // AI response (right)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.onBackground)
-                                .padding(12.dp)
-                        ) {
-                            Text(
-                                text = ai,
-                                color = MaterialTheme.colorScheme.background
-                            )
-                        }
+                    // AI response (right side)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.onBackground)
+                            .padding(12.dp)
+                    ) {
+                        Text(
+                            text = response,
+                            color = MaterialTheme.colorScheme.background
+                        )
                     }
                 }
 
                 is Resource.Error -> {
                     Text(
-                        text = "Fout: ${(conversationState as Resource.Error).message}",
+                        text = "Error: ${(replyState as Resource.Error).message ?: "Unknown error"}",
                         color = MaterialTheme.colorScheme.error
                     )
                 }
 
                 is Resource.Empty -> {
-                    Text(
-                        text = "Stel een vraag aan de Artis-gids om te beginnen.",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                    // Show nothing
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
         ) {
             OutlinedTextField(
                 value = userInput,
                 onValueChange = { userInput = it },
-                label = { Text("Typ hier je vraag...") },
+                label = { Text("Type your question here...") },
                 modifier = Modifier.weight(1f)
             )
 
@@ -126,18 +121,8 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                 },
                 modifier = Modifier.padding(start = 8.dp)
             ) {
-                Text("Verstuur")
+                Text("Send")
             }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Button(
-            onClick = { viewModel.clearChat() },
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        ) {
-            Text("Reset chat")
         }
     }
 }
-
