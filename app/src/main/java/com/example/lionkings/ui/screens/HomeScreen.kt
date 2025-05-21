@@ -41,50 +41,75 @@ fun HomeScreen(
             .padding(horizontal = 24.dp, vertical = 12.dp)
             .verticalScroll(scrollState)
     ) {
-        when (latestBlog) {
-            is Resource.Loading -> CircularProgressIndicator()
-            is Resource.Success -> {
-                val blog = (latestBlog as Resource.Success<Blog>).data
-                if (blog != null) {
-                    BlogCard(
-                        blog = blog,
-                        navController = navController
-                    )
-                } else {
-                    Text("Geen blog gevonden.")
-                }
-            }
-            is Resource.Error -> Text("Fout: ${(latestBlog as Resource.Error).message}")
-            is Resource.Empty -> Text("Geen blog beschikbaar.")
-        }
-
+        BlogSection(latestBlog, navController)
         Spacer(modifier = Modifier.height(32.dp))
 
-        /**
-         * TODO: Composable voor de recente activiteiten tonen.
-         */
-        // Placeholder Text:
-        Text(text = "Activiteiten vandaag", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-
+        ActivitiesSection()
         Spacer(modifier = Modifier.height(32.dp))
 
-        /**
-         * TODO: Composable voor de recente nieuwsberichten tonen.
-         */
-        // Placeholder Text:
-        Text(text = "Nieuws", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-
+        NewsSection()
         Spacer(modifier = Modifier.height(32.dp))
 
-        // FAQ Sectie
-        FaqSection(
-            questions = listOf(
-                "Wat zijn de openingstijden van de dierentuin?" to "De dierentuin is dagelijks geopend van 9:00 tot 18:00 uur.",
-                "Mag ik mijn hond meenemen?" to "Huisdieren zijn niet toegestaan, met uitzondering van geregistreerde hulphonden.",
-                "Waar kan ik tickets kopen?" to "Tickets kunnen online worden gekocht via onze website of aan de kassa bij de ingang.",
-                "Zijn er eet- en drinkgelegenheden binnen de dierentuin?" to "Ja, er zijn meerdere cafés en restaurants verspreid over het park.",
-                "Is de dierentuin toegankelijk voor mindervaliden?" to "Ja, de dierentuin is rolstoelvriendelijk en er zijn rolstoelen te huur bij de ingang."
-            )
-        )
+        FaqSection(faqList)
     }
 }
+
+@Composable
+private fun BlogSection(latestBlog: Resource<Blog>, navController: NavController) {
+    Text(
+        text = "Uitgelicht",
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    when (latestBlog) {
+        is Resource.Loading -> CircularProgressIndicator()
+        is Resource.Success -> {
+            val blog = latestBlog.data
+            if (blog != null) {
+                BlogCard(
+                    blog = blog,
+                    navController = navController
+                )
+            } else {
+                Text("Geen blog gevonden.")
+            }
+        }
+        is Resource.Error -> Text("Fout: ${latestBlog.message}")
+        is Resource.Empty -> Text("Geen blog beschikbaar.")
+    }
+}
+
+@Composable
+private fun ActivitiesSection() {
+    // TODO: Composable voor de recente activiteiten tonen.
+    Text(
+        text = "Activiteiten vandaag",
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+}
+
+@Composable
+private fun NewsSection() {
+    // TODO: Composable voor de recente nieuwsberichten tonen.
+    Text(
+        text = "Nieuws",
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(modifier = Modifier.height(14.dp))
+}
+
+private val faqList = listOf(
+    "Wat zijn de openingstijden van de dierentuin?" to "De dierentuin is dagelijks geopend van 9:00 tot 18:00 uur.",
+    "Mag ik mijn hond meenemen?" to "Huisdieren zijn niet toegestaan, met uitzondering van geregistreerde hulphonden.",
+    "Waar kan ik tickets kopen?" to "Tickets kunnen online worden gekocht via onze website of aan de kassa bij de ingang.",
+    "Zijn er eet- en drinkgelegenheden binnen de dierentuin?" to "Ja, er zijn meerdere cafés en restaurants verspreid over het park.",
+    "Is de dierentuin toegankelijk voor mindervaliden?" to "Ja, de dierentuin is rolstoelvriendelijk en er zijn rolstoelen te huur bij de ingang."
+)
