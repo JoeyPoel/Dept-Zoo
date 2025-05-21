@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavBackStackEntry
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Animal
@@ -57,7 +58,6 @@ fun AnimalDetailScreen(
 
         is Resource.Success -> {
             val animal = currentState.data ?: return
-
             val zoneColorHex = animal.habitat?.zone?.color ?: "#FFE0C0"
             val backgroundColor = parseHexColor(zoneColorHex, 0.15f)
 
@@ -79,25 +79,29 @@ fun AnimalDetailScreen(
                     contentScale = ContentScale.Crop
                 )
 
-
-
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     text = animal.name ?: "",
-                    style = MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                    )
                 )
 
                 Text(
                     text = animal.habitat?.zone?.name ?: "",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
+                        letterSpacing = 1.2.sp,
+                    )
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 InfoTable(animal)
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 val title = when (animal.name.lowercase()) {
                     "tijger" -> "De koning van de jungle"
@@ -110,15 +114,24 @@ fun AnimalDetailScreen(
 
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                    )
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(15.dp))
 
                 Text(
                     text = animal.description ?: "Geen beschrijving beschikbaar.",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 18.sp,
+                        letterSpacing = 1.5.sp,
+                    )
                 )
+
+                Spacer(modifier = Modifier.height(100.dp))
             }
         }
     }
@@ -153,11 +166,18 @@ fun InfoRow(label: String, value: String) {
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp
+            )
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold
+
+            )
         )
     }
 }
