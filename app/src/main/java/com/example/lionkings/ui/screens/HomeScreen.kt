@@ -34,11 +34,8 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
-            .padding(16.dp)
+            .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
-        Text(text = "Welkom", style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(16.dp))
-
         when (latestBlog) {
             is Resource.Loading -> CircularProgressIndicator()
             is Resource.Success -> {
