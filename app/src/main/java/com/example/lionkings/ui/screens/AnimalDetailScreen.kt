@@ -157,7 +157,7 @@ fun InfoRow(label: String, value: String) {
     }
 }
 
-fun parseHexColor(hex: String, alpha: Float = 0.3f): Color {
+fun parseHexColor(hex: String, alpha: Float = 0.5f): Color {
     return try {
         val baseColor = Color(parseColor(hex))
         baseColor.copy(alpha = alpha)
