@@ -233,7 +233,9 @@ fun NavigationHost(
         composable(ZooScreens.HomeScreen.route) {
             HomeScreen(
                 blogViewModel = blogViewmodel,
-                navController = navController
+                newsViewModel = newsViewModel,
+                navController = navController,
+                innerPadding = innerPadding
             )
         }
         composable(

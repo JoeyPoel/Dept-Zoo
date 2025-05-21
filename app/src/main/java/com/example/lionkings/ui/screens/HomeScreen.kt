@@ -11,11 +11,20 @@ import com.example.lionkings.data.model.Blog
 import com.example.lionkings.ui.theme.customComposables.BlogCard
 import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.BlogViewModel
+import com.example.lionkings.viewmodel.NewsViewModel
 
 @Composable
-fun HomeScreen(blogViewModel: BlogViewModel, navController: NavController) {
+fun HomeScreen(
+    blogViewModel: BlogViewModel,
+    newsViewModel: NewsViewModel,
+    navController: NavController,
+    innerPadding: PaddingValues
+) {
     val latestBlog by blogViewModel.latestBlog.collectAsState()
 
+    /**
+     * TODO: Haal de meest recente nieuwsberichten op uit de newsViewModel.
+     */
     // Laad de nieuwste blog als het scherm wordt opgebouwd
     LaunchedEffect(Unit) {
         blogViewModel.fetchLatestBlog()
@@ -24,6 +33,7 @@ fun HomeScreen(blogViewModel: BlogViewModel, navController: NavController) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .padding(innerPadding)
             .padding(16.dp)
     ) {
         Text(text = "Welkom", style = MaterialTheme.typography.headlineMedium)
