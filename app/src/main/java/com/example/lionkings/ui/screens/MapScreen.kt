@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -66,7 +67,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     val zoneState = zoneViewModel.zoneState.value
 
     val habitatState = zoneViewModel.habitatState.value
-
+    val isLoading = zoneState is Resource.Loading || habitatState is Resource.Loading
     LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
         mapView.annotations.cleanup()
 
@@ -77,8 +78,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 }
             }
             MarkerType.ANIMALS.label -> {
-                Log.d("MapScreen", "Selected animals filter")
-                Log.d("MapScreen", "habitatState is: ${habitatState::class.simpleName}")
                     habitatState.data?.let { habitats ->
                         Log.d("MapScreen", "Adding habitat markers, count: ${habitats.size}")
                         addHabitatMarkers(mapView, habitats, zoomLevel)
@@ -93,7 +92,17 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
         zoomLevel = newZoom
         mapView.mapboxMap.setCamera(CameraOptions.Builder().zoom(zoomLevel).build())
     }
-
+    if (isLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0x88000000))
+                .zIndex(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = Color.White)
+        }
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             factory = {
@@ -306,52 +315,56 @@ fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Doub
                 bmp
             } ?: return@let
 
-            val finalBitmap = if (zoomLevel > 16) {
-                // Create a label bitmap with animal names
+            val finalBitmap = if (zoomLevel > 17) {
                 val animalText = habitat.animals.joinToString(", ") { it.name }
+                Log.d("addHabitatMarkers", "Animal text: $animalText")
 
                 val textPaint = Paint().apply {
                     color = Color.Black.toArgb()
-                    textSize = 32f
+                    textSize = 48f
                     typeface = Typeface.DEFAULT_BOLD
                     isAntiAlias = true
                     textAlign = Paint.Align.CENTER
                 }
 
-                val padding = 16
+                val padding = 20
+                val textHeight = 80
                 val textWidth = textPaint.measureText(animalText).toInt() + padding * 2
                 val combinedWidth = maxOf(markerBitmap.width, textWidth)
-                val combinedHeight = markerBitmap.height + 50
+                val combinedHeight = markerBitmap.height + textHeight + padding
 
                 val combinedBitmap = Bitmap.createBitmap(combinedWidth, combinedHeight, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(combinedBitmap)
 
-                // Draw text background
+// Draw rounded background
                 val backgroundPaint = Paint().apply {
                     color = Color.White.toArgb()
                     style = Paint.Style.FILL
+                    isAntiAlias = true
+                    setShadowLayer(8f, 0f, 4f, Color.Gray.toArgb())
                 }
-                val textHeight = 40
-                canvas.drawRect(
+                val rect = RectF(
                     0f,
                     0f,
                     combinedWidth.toFloat(),
+                    textHeight.toFloat()
+                )
+                canvas.drawRoundRect(rect, 20f, 20f, backgroundPaint)
+
+// Draw text
+                val textY = textHeight / 2f - (textPaint.descent() + textPaint.ascent()) / 2
+                canvas.drawText(animalText, (combinedWidth / 2).toFloat(), textY, textPaint)
+
+// Draw the original marker bitmap below the text box
+                canvas.drawBitmap(
+                    markerBitmap,
+                    ((combinedWidth - markerBitmap.width) / 2f),
                     textHeight.toFloat(),
-                    backgroundPaint
+                    null
                 )
-
-                // Draw text
-                canvas.drawText(
-                    animalText,
-                    (combinedWidth / 2).toFloat(),
-                    30f,
-                    textPaint
-                )
-
-                // Draw the original marker bitmap below
-                canvas.drawBitmap(markerBitmap, ((combinedWidth - markerBitmap.width) / 2).toFloat(), textHeight.toFloat(), null)
 
                 combinedBitmap
+
             } else {
                 markerBitmap
             }

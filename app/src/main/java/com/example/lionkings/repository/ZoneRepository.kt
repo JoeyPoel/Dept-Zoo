@@ -89,14 +89,10 @@ class ZoneRepository {
 
             for (zoneDoc in zonesSnapshot.documents) {
                 val zoneName = zoneDoc.getString("name") ?: continue
-                val zoneColor = zoneDoc.getString("color")
-                val zoneTextColor = zoneDoc.getString("textColor")
                 val zoneLocation = zoneDoc.getGeoPoint("location")
 
                 val zone = Zone(
                     name = zoneName,
-                    color = zoneColor,
-                    textColor = zoneTextColor,
                     location = zoneLocation
                 )
 
@@ -112,23 +108,19 @@ class ZoneRepository {
 
                     // Now get the "animals" subcollection for this habitat
                     val animalsSnapshot = habitatDoc.reference
-                        .collection("animals")
+                        .collection("Animals")
                         .get()
                         .await()
 
                     val animals = animalsSnapshot.documents.mapNotNull { animalDoc ->
                         val animalName = animalDoc.getString("name") ?: return@mapNotNull null
-                        val description = animalDoc.getString("description")
-                        val imageUrl = animalDoc.getString("imageUrl")
 
                         Animal(
                             name = animalName,
                             habitat = Habitat(habitatName, zone, habitatLocation), // reference to current habitat
-                            description = description,
-                            imageUrl = imageUrl
                         )
                     }
-
+                    Log.d("ZoneRepository", "Animals in habitat $habitatName: $animals")
                     val habitat = Habitat(
                         name = habitatName,
                         location = habitatLocation,
