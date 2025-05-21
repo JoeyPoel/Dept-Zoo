@@ -3,6 +3,7 @@ package com.example.lionkings.ui.screens
 import android.content.Context
 import android.graphics.*
 import android.util.Log
+import android.widget.TextView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,12 +16,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.MarkerType
@@ -48,7 +52,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     val zoneViewModel: ZoneViewModel = viewModel()
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
-    var zoomLevel by remember { mutableDoubleStateOf(16.0) }
+    var zoomLevel by remember { mutableStateOf(16.0) }
 
     var selectedFilter by remember { mutableStateOf<String?>(null) }
 
@@ -63,13 +67,13 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
 
     val habitatState = zoneViewModel.habitatState.value
 
-    LaunchedEffect(zoneState, habitatState, selectedFilter) {
+    LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
         mapView.annotations.cleanup()
 
         when (selectedFilter) {
             null, MarkerType.ZONES.label -> {
                 if (zoneState is Resource.Success) {
-                    zoneState.data?.let { addZoneMarkers(mapView, it) }
+                    zoneState.data?.let { addZoneMarkers(mapView, it,) }
                 }
             }
             MarkerType.ANIMALS.label -> {
@@ -77,7 +81,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 Log.d("MapScreen", "habitatState is: ${habitatState::class.simpleName}")
                     habitatState.data?.let { habitats ->
                         Log.d("MapScreen", "Adding habitat markers, count: ${habitats.size}")
-                        addHabitatMarkers(mapView, habitats)
+                        addHabitatMarkers(mapView, habitats, zoomLevel)
 
                 }
             }
@@ -96,6 +100,10 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 val imageFileUrl = getImageFileUrlFromAssets(context, "map_official_scaled.png")
                 val gesturePlugin = mapView.gestures
                 gesturePlugin.rotateEnabled = false
+
+                mapView.mapboxMap.addOnCameraChangeListener {
+                    zoomLevel = mapView.mapboxMap.cameraState.zoom
+                }
 
                 mapView.apply {
                     mapboxMap.loadStyle(Style.STANDARD) { style ->
@@ -277,33 +285,86 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     return "file://${file.absolutePath}"
 }
 
-fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>) {
+fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Double = 16.0) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
     val context = mapView.context
 
     habitats.forEach { habitat ->
-        Log.d("MapScreen", "Processing habitat: ${habitat.name}")
         habitat.location?.let { location ->
             val point = Point.fromLngLat(location.longitude, location.latitude)
-            val habitatName = habitat.name
-            Log.d("MapScreen", "Adding marker for habitat: $habitatName")
 
-            val size = 48
-            val circleBitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(circleBitmap)
-            val paint = Paint().apply {
-                color = android.graphics.Color.RED
-                isAntiAlias = true
-                style = Paint.Style.FILL
+            // Get marker icon
+            val markerDrawable = ContextCompat.getDrawable(context, R.drawable.animal_marker)
+            val markerBitmap = markerDrawable?.let {
+                val width = 130
+                val height = 130
+                it.setBounds(0, 0, width, height)
+                val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bmp)
+                it.draw(canvas)
+                bmp
+            } ?: return@let
+
+            val finalBitmap = if (zoomLevel > 16) {
+                // Create a label bitmap with animal names
+                val animalText = habitat.animals.joinToString(", ") { it.name }
+
+                val textPaint = Paint().apply {
+                    color = Color.Black.toArgb()
+                    textSize = 32f
+                    typeface = Typeface.DEFAULT_BOLD
+                    isAntiAlias = true
+                    textAlign = Paint.Align.CENTER
+                }
+
+                val padding = 16
+                val textWidth = textPaint.measureText(animalText).toInt() + padding * 2
+                val combinedWidth = maxOf(markerBitmap.width, textWidth)
+                val combinedHeight = markerBitmap.height + 50
+
+                val combinedBitmap = Bitmap.createBitmap(combinedWidth, combinedHeight, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(combinedBitmap)
+
+                // Draw text background
+                val backgroundPaint = Paint().apply {
+                    color = Color.White.toArgb()
+                    style = Paint.Style.FILL
+                }
+                val textHeight = 40
+                canvas.drawRect(
+                    0f,
+                    0f,
+                    combinedWidth.toFloat(),
+                    textHeight.toFloat(),
+                    backgroundPaint
+                )
+
+                // Draw text
+                canvas.drawText(
+                    animalText,
+                    (combinedWidth / 2).toFloat(),
+                    30f,
+                    textPaint
+                )
+
+                // Draw the original marker bitmap below
+                canvas.drawBitmap(markerBitmap, ((combinedWidth - markerBitmap.width) / 2).toFloat(), textHeight.toFloat(), null)
+
+                combinedBitmap
+            } else {
+                markerBitmap
             }
-            canvas.drawCircle(size / 2f, size / 2f, size / 2.5f, paint)
 
+            // Add to map
             val pointAnnotationOptions = PointAnnotationOptions()
                 .withPoint(point)
-                .withIconImage(circleBitmap)
-
+                .withIconImage(finalBitmap)
             pointAnnotationManager.create(pointAnnotationOptions)
         }
     }
 }
+
+
+
+
