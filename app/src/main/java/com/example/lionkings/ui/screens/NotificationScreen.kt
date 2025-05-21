@@ -81,12 +81,25 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
                                 Column(
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text(
-                                        text = title,
-                                        fontWeight = if (time != "Gelezen") FontWeight.Bold else FontWeight.Normal,
-                                        fontSize = 16.sp,
-                                        color = MaterialTheme.colorScheme.onBackground
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = title,
+                                            fontWeight = if (time != "Gelezen") FontWeight.Bold else FontWeight.Normal,
+                                            fontSize = 16.sp,
+                                            color = MaterialTheme.colorScheme.onBackground
+                                        )
+                                        if (time != "Gelezen") {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(8.dp)
+                                                    .background(MaterialTheme.colorScheme.primary, shape = CircleShape)
+                                            )
+                                        }
+                                    }
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = description,
@@ -102,16 +115,6 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
                                 }
                             }
                         }
-                    }
-
-                    if (time != "Gelezen") {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .offset(x = (-8).dp, y = (-8).dp)
-                                .size(10.dp)
-                                .background(MaterialTheme.colorScheme.primary, shape = CircleShape)
-                        )
                     }
                 }
             }
