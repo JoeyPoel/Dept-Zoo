@@ -36,21 +36,12 @@ import com.example.lionkings.data.model.Information
 fun InformationScreen(viewModel: InformationViewModel, category: String) {
     val infoState by viewModel.informationList.observeAsState(Resource.Empty())
     val addInformationStatus by viewModel.addInformationStatus.observeAsState()
-
-    var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(category) }
+    val scrollState = rememberScrollState()
 
     LaunchedEffect(Unit) {
         viewModel.getCategoryInformation(category)
     }
-
-    val staticCards = listOf(
-        Information("Route en parkeren", "Kom je met de auto?", "car", "Route en parkeren","https://www.artis.nl/nl/plan-je-bezoek/bereikbaarheid-parkeren"),
-        Information("Openbaar vervoer", "Kom je met het openbaar vervoer?", "tram", "Openbaar vervoer","https://www.artis.nl/nl/plan-je-bezoek/bereikbaarheid-parkeren"),
-        Information("Elektrische auto’s", "Heb je een elektrische auto?", "ev", "Electrische auto's","https://www.bing.com/videos/riverview/relatedvideo?q=dancing+happy+meals+singing+drake+fa+la+la+la&mid=F2419D62BB087CC77F90F2419D62BB087CC77F90&FORM=VIRE")
-    )
-
-    val scrollState = rememberScrollState()
 
     Column(
         modifier = Modifier
@@ -68,42 +59,6 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
         )
 
         Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                label = { Text("Zoek op categorie") },
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 8.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.LightGray,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    focusedLabelColor = Color.White,
-                    unfocusedLabelColor = Color.Black
-                )
-            )
-
-            Button(
-                onClick = {
-                    viewModel.getCategoryInformation(searchQuery.trim())
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = Color.Black
-                )
-            ) {
-                Text("Zoek")
-            }
-        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -139,11 +94,6 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-
-        staticCards.forEach { info ->
-            InformationCard(info = info)
-            Spacer(modifier = Modifier.height(12.dp))
-        }
 
         when (val state = infoState) {
             is Resource.Loading -> {
