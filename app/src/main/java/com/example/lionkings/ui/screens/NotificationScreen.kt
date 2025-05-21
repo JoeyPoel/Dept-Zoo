@@ -1,6 +1,8 @@
 package com.example.lionkings.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
@@ -50,12 +52,57 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
-            // notifications here later
-            Text(
-                text = "Je hebt nog geen meldingen.",
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.onBackground
+            val notifications = listOf(
+                Triple("test", "test", "Gelezen")
             )
+
+            notifications.forEachIndexed { index, (title, description, time) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    if (time != "Gelezen") {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .align(Alignment.CenterVertically)
+                                .padding(end = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .background(MaterialTheme.colorScheme.primary, shape = CircleShape)
+                            )
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.width(18.dp))
+                    }
+
+                    Column {
+                        Text(
+                            text = title,
+                            fontWeight = if (time != "Gelezen") FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = description,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = if (time != "Gelezen") time else "1 dag geleden",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                        )
+                    }
+                }
+            }
         }
     }
 }
