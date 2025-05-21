@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
@@ -66,15 +67,19 @@ fun AnimalDetailScreen(
                     .background(backgroundColor)
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
-            ) {
+
+                ) {
                 DrawableImageOrPlaceholder(
                     imageName = animal.imageUrl,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(220.dp)
-                        .clip(RoundedCornerShape(16.dp)),
-                    contentDescription = "${animal.name} afbeelding"
+                    modifier = Modifier.fillMaxSize()
+                        .height(300.dp)
+                        .padding(top = 100.dp)
+                        .clip(RoundedCornerShape(20.dp)),
+                    contentDescription = "${animal.name} afbeelding",
+                    contentScale = ContentScale.Crop
                 )
+
+
 
                 Spacer(modifier = Modifier.height(16.dp))
 
