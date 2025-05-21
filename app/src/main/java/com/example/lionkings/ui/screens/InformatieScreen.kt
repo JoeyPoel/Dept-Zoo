@@ -30,6 +30,7 @@ import com.example.lionkings.ui.theme.customComposables.InformationCard
 import androidx.compose.ui.res.stringResource
 import com.example.lionkings.R
 import com.example.lionkings.data.model.Information
+import com.example.lionkings.ui.theme.customComposables.FaqSection
 
 
 @Composable
@@ -119,5 +120,26 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
         }
 
         Spacer(modifier = Modifier.height(50.dp))
+        val faqList = listOf(
+            "Hoe koop ik een ticket?" to "Tickets zijn online beschikbaar via onze website of aan de kassa.",
+            "Zijn er laadpalen beschikbaar?" to "Ja, er zijn meerdere laadpalen beschikbaar op het parkeerterrein.",
+            "Mag ik mijn eigen eten meenemen?" to "Ja, je mag je eigen eten meenemen, maar glaswerk is niet toegestaan."
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Veelgestelde vragen",
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        FaqSection(questions = faqList)
+
     }
 }
