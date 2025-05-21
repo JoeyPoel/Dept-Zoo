@@ -59,48 +59,58 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
             )
 
             notifications.forEachIndexed { index, (title, description, time) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
+                Box(modifier = Modifier.padding(bottom = 12.dp)) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(
+                                        text = title,
+                                        fontWeight = if (time != "Gelezen") FontWeight.Bold else FontWeight.Normal,
+                                        fontSize = 16.sp,
+                                        color = MaterialTheme.colorScheme.onBackground
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = description,
+                                        fontSize = 14.sp,
+                                        color = MaterialTheme.colorScheme.onBackground
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = if (time != "Gelezen") time else "1 dag geleden",
+                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     if (time != "Gelezen") {
                         Box(
                             modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = (-8).dp, y = (-8).dp)
                                 .size(10.dp)
-                                .align(Alignment.CenterVertically)
-                                .padding(end = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .background(MaterialTheme.colorScheme.primary, shape = CircleShape)
-                            )
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.width(18.dp))
-                    }
-
-                    Column {
-                        Text(
-                            text = title,
-                            fontWeight = if (time != "Gelezen") FontWeight.Bold else FontWeight.Normal,
-                            fontSize = 16.sp,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = description,
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = if (time != "Gelezen") time else "1 dag geleden",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                                .background(MaterialTheme.colorScheme.primary, shape = CircleShape)
                         )
                     }
                 }
