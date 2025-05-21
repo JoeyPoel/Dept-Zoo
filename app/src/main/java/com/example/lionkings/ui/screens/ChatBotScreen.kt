@@ -48,18 +48,6 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             .padding(innerPadding)
             .padding(16.dp)
     ) {
-        // Laad-indicator bovenaan, gecentreerd
-        if (conversationState is Resource.Loading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        }
-
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -67,24 +55,34 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             when (conversationState) {
-                is Resource.Success -> {
-                    val messages = (conversationState as Resource.Success).data.orEmpty()
+                is Resource.Success, is Resource.Loading -> {
+                    val messages: List<Pair<String, String>> = when (conversationState) {
+                        is Resource.Success -> conversationState.data ?: emptyList()
+                        is Resource.Loading<*> -> {
+                            @Suppress("UNCHECKED_CAST")
+                            (conversationState.data as? List<Pair<String, String>>) ?: emptyList()
+                        }
+                        else -> emptyList()
+                    }
+
+
                     messages.forEach { (user, ai) ->
-                        // User message (right side, black background, white text)
+                        // User message (right side)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(start = 48.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.onBackground) // black background
+                                .background(MaterialTheme.colorScheme.onBackground)
                                 .padding(12.dp)
                         ) {
                             Text(
                                 text = user,
-                                color = MaterialTheme.colorScheme.background // white text
+                                color = MaterialTheme.colorScheme.background
                             )
                         }
-                        // AI message (left side, white background, black text, with border)
+
+                        // AI message (left side)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -92,16 +90,60 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                                 .clip(RoundedCornerShape(12.dp))
                                 .border(
                                     1.dp,
-                                    MaterialTheme.colorScheme.onBackground, // black border
+                                    MaterialTheme.colorScheme.onBackground,
                                     RoundedCornerShape(12.dp)
                                 )
-                                .background(MaterialTheme.colorScheme.background) // white background
+                                .background(MaterialTheme.colorScheme.background)
                                 .padding(12.dp)
                         ) {
                             Text(
                                 text = ai,
-                                color = MaterialTheme.colorScheme.onBackground // black text
+                                color = MaterialTheme.colorScheme.onBackground
                             )
+                        }
+                    }
+
+                    // If loading, add typing indicator after last message
+                    if (conversationState is Resource.Loading) {
+                        // User message (right side)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.onBackground)
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = userInput,
+                                color = MaterialTheme.colorScheme.background
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(end = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.onBackground,
+                                    RoundedCornerShape(12.dp)
+                                )
+                                .background(MaterialTheme.colorScheme.background)
+                                .padding(12.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .padding(end = 8.dp),
+                                    strokeWidth = 2.dp
+                                )
+                                Text(
+                                    text = "Artis-gids is aan het typen...",
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                            }
                         }
                     }
                 }
@@ -120,8 +162,6 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                         fontWeight = FontWeight.Medium
                     )
                 }
-
-                else -> {}
             }
         }
 
