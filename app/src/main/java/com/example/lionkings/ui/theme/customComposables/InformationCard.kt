@@ -25,6 +25,16 @@ fun InformationCard(info: Information) {
         info.title.contains("parkeren", ignoreCase = true) -> R.drawable.car
         info.title.contains("openbaar vervoer", ignoreCase = true) || info.title.contains("tram", ignoreCase = true) -> R.drawable.tram
         info.title.contains("elektrische", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.charging
+        info.title.contains("metro", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.tram
+        info.title.contains("bus", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.bus
+        info.title.contains("hond", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.dog
+        info.title.contains("eten", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.food
+        info.title.contains("groep", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.people
+        info.title.contains("ticket", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.ticket
+        info.title.contains("zorg", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.medical
+        info.title.contains("toegankelijk", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.wheelchair
+
+
         else -> R.drawable.info
     }
 
@@ -76,4 +86,5 @@ fun InformationCard(info: Information) {
             )
         }
     }
+
 }

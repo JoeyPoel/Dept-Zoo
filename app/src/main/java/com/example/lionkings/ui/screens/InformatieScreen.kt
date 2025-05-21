@@ -118,6 +118,6 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(50.dp))
     }
 }
