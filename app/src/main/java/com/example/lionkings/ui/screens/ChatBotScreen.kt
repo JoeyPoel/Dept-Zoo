@@ -70,6 +70,21 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                 is Resource.Success -> {
                     val messages = (conversationState as Resource.Success).data.orEmpty()
                     messages.forEach { (user, ai) ->
+                        // User message (right side, black background, white text)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.onBackground) // black background
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = user,
+                                color = MaterialTheme.colorScheme.background // white text
+                            )
+                        }
+                        // AI message (left side, white background, black text, with border)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -77,28 +92,15 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                                 .clip(RoundedCornerShape(12.dp))
                                 .border(
                                     1.dp,
-                                    MaterialTheme.colorScheme.onBackground,
+                                    MaterialTheme.colorScheme.onBackground, // black border
                                     RoundedCornerShape(12.dp)
                                 )
-                                .padding(12.dp)
-                        ) {
-                            Text(
-                                text = user,
-                                color = MaterialTheme.colorScheme.onBackground
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.onBackground)
+                                .background(MaterialTheme.colorScheme.background) // white background
                                 .padding(12.dp)
                         ) {
                             Text(
                                 text = ai,
-                                color = MaterialTheme.colorScheme.background
+                                color = MaterialTheme.colorScheme.onBackground // black text
                             )
                         }
                     }

@@ -97,6 +97,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.ActivityScreen.route -> Icons.Default.CalendarToday
         ZooScreens.ActivityDetailScreen.route -> Icons.Default.NotificationsNone
         ZooScreens.Overview.route -> Icons.Default.CameraAlt
+        ZooScreens.ChatbotScreen.route -> Icons.Default.CameraAlt
         else -> null
     }
 
@@ -104,12 +105,18 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.ActivityScreen.route -> "Kalender"
         ZooScreens.ActivityDetailScreen.route -> "Notificatie bel"
         ZooScreens.Overview.route -> "Dier Herkenning AI"
+        ZooScreens.ChatbotScreen.route -> "Dier Herkenning AI"
         else -> null
     }
 
     // Lambda voor actie bij klikken op actionIcon
     val actionIconClick: (() -> Unit)? = when (currentRoute) {
         ZooScreens.Overview.route -> {
+            {
+                navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
+            }
+        }
+        ZooScreens.ChatbotScreen.route -> {
             {
                 navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
             }

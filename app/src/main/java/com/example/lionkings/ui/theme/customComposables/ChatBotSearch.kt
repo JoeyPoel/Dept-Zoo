@@ -109,8 +109,8 @@ fun ChatBotSearch(
                 keyboardOptions = KeyboardOptions.Default.copy(
                     imeAction = ImeAction.Send
                 ),
-                singleLine = true,
-                maxLines = 1
+                singleLine = false,
+                maxLines = 5
             )
         }
 
