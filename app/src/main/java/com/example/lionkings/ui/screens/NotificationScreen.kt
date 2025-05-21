@@ -1,6 +1,7 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -66,7 +67,8 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .semantics { contentDescription = "Notificatie: $title" },
+                            .semantics { contentDescription = "Notificatie: $title" }
+                            .focusable(),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surface
                         ),
