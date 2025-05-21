@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,34 +25,37 @@ fun HomeScreen(
     navController: NavController,
     innerPadding: PaddingValues
 ) {
-    val latestBlog by blogViewModel.latestBlog.collectAsState()
-    val scrollState = rememberScrollState()
-
-    /**
-     * TODO: Haal de meest recente nieuwsberichten op uit de newsViewModel.
-     */
     // Laad de nieuwste blog als het scherm wordt opgebouwd
     LaunchedEffect(Unit) {
         blogViewModel.fetchLatestBlog()
     }
 
-    Column(
+    val latestBlog by blogViewModel.latestBlog.collectAsState()
+    val scrollState = rememberScrollState()
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
-            .padding(horizontal = 24.dp, vertical = 12.dp)
-            .verticalScroll(scrollState)
     ) {
-        NewsSection(navController)
-        Spacer(modifier = Modifier.height(32.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(horizontal = 24.dp, vertical = 12.dp)
 
-        ActivitiesSection(navController)
-        Spacer(modifier = Modifier.height(32.dp))
+        ) {
+            NewsSection(navController)
+            Spacer(modifier = Modifier.height(32.dp))
 
-        BlogSection(latestBlog, navController)
-        Spacer(modifier = Modifier.height(32.dp))
+            ActivitiesSection(navController)
+            Spacer(modifier = Modifier.height(32.dp))
 
-        FaqSection(faqList)
+            BlogSection(latestBlog, navController)
+            Spacer(modifier = Modifier.height(32.dp))
+
+            FaqSection(faqList)
+        }
     }
 }
 
@@ -96,6 +100,9 @@ private fun ActivitiesSection(navController: NavController) {
 
 @Composable
 private fun BlogSection(latestBlog: Resource<Blog>, navController: NavController) {
+    /**
+     * TODO: Haal de meest recente nieuwsberichten op uit de newsViewModel.
+     */
     Text(
         text = "Uitgelicht",
         style = MaterialTheme.typography.titleLarge,
@@ -105,7 +112,6 @@ private fun BlogSection(latestBlog: Resource<Blog>, navController: NavController
     Spacer(modifier = Modifier.height(14.dp))
 
     when (latestBlog) {
-        is Resource.Loading -> CircularProgressIndicator()
         is Resource.Success -> {
             val blog = latestBlog.data
             if (blog != null) {
@@ -119,6 +125,17 @@ private fun BlogSection(latestBlog: Resource<Blog>, navController: NavController
         }
         is Resource.Error -> Text("Fout: ${latestBlog.message}")
         is Resource.Empty -> Text("Geen blog beschikbaar.")
+        is Resource.Loading -> {
+            // Reserveert ruimte zodat layout stabiel blijft
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(380.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
     }
 }
 
