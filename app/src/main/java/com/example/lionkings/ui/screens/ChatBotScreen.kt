@@ -12,10 +12,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.ui.theme.customComposables.ChatBotSearch
+import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 import com.example.lionkings.viewmodel.ChatbotViewModel
 
 
@@ -32,7 +35,12 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
     var userInput by remember { mutableStateOf("") }
     val conversationState by viewModel.conversation.collectAsState()
     val scrollState = rememberScrollState()
+    val focusRequester = remember { FocusRequester() }
 
+    // Automatisch scrollen naar onder bij nieuw bericht
+    LaunchedEffect(conversationState) {
+        scrollState.animateScrollTo(scrollState.maxValue)
+    }
 
     Column(
         modifier = Modifier
@@ -40,6 +48,18 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             .padding(innerPadding)
             .padding(16.dp)
     ) {
+        // Laad-indicator bovenaan, gecentreerd
+        if (conversationState is Resource.Loading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -47,15 +67,9 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             when (conversationState) {
-                is Resource.Loading -> {
-                    CircularProgressIndicator()
-                }
-
-
                 is Resource.Success -> {
                     val messages = (conversationState as Resource.Success).data.orEmpty()
                     messages.forEach { (user, ai) ->
-                        // User message (left)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -74,8 +88,6 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                             )
                         }
 
-
-                        // AI response (right)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -92,14 +104,12 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                     }
                 }
 
-
                 is Resource.Error -> {
                     Text(
                         text = "Fout: ${(conversationState as Resource.Error).message}",
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-
 
                 is Resource.Empty -> {
                     Text(
@@ -108,47 +118,25 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                         fontWeight = FontWeight.Medium
                     )
                 }
+
+                else -> {}
             }
         }
 
-
         Spacer(modifier = Modifier.height(8.dp))
 
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            OutlinedTextField(
-                value = userInput,
-                onValueChange = { userInput = it },
-                label = { Text("Typ hier je vraag...") },
-                modifier = Modifier.weight(1f)
-            )
-
-
-            Button(
-                onClick = {
-                    if (userInput.isNotBlank()) {
-                        viewModel.sendMessage(userInput)
-                        userInput = ""
-                    }
-                },
-                modifier = Modifier.padding(start = 8.dp)
-            ) {
-                Text("Verstuur")
-            }
-        }
-
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-
-        Button(
-            onClick = { viewModel.clearChat() },
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        ) {
-            Text("Reset chat")
-        }
+        ChatBotSearch(
+            query = userInput,
+            onQueryChange = { userInput = it },
+            onSearch = {
+                if (it.isNotBlank()) {
+                    viewModel.sendMessage(it)
+                    userInput = ""
+                }
+            },
+            onFocus = { focusRequester.requestFocus() },
+            focusRequester = focusRequester,
+            maxHeight = 150.dp
+        )
     }
 }
