@@ -37,6 +37,10 @@ import com.example.lionkings.R
 @Composable
 fun FaqSection(questions: List<Pair<String, String>>) {
     Column(modifier = Modifier.fillMaxWidth()) {
+        Text(text = "FAQ", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+        Spacer(modifier = Modifier.height(8.dp))
+
         questions.forEach { (question, answer) ->
             var expanded by remember { mutableStateOf(false) }
 

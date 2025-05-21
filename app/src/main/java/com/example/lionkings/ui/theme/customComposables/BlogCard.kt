@@ -31,6 +31,10 @@ fun BlogCard(
 ) {
     val blogId = blog.id ?: return // fallback als id null is
 
+    Text(text = "Uitgelicht", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+    Spacer(modifier = Modifier.height(14.dp))
+
     Card(
         modifier = Modifier
             .fillMaxWidth(),

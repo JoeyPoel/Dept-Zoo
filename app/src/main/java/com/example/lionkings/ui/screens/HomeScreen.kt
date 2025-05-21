@@ -1,9 +1,12 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
@@ -21,6 +24,7 @@ fun HomeScreen(
     innerPadding: PaddingValues
 ) {
     val latestBlog by blogViewModel.latestBlog.collectAsState()
+    val scrollState = rememberScrollState()
 
     /**
      * TODO: Haal de meest recente nieuwsberichten op uit de newsViewModel.
@@ -35,6 +39,7 @@ fun HomeScreen(
             .fillMaxSize()
             .padding(innerPadding)
             .padding(horizontal = 24.dp, vertical = 12.dp)
+            .verticalScroll(scrollState)
     ) {
         when (latestBlog) {
             is Resource.Loading -> CircularProgressIndicator()
@@ -52,6 +57,22 @@ fun HomeScreen(
             is Resource.Error -> Text("Fout: ${(latestBlog as Resource.Error).message}")
             is Resource.Empty -> Text("Geen blog beschikbaar.")
         }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        /**
+         * TODO: Composable voor de recente activiteiten tonen.
+         */
+        // Placeholder Text:
+        Text(text = "Activiteiten vandaag", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        /**
+         * TODO: Composable voor de recente nieuwsberichten tonen.
+         */
+        // Placeholder Text:
+        Text(text = "Nieuws", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
 
         Spacer(modifier = Modifier.height(32.dp))
 
