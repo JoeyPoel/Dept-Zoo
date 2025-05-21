@@ -40,6 +40,12 @@ class ChatbotViewModel : ViewModel() {
     var lastUserPrompt: String = ""
         private set
 
+    private val _conversation = MutableStateFlow<Resource<List<Pair<String, String>>>>(Resource.Empty())
+    val conversation: StateFlow<Resource<List<Pair<String, String>>>> = _conversation
+
+    private val chatHistory = mutableListOf<Pair<String, String>>() // user to AI pairs
+
+
     /**
      * The system prompt providing context and instructions for the AI model.
      * Defines the chatbot's role as Artis Zoo virtual guide and animal expert.
@@ -73,15 +79,23 @@ class ChatbotViewModel : ViewModel() {
      * @param message The user prompt to send.
      */
     fun sendMessage(message: String) {
-        viewModelScope.launch {
-            _reply.value = Resource.Loading()
-            lastUserPrompt = message
+        if (message.isBlank()) return
 
+        viewModelScope.launch(Dispatchers.IO) {
             try {
-                val messages = listOf(
-                    Message(role = "system", content = systemContext),
-                    Message(role = "user", content = message)
-                )
+                withContext(Dispatchers.Main) {
+                    _conversation.value = Resource.Loading()
+                    lastUserPrompt = message
+                }
+
+                val messages = mutableListOf<Message>().apply {
+                    add(Message(role = "system", content = systemContext))
+                    chatHistory.forEach { (user, assistant) ->
+                        add(Message("user", user))
+                        add(Message("assistant", assistant))
+                    }
+                    add(Message("user", message))
+                }
 
                 val request = OpenAIRequest(
                     model = "gpt-4o-mini",
@@ -90,18 +104,26 @@ class ChatbotViewModel : ViewModel() {
                     temperature = 0.7
                 )
 
-                val response = withContext(Dispatchers.IO) {
-                    _openAIClient.api.createChatCompletion(request)
-                }
-
+                val response = _openAIClient.api.createChatCompletion(request)
                 val answer = response.choices.firstOrNull()?.message?.content?.trim()
                     ?: "Geen antwoord ontvangen."
 
-                _reply.value = Resource.Success(answer)
+                chatHistory.add(message to answer)
 
+                withContext(Dispatchers.Main) {
+                    _conversation.value = Resource.Success(chatHistory.toList())
+                }
             } catch (e: Exception) {
-                _reply.value = Resource.Error("Er ging iets mis: ${e.message}")
+                withContext(Dispatchers.Main) {
+                    _conversation.value = Resource.Error("Er ging iets mis: ${e.message}")
+                }
             }
         }
+    }
+
+    fun clearChat() {
+        chatHistory.clear()
+        _conversation.value = Resource.Empty()
+        lastUserPrompt = ""
     }
 }
