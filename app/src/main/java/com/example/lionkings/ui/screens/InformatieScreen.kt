@@ -22,6 +22,7 @@ import com.example.lionkings.viewmodel.InformationViewModel
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,11 +50,13 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
         Information("Elektrische auto’s", "Heb je een elektrische auto?", "ev", "Electrische auto's","https://www.bing.com/videos/riverview/relatedvideo?q=dancing+happy+meals+singing+drake+fa+la+la+la&mid=F2419D62BB087CC77F90F2419D62BB087CC77F90&FORM=VIRE")
     )
 
+    val scrollState = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF3C3C3C))
+            .verticalScroll(scrollState)
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
