@@ -67,7 +67,7 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .semantics { contentDescription = "Notificatie: $title" }
+                            .semantics { contentDescription = "Notificatie: $title. ${if (time != "Gelezen") "Ongelezen bericht" else "Bericht is al gelezen"}" }
                             .focusable(),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surface
