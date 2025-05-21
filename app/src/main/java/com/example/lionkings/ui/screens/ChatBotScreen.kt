@@ -1,6 +1,5 @@
 package com.example.lionkings.ui.screens
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -18,9 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.ui.theme.customComposables.ChatBotSearch
-import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
 import com.example.lionkings.viewmodel.ChatbotViewModel
-
 
 /**
  * Composable screen for interacting with the chatbot.
@@ -33,11 +30,12 @@ import com.example.lionkings.viewmodel.ChatbotViewModel
 @Composable
 fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
     var userInput by remember { mutableStateOf("") }
+    var lastUserMessage by remember { mutableStateOf<String?>(null) }
     val conversationState by viewModel.conversation.collectAsState()
     val scrollState = rememberScrollState()
     val focusRequester = remember { FocusRequester() }
 
-    // Automatisch scrollen naar onder bij nieuw bericht
+    // Automatically scroll to bottom on new message
     LaunchedEffect(conversationState) {
         scrollState.animateScrollTo(scrollState.maxValue)
     }
@@ -65,6 +63,10 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                         else -> emptyList()
                     }
 
+                    // Reset last user message when AI response received
+                    if (conversationState is Resource.Success) {
+                        lastUserMessage = null
+                    }
 
                     messages.forEach { (user, ai) ->
                         // User message (right side)
@@ -103,22 +105,25 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                         }
                     }
 
-                    // If loading, add typing indicator after last message
                     if (conversationState is Resource.Loading) {
-                        // User message (right side)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.onBackground)
-                                .padding(12.dp)
-                        ) {
-                            Text(
-                                text = userInput,
-                                color = MaterialTheme.colorScheme.background
-                            )
+                        lastUserMessage?.let { msg ->
+                            // Show last user message (right side)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 48.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.onBackground)
+                                    .padding(12.dp)
+                            ) {
+                                Text(
+                                    text = msg,
+                                    color = MaterialTheme.colorScheme.background
+                                )
+                            }
                         }
+
+                        // Typing indicator (left side)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -172,6 +177,8 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             onQueryChange = { userInput = it },
             onSearch = {
                 if (it.isNotBlank()) {
+                    userInput = it
+                    lastUserMessage = it
                     viewModel.sendMessage(it)
                     userInput = ""
                 }
