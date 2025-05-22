@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lionkings.R
+import androidx.compose.material.icons.filled.Send
 
 @Composable
 fun ChatBotSearch(
@@ -71,7 +72,7 @@ fun ChatBotSearch(
                 onValueChange = { onQueryChange(it) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(end = 70.dp) // ruimte voor de knop
+                    .padding(end = 70.dp)
                     .align(Alignment.TopStart)
                     .focusRequester(focusRequester)
                     .onFocusChanged { focusState ->
@@ -82,7 +83,7 @@ fun ChatBotSearch(
                             isFocused = false
                         }
                     },
-                placeholder = { Text("Zoek hier...", fontSize = 16.sp) },
+                placeholder = { Text("Stel uw vraag", fontSize = 16.sp) },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
@@ -120,18 +121,19 @@ fun ChatBotSearch(
                 singleLine = false,
                 maxLines = 5
             )
-
-            Button(
+            IconButton(
                 onClick = {
                     focusManager.clearFocus()
                     onSearch(query)
                 },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(6.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    .padding(6.dp)
             ) {
-                Text("Send")
+                Icon(
+                    imageVector = Icons.Default.Send,
+                    contentDescription = "Verzend bericht"
+                )
             }
         }
     }
