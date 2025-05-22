@@ -1,6 +1,7 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -66,16 +67,22 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
             )
 
             notifications.forEachIndexed { index, (title, description, time) ->
-                Box(modifier = Modifier.padding(bottom = 12.dp)) {
+                Box(
+                    modifier = Modifier
+                        .padding(bottom = 12.dp)
+                        .semantics {
+                            contentDescription = "Notificatie: $title. ${if (time != "Gelezen") "Ongelezen bericht" else "Bericht is al gelezen"}. $description. ${if (time != "Gelezen") time else "1 dag geleden"}"
+                        }
+                        .focusable()
+                        .clickable {}
+                ) {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(
                                 if (MaterialTheme.colorScheme.background.luminance() > 0.5f) Modifier
                                 else Modifier.shadow(6.dp, shape = MaterialTheme.shapes.medium, ambientColor = Color.White, spotColor = Color.White)
-                            )
-                            .semantics { contentDescription = "Notificatie: $title. ${if (time != "Gelezen") "Ongelezen bericht" else "Bericht is al gelezen"}" }
-                            .focusable(),
+                            ),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surface
                         ),
