@@ -18,15 +18,9 @@ import androidx.compose.ui.unit.sp
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.ui.theme.customComposables.ChatBotSearch
 import com.example.lionkings.viewmodel.ChatbotViewModel
+import androidx.compose.ui.layout.ContentScale
+import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 
-/**
- * Composable screen for interacting with the chatbot.
- *
- * @param viewModel ViewModel providing chatbot logic and state.
- * @param innerPadding Padding from the Scaffold or parent layout.
- *
- * @author Joey van der Poel
- */
 @Composable
 fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
     var userInput by remember { mutableStateOf("") }
@@ -37,19 +31,16 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
 
     val messages = remember { mutableStateListOf<Pair<String, String>>() }
 
-    // Update cached messages bij nieuwe success
     if (conversationState is Resource.Success) {
         conversationState.data?.let { data ->
             messages.clear()
             messages.addAll(data)
-            // Reset lastUserMessage als die al toegevoegd is
             if (lastUserMessage != null && messages.any { it.first == lastUserMessage }) {
                 lastUserMessage = null
             }
         }
     }
 
-    // Scroll naar typing indicator of laatste bericht
     LaunchedEffect(conversationState, lastUserMessage) {
         val indexToScroll = when (conversationState) {
             is Resource.Loading -> messages.indexOfFirst { it.first == lastUserMessage }
@@ -75,7 +66,7 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             items(messages.size) { i ->
                 val (userMsg, aiMsg) = messages[i]
 
-                // User message (rechts)
+                // User message (right)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -92,33 +83,45 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // AI message (links)
+                // AI message (left) with profile pic and text around it
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(end = 48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.onBackground,
-                            RoundedCornerShape(12.dp)
-                        )
-                        .background(MaterialTheme.colorScheme.background)
-                        .padding(12.dp)
                 ) {
-                    Text(
-                        text = aiMsg,
-                        color = MaterialTheme.colorScheme.onBackground
+                    Box(
+                        modifier = Modifier
+                            .padding(start = 40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(
+                                1.dp,
+                                MaterialTheme.colorScheme.onBackground,
+                                RoundedCornerShape(12.dp)
+                            )
+                            .background(MaterialTheme.colorScheme.background)
+                            .padding(12.dp)
+                    ) {
+                        Text(
+                            text = aiMsg,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+
+                    DrawableImageOrPlaceholder(
+                        imageName = "the_all_mighty_wise_lion",
+                        modifier = Modifier
+                            .size(32.dp)
+                            .align(Alignment.TopStart)
+                            .clip(RoundedCornerShape(50)),
+                        contentDescription = "AI Profiel"
                     )
                 }
             }
 
-            // Laatste user message bij loading + typing indicator
             if (conversationState is Resource.Loading) {
                 lastUserMessage?.let { msg ->
                     item {
                         Spacer(modifier = Modifier.height(12.dp))
-
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -137,32 +140,47 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
 
                 item {
                     Spacer(modifier = Modifier.height(12.dp))
-
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(end = 48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .border(
-                                1.dp,
-                                MaterialTheme.colorScheme.onBackground,
-                                RoundedCornerShape(12.dp)
-                            )
-                            .background(MaterialTheme.colorScheme.background)
-                            .padding(12.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .padding(end = 8.dp),
-                                strokeWidth = 2.dp
-                            )
-                            Text(
-                                text = "Artis-gids is aan het typen...",
-                                color = MaterialTheme.colorScheme.onBackground
-                            )
+                        // Tekstbox met padding zodat er ruimte is voor profielfoto linksboven
+                        Box(
+                            modifier = Modifier
+                                .padding(start = 40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.onBackground,
+                                    RoundedCornerShape(12.dp)
+                                )
+                                .background(MaterialTheme.colorScheme.background)
+                                .padding(12.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .padding(end = 8.dp),
+                                    strokeWidth = 2.dp
+                                )
+                                Text(
+                                    text = "Artis-gids is aan het typen...",
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                            }
                         }
+
+                        // Profielfoto buiten de box, linksboven
+                        DrawableImageOrPlaceholder(
+                            imageName = "the_all_mighty_wise_lion",
+                            modifier = Modifier
+                                .size(32.dp)
+                                .align(Alignment.TopStart)
+                                .clip(RoundedCornerShape(50)),
+                            contentDescription = "AI Profiel"
+                        )
                     }
                 }
             }
@@ -170,7 +188,6 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             if (conversationState is Resource.Error) {
                 item {
                     Spacer(modifier = Modifier.height(12.dp))
-
                     Text(
                         text = "Fout: ${(conversationState as Resource.Error).message}",
                         color = MaterialTheme.colorScheme.error
@@ -181,7 +198,6 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             if (conversationState is Resource.Empty) {
                 item {
                     Spacer(modifier = Modifier.height(12.dp))
-
                     Text(
                         text = "Stel een vraag aan de Artis-gids om te beginnen.",
                         fontSize = 16.sp,
@@ -198,10 +214,12 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
             onQueryChange = { userInput = it },
             onSearch = {
                 if (it.isNotBlank()) {
-                    userInput = it
-                    lastUserMessage = it
-                    viewModel.sendMessage(it)
+                    val formatted = it.trim().replaceFirstChar {
+                        if (it.isLowerCase()) it.titlecase() else it.toString()
+                    }
                     userInput = ""
+                    lastUserMessage = formatted
+                    viewModel.sendMessage(formatted)
                 }
             },
             onFocus = { focusRequester.requestFocus() },
