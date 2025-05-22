@@ -17,6 +17,9 @@ import androidx.navigation.NavController
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.shadow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,6 +70,10 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .then(
+                                if (MaterialTheme.colorScheme.background.luminance() > 0.5f) Modifier
+                                else Modifier.shadow(6.dp, shape = MaterialTheme.shapes.medium, ambientColor = Color.White, spotColor = Color.White)
+                            )
                             .semantics { contentDescription = "Notificatie: $title. ${if (time != "Gelezen") "Ongelezen bericht" else "Bericht is al gelezen"}" }
                             .focusable(),
                         colors = CardDefaults.cardColors(
