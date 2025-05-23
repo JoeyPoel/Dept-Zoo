@@ -105,3 +105,38 @@ fun formatDutchDate(date: Date): String {
     val formatter = SimpleDateFormat("EEEE d MMMM yyyy", Locale("nl"))
     return formatter.format(date).replaceFirstChar { it.uppercaseChar() }
 }
+
+/**
+ * Helper to format a Date for the news items.
+ * @param date is the Date to be formatted.
+ * Today → "Vandaag om HH:mm"
+ * Yesterday → "Gisteren om HH:mm"
+ * Other → "HH:mm - d MMMM yyyy"
+ * @return a String formatted as 'HH:mm - EEEE d MMMM yyyy'.
+ */
+fun formatNewsDateTime(date: Date): String {
+    val now = Calendar.getInstance()
+    val cal = Calendar.getInstance().apply { time = date }
+
+    val timeFormat = SimpleDateFormat("HH:mm", Locale("nl"))
+    val fullDateFormat = SimpleDateFormat("d MMMM yyyy", Locale("nl"))
+
+    return when {
+        isSameDay(now, cal) -> "Vandaag om ${timeFormat.format(date)}"
+        isYesterday(now, cal) -> "Gisteren om ${timeFormat.format(date)}"
+        else -> "${timeFormat.format(date)} - ${fullDateFormat.format(date)}"
+    }
+}
+
+private fun isSameDay(a: Calendar, b: Calendar): Boolean {
+    return a.get(Calendar.YEAR) == b.get(Calendar.YEAR) &&
+            a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
+}
+
+private fun isYesterday(today: Calendar, other: Calendar): Boolean {
+    val yesterday = Calendar.getInstance().apply {
+        time = today.time
+        add(Calendar.DAY_OF_YEAR, -1)
+    }
+    return isSameDay(yesterday, other)
+}
