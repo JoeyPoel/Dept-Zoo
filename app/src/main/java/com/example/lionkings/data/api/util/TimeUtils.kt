@@ -114,7 +114,7 @@ fun formatDutchDate(date: Date): String {
  * Other → "HH:mm - d MMMM yyyy"
  * @return a String formatted as 'HH:mm - EEEE d MMMM yyyy'.
  */
-fun formatNewsDateTime(date: Date): String {
+fun formatNewsItemDateTime(date: Date): String {
     val now = Calendar.getInstance()
     val cal = Calendar.getInstance().apply { time = date }
 
@@ -125,6 +125,28 @@ fun formatNewsDateTime(date: Date): String {
         isSameDay(now, cal) -> "Vandaag om ${timeFormat.format(date)}"
         isYesterday(now, cal) -> "Gisteren om ${timeFormat.format(date)}"
         else -> "${timeFormat.format(date)} - ${fullDateFormat.format(date)}"
+    }
+}
+
+/**
+ * Helper to format a Date for the news lists.
+ * @param date is the Date to be formatted.
+ * Today → "Vandaag om HH:mm"
+ * Yesterday → "Gisteren om HH:mm"
+ * Other → "d MMMM yyyy"
+ * @return a String formatted as 'HH:mm - EEEE d MMMM yyyy'.
+ */
+fun formatNewsListDateTime(date: Date): String {
+    val now = Calendar.getInstance()
+    val cal = Calendar.getInstance().apply { time = date }
+
+    val timeFormat = SimpleDateFormat("HH:mm", Locale("nl"))
+    val fullDateFormat = SimpleDateFormat("d MMMM yyyy", Locale("nl"))
+
+    return when {
+        isSameDay(now, cal) -> "Vandaag om ${timeFormat.format(date)}"
+        isYesterday(now, cal) -> "Gisteren om ${timeFormat.format(date)}"
+        else -> "${fullDateFormat.format(date)}"
     }
 }
 

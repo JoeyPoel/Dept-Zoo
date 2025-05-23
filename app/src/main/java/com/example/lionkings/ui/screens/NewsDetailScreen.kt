@@ -38,7 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lionkings.R
-import com.example.lionkings.data.api.util.formatNewsDateTime
+import com.example.lionkings.data.api.util.formatNewsItemDateTime
 import com.example.lionkings.data.model.News
 import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.viewmodel.NewsViewModel
@@ -122,7 +122,7 @@ private fun NewsInfoCard(newsItem: News) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        NewsItemMetaRow(icon = Icons.Filled.AccessTime, "Tijd", text = formatNewsDateTime(newsItem.date))
+        NewsItemMetaRow(icon = Icons.Filled.AccessTime, "Tijd", text = formatNewsItemDateTime(newsItem.date))
 
         HorizontalDivider(
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
