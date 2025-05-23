@@ -44,6 +44,7 @@ import com.example.lionkings.viewmodel.BlogViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
+import com.example.lionkings.ui.screens.NotificationScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,6 +86,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.HomeScreen.route -> "Lion Kings"
         ZooScreens.BlogDetailScreen.route -> "Blog"
+        ZooScreens.NotificationScreen.route -> "Meldingen"
         else -> null
     }
 
@@ -168,6 +170,12 @@ fun NavigationHost(
         navController = navController,
         startDestination = ZooScreens.HomeScreen.route,
     ) {
+        composable(ZooScreens.NotificationScreen.route) {
+            NotificationScreen(
+                navController = navController,
+                innerPadding = innerPadding
+            )
+        }
         composable(ZooScreens.Map.route) {
             MapScreen(
                 navController = navController,
