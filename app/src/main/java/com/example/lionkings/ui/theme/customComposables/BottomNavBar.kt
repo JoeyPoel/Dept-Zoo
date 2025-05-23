@@ -46,7 +46,7 @@ fun BottomNavBar(navController: NavHostController) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         val items = listOf(
-            ZooScreens.TestZoneScreen,
+            ZooScreens.HomeScreen,
             ZooScreens.Map,
             ZooScreens.ActivityScreen,
             ZooScreens.Overview
@@ -77,7 +77,7 @@ fun BottomNavBar(navController: NavHostController) {
                     Image(
                         painter = painterResource(id = getDrawableId(iconName)),
                         contentDescription = when (screen.route) {
-                            ZooScreens.TestZoneScreen.route -> stringResource(R.string.desc_nav_home)
+                            ZooScreens.HomeScreen.route -> stringResource(R.string.desc_nav_home)
                             ZooScreens.Map.route -> stringResource(R.string.desc_nav_map)
                             ZooScreens.ActivityScreen.route -> stringResource(R.string.desc_nav_activities)
                             ZooScreens.Overview.route -> stringResource(R.string.desc_nav_overview)
