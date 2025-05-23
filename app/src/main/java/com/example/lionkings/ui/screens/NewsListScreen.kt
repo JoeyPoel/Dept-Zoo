@@ -83,8 +83,6 @@ fun NewsListScreen(
     }
 }
 
-
-
 @Composable
 fun NewsCard(
     news: News,
