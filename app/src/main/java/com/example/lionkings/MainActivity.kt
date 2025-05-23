@@ -80,6 +80,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
         ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
+        ZooScreens.NotificationScreen.route -> "Meldingen"
         else -> null
     }
 
