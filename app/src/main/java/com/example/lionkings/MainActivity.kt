@@ -77,7 +77,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
-        ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
+        ZooScreens.NewsDetailScreen.route -> "Nieuwsbericht"
         ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.NotificationScreen.route -> "Meldingen"
@@ -207,6 +207,7 @@ fun NavigationHost(
         }
         composable(ZooScreens.NewsDetailScreen.route) {
             NewsDetailScreen(
+                viewModel = newsViewModel,
                 innerPadding = innerPadding
             )
         }
