@@ -3,7 +3,6 @@ package com.example.lionkings.ui.screens
 import android.content.Context
 import android.graphics.*
 import android.util.Log
-import android.widget.TextView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -113,7 +112,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 val gesturePlugin = mapView.gestures
                 gesturePlugin.rotateEnabled = false
 
-                mapView.mapboxMap.addOnCameraChangeListener {
+                mapView.mapboxMap.subscribeCameraChanged {
                     zoomLevel = mapView.mapboxMap.cameraState.zoom
                 }
 
