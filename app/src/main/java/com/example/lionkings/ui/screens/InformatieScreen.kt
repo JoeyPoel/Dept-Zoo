@@ -137,9 +137,10 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
 
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         FaqSection(questions = faqList)
 
+        Spacer(modifier = Modifier.height(100.dp))
     }
 }
