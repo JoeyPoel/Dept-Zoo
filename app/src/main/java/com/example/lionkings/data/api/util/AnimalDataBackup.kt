@@ -591,7 +591,26 @@ class AnimalDataBackup {
                             "Zebra.png",
                             Weight(Range(300.0, 400.0), Range(250.0, 350.0)),
                             Range(12.0, 18.0),
-                            Range(10.0, 14.0))
+                            Range(10.0, 14.0)),
+                        Animal("Joey", this,
+                            "De Joey is een indrukwekkende antilope die voorkomt in de droogste savannes van Afrika.\n" +
+                                    "Ze hebben lange, rechte hoorns die hen helpen zich te verdedigen tegen roofdieren.\n" +
+                                    "Gemsbokken kunnen lange periodes zonder water overleven door vocht uit gras te halen.\n" +
+                                    "Ze leven in kleine kuddes en gebruiken hun scherpe zintuigen om gevaar te detecteren.",
+                            "Gemsbok.png",
+                            Weight(Range(220.0, 240.0), Range(150.0, 190.0)),
+                            Range(15.0, 20.0),
+                            Range(10.0, 18.0)),
+                        Animal("Gemsbok", this,
+                            "De gemsbok is een indrukwekkende antilope die voorkomt in de droogste savannes van Afrika.\n" +
+                                    "Ze hebben lange, rechte hoorns die hen helpen zich te verdedigen tegen roofdieren.\n" +
+                                    "Gemsbokken kunnen lange periodes zonder water overleven door vocht uit gras te halen.\n" +
+                                    "Ze leven in kleine kuddes en gebruiken hun scherpe zintuigen om gevaar te detecteren.",
+                            "Gemsbok.png",
+                            Weight(Range(220.0, 240.0), Range(150.0, 190.0)),
+                            Range(15.0, 20.0),
+                            Range(10.0, 18.0)),
+
 
                     )
                 },
@@ -619,19 +638,6 @@ class AnimalDataBackup {
                             Weight(Range(150.0, 250.0), Range(120.0, 180.0)),
                             Range(18.0, 22.0),
                             Range(15.0, 20.0))
-                    )
-                },
-                Habitat("Gemsbokken", this).apply {
-                    animals = listOf(
-                        Animal("Gemsbok", this,
-                            "De gemsbok is een indrukwekkende antilope die voorkomt in de droogste savannes van Afrika.\n" +
-                                    "Ze hebben lange, rechte hoorns die hen helpen zich te verdedigen tegen roofdieren.\n" +
-                                    "Gemsbokken kunnen lange periodes zonder water overleven door vocht uit gras te halen.\n" +
-                                    "Ze leven in kleine kuddes en gebruiken hun scherpe zintuigen om gevaar te detecteren.",
-                            "Gemsbok.png",
-                            Weight(Range(220.0, 240.0), Range(150.0, 190.0)),
-                            Range(15.0, 20.0),
-                            Range(10.0, 18.0))
                     )
                 },
                 Habitat("Neushoorns", this).apply {

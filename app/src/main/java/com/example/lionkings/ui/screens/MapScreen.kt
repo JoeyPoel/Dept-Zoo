@@ -60,6 +60,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     val allFilterNames = MarkerType.entries.map { it.label }
 
     LaunchedEffect(Unit) {
+
+
             zoneViewModel.getAllZones()
             zoneViewModel.getAllHabitats()
     }
@@ -72,7 +74,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
         mapView.annotations.cleanup()
 
         when (selectedFilter) {
-            null, MarkerType.ZONES.label -> {
+            null,
+            MarkerType.ZONES.label -> {
                 if (zoneState is Resource.Success) {
                     zoneState.data?.let { addZoneMarkers(mapView, it,) }
                 }
@@ -316,46 +319,57 @@ fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Doub
             } ?: return@let
 
             val finalBitmap = if (zoomLevel > 17) {
-                val animalText = habitat.animals.joinToString(", ") { it.name }
-                Log.d("addHabitatMarkers", "Animal text: $animalText")
+                val animalNames = habitat.animals.map { it.name }
+                val maxVisible = 3
+                val visibleAnimals = animalNames.take(maxVisible)
+                val remainingCount = animalNames.size - maxVisible
 
+                val lines = if (remainingCount > 0) {
+                    visibleAnimals + "+$remainingCount more"
+                } else {
+                    visibleAnimals
+                }
+
+// Paint setup
                 val textPaint = Paint().apply {
                     color = Color.Black.toArgb()
-                    textSize = 48f
+                    textSize = 42f
                     typeface = Typeface.DEFAULT_BOLD
                     isAntiAlias = true
                     textAlign = Paint.Align.CENTER
                 }
 
-                val padding = 20
-                val textHeight = 80
-                val textWidth = textPaint.measureText(animalText).toInt() + padding * 2
-                val combinedWidth = maxOf(markerBitmap.width, textWidth)
+                val padding = 24
+                val lineHeight = 44
+                val textHeight = lineHeight * lines.size + padding
+                val combinedWidth = maxOf(markerBitmap.width, lines.maxOf { textPaint.measureText(it).toInt() } + padding * 2)
                 val combinedHeight = markerBitmap.height + textHeight + padding
 
                 val combinedBitmap = Bitmap.createBitmap(combinedWidth, combinedHeight, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(combinedBitmap)
 
-// Draw rounded background
                 val backgroundPaint = Paint().apply {
                     color = Color.White.toArgb()
                     style = Paint.Style.FILL
                     isAntiAlias = true
-                    setShadowLayer(8f, 0f, 4f, Color.Gray.toArgb())
+                    setShadowLayer(6f, 0f, 3f, Color.Gray.toArgb())
                 }
+
                 val rect = RectF(
                     0f,
                     0f,
                     combinedWidth.toFloat(),
-                    textHeight.toFloat()
+                    textHeight.toFloat() + padding
                 )
+
                 canvas.drawRoundRect(rect, 20f, 20f, backgroundPaint)
 
-// Draw text
-                val textY = textHeight / 2f - (textPaint.descent() + textPaint.ascent()) / 2
-                canvas.drawText(animalText, (combinedWidth / 2).toFloat(), textY, textPaint)
+                lines.forEachIndexed { index, line ->
+                    val y = padding / 2 + (index + 1) * lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
+                    canvas.drawText(line, (combinedWidth / 2f), y, textPaint)
+                }
 
-// Draw the original marker bitmap below the text box
+// Draw the marker below the text
                 canvas.drawBitmap(
                     markerBitmap,
                     ((combinedWidth - markerBitmap.width) / 2f),

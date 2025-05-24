@@ -40,7 +40,7 @@ class AnimalRepository {
                     val zoneColor = data["zoneColor"] as String
                     val zoneTextColor = data["zoneTextColor"] as String
                     val habitatName = data["habitatName"] as String
-                    val habitatLocation = data["location"] as GeoPoint
+                    val habitatLocation = data["location"] as GeoPoint?
 
                     val weightMaleMin = data["weightMaleMin"] as Double
                     val weightMaleMax = data["weightMaleMax"] as Double
@@ -107,7 +107,7 @@ class AnimalRepository {
                 val zoneColor = data["zoneColor"] as String
                 val zoneTextColor = data["zoneTextColor"] as String
                 val habitatName = data["habitatName"] as String
-                val habitatLocation = data["location"] as GeoPoint
+                val habitatLocation = data["location"] as GeoPoint?
 
                 val weightMaleMin = data["weightMaleMin"] as Double
                 val weightMaleMax = data["weightMaleMax"] as Double
