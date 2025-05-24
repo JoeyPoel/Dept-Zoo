@@ -29,8 +29,6 @@ import com.example.lionkings.ui.screens.NewsDetailScreen
 import com.example.lionkings.ui.screens.NewsListScreen
 import com.example.lionkings.ui.screens.ZooScreens
 import com.example.lionkings.ui.screens.AnimalRecognitionScreen
-import com.example.lionkings.ui.screens.BlogDetailScreen
-import com.example.lionkings.ui.screens.HomeScreen
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
@@ -40,10 +38,10 @@ import com.example.lionkings.ui.theme.customComposables.TopAppBar
 import com.example.lionkings.viewmodel.ActivityViewModel
 import com.example.lionkings.viewmodel.AnimalRecognitionViewModel
 import com.example.lionkings.viewmodel.AnimalViewModel
-import com.example.lionkings.viewmodel.BlogViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
+import com.example.lionkings.ui.screens.NotificationScreen
 import com.example.lionkings.ui.screens.InformationScreen
 
 
@@ -72,7 +70,6 @@ fun MainScaffold(navController: NavHostController) {
     val informationViewModel: InformationViewModel = viewModel()
     val activityViewModel: ActivityViewModel = viewModel()
     val animalRecognitionViewModel: AnimalRecognitionViewModel = viewModel()
-    val blogViewModel: BlogViewModel = viewModel()
 
     val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
@@ -85,8 +82,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
         ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
-        ZooScreens.HomeScreen.route -> "Lion Kings"
-        ZooScreens.BlogDetailScreen.route -> "Blog"
+        ZooScreens.NotificationScreen.route -> "Meldingen"
         else -> null
     }
 
@@ -141,8 +137,7 @@ fun MainScaffold(navController: NavHostController) {
             newsViewModel = newsViewModel,
             informationViewModel = informationViewModel,
             activityViewModel = activityViewModel,
-            animalRecognitionViewModel = animalRecognitionViewModel,
-            blogViewmodel = blogViewModel
+            animalRecognitionViewModel = animalRecognitionViewModel
         )
     }
 }
@@ -156,14 +151,20 @@ fun NavigationHost(
     newsViewModel: NewsViewModel,
     informationViewModel: InformationViewModel,
     activityViewModel: ActivityViewModel,
-    animalRecognitionViewModel: AnimalRecognitionViewModel,
-    blogViewmodel: BlogViewModel
+    animalRecognitionViewModel: AnimalRecognitionViewModel
 ) {
     NavHost(
         navController = navController,
+        startDestination = ZooScreens.NotificationScreen.route,
         startDestination = ZooScreens.HomeScreen.route,
         startDestination = ZooScreens.InformationScreen.route,
     ) {
+        composable(ZooScreens.NotificationScreen.route) {
+            NotificationScreen(
+                navController = navController,
+                innerPadding = innerPadding
+            )
+        }
         composable(ZooScreens.Map.route) {
             MapScreen(
                 navController = navController,
