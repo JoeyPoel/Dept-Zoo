@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.lionkings.R
 import com.example.lionkings.data.model.Information
 import com.example.lionkings.ui.theme.customComposables.FaqSection
+import com.example.lionkings.ui.theme.customComposables.FilterBar
 
 
 @Composable
@@ -65,34 +66,19 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
 
         val buttonLabels = listOf("Alle info", "Tickets", "Toegankelijkheid", "Zorgkaart", "Openbaar Vervoer", "Eten & drinken")
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(vertical = 8.dp)
-        ) {
-            buttonLabels.forEach { label ->
-                val isSelected = selectedCategory == label
-
-                Button(
-                    onClick = {
-                        selectedCategory = label
-                        if (label == "Alle info") {
-                            viewModel.getAllInformation()
-                        } else {
-                            viewModel.getCategoryInformation(label)
-                        }
-                    },
-                    modifier = Modifier.padding(end = 8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isSelected) Color.Black else Color.White,
-                        contentColor = if (isSelected) Color.White else Color.Black
-                    )
-                ) {
-                    Text(text = label)
+        FilterBar(
+            names = buttonLabels,
+            onSelectionChanged = { selected ->
+                selectedCategory = selected ?: "Alle info"
+                if (selected == null || selected == "Alle info") {
+                    viewModel.getAllInformation()
+                } else {
+                    viewModel.getCategoryInformation(selected)
                 }
             }
-        }
+        )
+
+
 
         Spacer(modifier = Modifier.height(20.dp))
 
