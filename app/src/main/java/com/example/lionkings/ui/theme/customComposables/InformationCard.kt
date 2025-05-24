@@ -22,18 +22,25 @@ import androidx.compose.ui.res.painterResource
 @Composable
 fun InformationCard(info: Information) {
     val imageRes = when {
-        info.title.contains("parkeren", ignoreCase = true) -> R.drawable.car
-        info.title.contains("openbaar vervoer", ignoreCase = true) || info.title.contains("tram", ignoreCase = true) -> R.drawable.tram
-        info.title.contains("elektrische", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.charging
-        info.title.contains("metro", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.tram
-        info.title.contains("bus", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.bus
-        info.title.contains("hond", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.dog
-        info.title.contains("eten", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.food
-        info.title.contains("groep", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.people
-        info.title.contains("ticket", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.ticket
-        info.title.contains("zorg", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.medical
-        info.title.contains("toegankelijk", ignoreCase = true) || info.title.contains("laad", ignoreCase = true) -> R.drawable.wheelchair
-
+        info.title.contains("parkeren", ignoreCase = true) ||
+                info.title.contains("parkeertarieven", ignoreCase = true)-> R.drawable.car
+        info.title.contains("openbaar", ignoreCase = true) ||
+                info.title.contains("tram", ignoreCase = true) ||
+                info.title.contains("metro", ignoreCase = true)-> R.drawable.tram
+        info.title.contains("elektrische", ignoreCase = true) -> R.drawable.charging
+        info.title.contains("bus", ignoreCase = true) -> R.drawable.bus
+        info.title.contains("hond", ignoreCase = true) -> R.drawable.dog
+        info.title.contains("eten", ignoreCase = true) ||
+                info.title.contains("eten", ignoreCase = true) -> R.drawable.food
+        info.title.contains("groep", ignoreCase = true) ||
+                info.title.contains("voor", ignoreCase = true) -> R.drawable.people
+        info.title.contains("tickets", ignoreCase = true) ||
+                info.title.contains("groote", ignoreCase = true) ||
+                info.title.contains("micropia", ignoreCase = true) ||
+                info.title.contains("artis", ignoreCase = true)-> R.drawable.ticket
+        info.title.contains("zorg", ignoreCase = true) -> R.drawable.medical
+        info.title.contains("toegankelijk", ignoreCase = true) ||
+                info.title.contains("rolstoel", ignoreCase = true) -> R.drawable.wheelchair
 
         else -> R.drawable.info
     }
@@ -80,7 +87,7 @@ fun InformationCard(info: Information) {
             }
 
             Image(
-                painter = painterResource(id = R.drawable.ic_arrow_right), // voeg jouw pijl-afbeelding toe als arrow.png/svg in drawable
+                painter = painterResource(id = R.drawable.ic_arrow_right),
                 contentDescription = "Meer info",
                 modifier = Modifier.size(20.dp)
             )
