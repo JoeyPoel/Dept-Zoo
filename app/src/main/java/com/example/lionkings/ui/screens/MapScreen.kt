@@ -54,7 +54,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
     var zoomLevel by remember { mutableStateOf(16.5) }
-
+    val textColor = MaterialTheme.colorScheme.primary.toArgb()
+    val backgroundColor = MaterialTheme.colorScheme.surface.toArgb()
     var selectedFilter by remember { mutableStateOf<String?>(null) }
 
     val allFilterNames = MarkerType.entries.map { it.label }
@@ -80,9 +81,9 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             }
             MarkerType.ANIMALS.label -> {
                     habitatState.data?.let { habitats ->
-                        addHabitatMarkers(mapView, habitats, zoomLevel)
+                        addHabitatMarkers(mapView, habitats, zoomLevel, textColor, backgroundColor)
 
-                }
+                    }
             }
         }
     }
@@ -170,9 +171,14 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 focusRequester = focusRequester
             )
             Spacer(modifier = Modifier.height(16.dp))
-            FilterBar(names = allFilterNames, onSelectionChanged = {
-                selectedFilter = if (selectedFilter == it) null else it
-            })
+            FilterBar(
+                names = allFilterNames,
+                selectedFilter = selectedFilter,
+                isDataLoaded = zoneState is Resource.Success && habitatState is Resource.Success,
+                onSelectionChanged = {
+                    selectedFilter = if (selectedFilter == it) null else it
+                }
+            )
         }
 
         Column(
@@ -293,7 +299,13 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     return "file://${file.absolutePath}"
 }
 
-fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Double = 16.0) {
+fun addHabitatMarkers(
+    mapView: MapView,
+    habitats: List<Habitat>,
+    zoomLevel: Double = 16.0,
+    textColor: Int,
+    backgroundColor: Int
+) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
     val context = mapView.context
@@ -329,7 +341,7 @@ fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Doub
                 }
 
                 val textPaint = Paint().apply {
-                    color = Color.Black.toArgb()
+                    color = textColor
                     textSize = 42f
                     typeface = Typeface.DEFAULT_BOLD
                     isAntiAlias = true
@@ -347,7 +359,7 @@ fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Doub
 
                 // Draw the marker bitmap at the top center
                 val backgroundPaint = Paint().apply {
-                    color = Color.White.toArgb()
+                    color = backgroundColor
                     style = Paint.Style.FILL
                     isAntiAlias = true
                     setShadowLayer(6f, 0f, 3f, Color.Gray.toArgb())

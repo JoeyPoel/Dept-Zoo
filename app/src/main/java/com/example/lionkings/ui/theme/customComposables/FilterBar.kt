@@ -25,9 +25,11 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun FilterBar(
     names: List<String>,
+    selectedFilter: String? = null,
+    isDataLoaded: Boolean = false,
     onSelectionChanged: (String?) -> Unit = {}
 ) {
-    var selectedName by remember { mutableStateOf<String?>(null) }
+    var internalSelected by remember { mutableStateOf<String?>(selectedFilter) }
 
     LazyRow(
         modifier = Modifier
@@ -35,34 +37,44 @@ fun FilterBar(
             .padding(vertical = 8.dp)
     ) {
         itemsIndexed(names) { index, name ->
-            val isSelected = selectedName == name
+            val isControlledExternally = selectedFilter != null || isDataLoaded
+            val isSelected = if (isControlledExternally) selectedFilter == name else internalSelected == name
+            val isThemegeBiedenDefault = name == "Themagebieden" &&
+                    (selectedFilter == null || selectedFilter == name) &&
+                    isDataLoaded
+
             val startPadding = if (index == 0) 16.dp else 8.dp
             val endPadding = if (index == names.lastIndex) 16.dp else 8.dp
+
+            val backgroundColor = when {
+                isThemegeBiedenDefault -> MaterialTheme.colorScheme.primary
+                isSelected -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.surface
+            }
+
+            val textColor = when {
+                isThemegeBiedenDefault -> MaterialTheme.colorScheme.onPrimary
+                isSelected -> MaterialTheme.colorScheme.onPrimary
+                else -> MaterialTheme.colorScheme.onSurface
+            }
 
             Box(
                 modifier = Modifier
                     .padding(start = startPadding, end = endPadding)
                     .clickable {
-                        selectedName = if (isSelected) {
-                            onSelectionChanged(null)
-                            null
-                        } else {
-                            onSelectionChanged(name)
-                            name
-                        }
+                        val newSelection = if (isSelected) null else name
+                        if (!isControlledExternally) internalSelected = newSelection
+                        onSelectionChanged(newSelection)
                     }
             ) {
                 Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surface
-                    ),
+                    colors = CardDefaults.cardColors(containerColor = backgroundColor),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Text(
                         text = name,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
+                        color = textColor
                     )
                 }
             }
