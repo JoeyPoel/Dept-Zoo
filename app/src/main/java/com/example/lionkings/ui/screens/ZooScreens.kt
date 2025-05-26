@@ -18,7 +18,7 @@ enum class ZooScreens(val route: String, val labelResId: Int, val iconBaseName: 
     NewsDetailScreen("newsDetailScreen", 1, "nieuwsDetails"),
     AnimalDetailScreen("animalDetail/{animalName}",1,"AnimalDetail"),
     BlogDetailScreen("blogDetailScreen/{blogId}", 1, "blogDetail"),
-    HomeScreen("homeScreen",1,"home");
+    HomeScreen("homescreen", R.string.nav_home,"home");
 
     fun iconName(selected: Boolean) = if (selected) "${iconBaseName}_active" else "${iconBaseName}_normal"
     fun backgroundColor(selected: Boolean) = if (selected) Color.Black else Color.White
