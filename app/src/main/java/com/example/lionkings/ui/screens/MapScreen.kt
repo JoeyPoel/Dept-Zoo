@@ -52,15 +52,13 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     val zoneViewModel: ZoneViewModel = viewModel()
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
-    var zoomLevel by remember { mutableStateOf(16.0) }
+    var zoomLevel by remember { mutableStateOf(16.5) }
 
     var selectedFilter by remember { mutableStateOf<String?>(null) }
 
     val allFilterNames = MarkerType.entries.map { it.label }
 
     LaunchedEffect(Unit) {
-
-
             zoneViewModel.getAllZones()
             zoneViewModel.getAllHabitats()
     }
@@ -317,6 +315,8 @@ fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Doub
                 bmp
             } ?: return@let
 
+
+            // If zoom level is greater than 17, create a bitmap with animal names
             val finalBitmap = if (zoomLevel > 17) {
                 val animalNames = habitat.animals.map { it.name }
                 val maxVisible = 3
@@ -329,7 +329,6 @@ fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Doub
                     visibleAnimals
                 }
 
-// Paint setup
                 val textPaint = Paint().apply {
                     color = Color.Black.toArgb()
                     textSize = 42f
@@ -337,7 +336,7 @@ fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Doub
                     isAntiAlias = true
                     textAlign = Paint.Align.CENTER
                 }
-
+                // Calculate the height of the text based on the number of lines
                 val padding = 24
                 val lineHeight = 44
                 val textHeight = lineHeight * lines.size + padding
@@ -347,42 +346,41 @@ fun addHabitatMarkers(mapView: MapView, habitats: List<Habitat>, zoomLevel: Doub
                 val combinedBitmap = Bitmap.createBitmap(combinedWidth, combinedHeight, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(combinedBitmap)
 
+                // Draw the marker bitmap at the top center
                 val backgroundPaint = Paint().apply {
                     color = Color.White.toArgb()
                     style = Paint.Style.FILL
                     isAntiAlias = true
                     setShadowLayer(6f, 0f, 3f, Color.Gray.toArgb())
                 }
-
+                // Draw the background rectangle
                 val rect = RectF(
                     0f,
                     0f,
                     combinedWidth.toFloat(),
                     textHeight.toFloat() + padding
                 )
-
+                // Draw the background rectangle with rounded corners
                 canvas.drawRoundRect(rect, 20f, 20f, backgroundPaint)
 
                 lines.forEachIndexed { index, line ->
                     val y = padding / 2 + (index + 1) * lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
                     canvas.drawText(line, (combinedWidth / 2f), y, textPaint)
                 }
-
-// Draw the marker below the text
+                // Draw the marker bitmap below the text
                 canvas.drawBitmap(
                     markerBitmap,
                     ((combinedWidth - markerBitmap.width) / 2f),
                     textHeight.toFloat(),
                     null
                 )
-
+                // Return the combined bitmap with marker and text
                 combinedBitmap
 
             } else {
                 markerBitmap
             }
-
-            // Add to map
+            // Create PointAnnotationOptions with the point and icon
             val pointAnnotationOptions = PointAnnotationOptions()
                 .withPoint(point)
                 .withIconImage(finalBitmap)

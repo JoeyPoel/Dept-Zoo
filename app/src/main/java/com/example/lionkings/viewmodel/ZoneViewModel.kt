@@ -53,6 +53,12 @@ class ZoneViewModel : ViewModel() {
         }
     }
 
+
+    /**
+     * Fetches all habitats from the repository and updates the habitatState.
+     *
+     * @author Jasper Schilder
+     */
     var habitatState = mutableStateOf<Resource<List<Habitat>>>(Resource.Loading())
         private set
 
