@@ -70,18 +70,24 @@ fun NewsListScreen(
                     .padding(16.dp)
             ) {
                 items(newsList ?: emptyList()) { news ->
-                    NewsCard(news, navController)
+                    NewsCard(
+                        news,
+                        onNewsClick = {
+                            viewModel.selectNewsItem(it)
+                            navController.navigate(ZooScreens.NewsDetailScreen.route)
+                        },
+                    )
                 }
-
             }
         }
     }
 }
 
-
-
 @Composable
-fun NewsCard(news: News, navController: NavController) {
+fun NewsCard(
+    news: News,
+    onNewsClick: (News) -> Unit
+) {
     CustomCard(
         title = news.title,
         description = news.description,
@@ -90,7 +96,7 @@ fun NewsCard(news: News, navController: NavController) {
         date = news.date,
 
         //send user to detailScreen
-        onClick = { navController.navigate(ZooScreens.NewsDetailScreen.route) },
+        onClick = { onNewsClick(news) },
         trailingContent = {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,

@@ -31,6 +31,8 @@ import com.example.lionkings.ui.screens.ZooScreens
 import com.example.lionkings.ui.screens.AnimalRecognitionScreen
 import com.example.lionkings.ui.screens.BlogDetailScreen
 import com.example.lionkings.ui.screens.HomeScreen
+import com.example.lionkings.ui.screens.BlogDetailScreen
+import com.example.lionkings.ui.screens.HomeScreen
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
@@ -40,6 +42,7 @@ import com.example.lionkings.ui.theme.customComposables.TopAppBar
 import com.example.lionkings.viewmodel.ActivityViewModel
 import com.example.lionkings.viewmodel.AnimalRecognitionViewModel
 import com.example.lionkings.viewmodel.AnimalViewModel
+import com.example.lionkings.viewmodel.BlogViewModel
 import com.example.lionkings.viewmodel.BlogViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
@@ -82,17 +85,19 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
-        ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
+        ZooScreens.NewsDetailScreen.route -> "Nieuwsbericht"
         ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.HomeScreen.route -> "Lion Kings"
         ZooScreens.BlogDetailScreen.route -> "Blog"
+        ZooScreens.NotificationScreen.route -> "Meldingen"
         else -> null
     }
 
     val actionIcon = when (currentRoute) {
         ZooScreens.ActivityScreen.route -> Icons.Default.CalendarToday
         ZooScreens.ActivityDetailScreen.route -> Icons.Default.NotificationsNone
+        ZooScreens.HomeScreen.route -> Icons.Default.CameraAlt
         ZooScreens.Overview.route -> Icons.Default.CameraAlt
         else -> null
     }
@@ -100,6 +105,7 @@ fun MainScaffold(navController: NavHostController) {
     val actionIconDescription = when (currentRoute) {
         ZooScreens.ActivityScreen.route -> "Kalender"
         ZooScreens.ActivityDetailScreen.route -> "Notificatie bel"
+        ZooScreens.HomeScreen.route -> "Dier Herkenning AI"
         ZooScreens.Overview.route -> "Dier Herkenning AI"
         else -> null
     }
@@ -107,6 +113,11 @@ fun MainScaffold(navController: NavHostController) {
     // Lambda voor actie bij klikken op actionIcon
     val actionIconClick: (() -> Unit)? = when (currentRoute) {
         ZooScreens.Overview.route -> {
+            {
+                navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
+            }
+        }
+        ZooScreens.HomeScreen.route -> {
             {
                 navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
             }
@@ -161,7 +172,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.InformationScreen.route,
+        startDestination = ZooScreens.HomeScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(
@@ -209,6 +220,7 @@ fun NavigationHost(
         }
         composable(ZooScreens.NewsDetailScreen.route) {
             NewsDetailScreen(
+                viewModel = newsViewModel,
                 innerPadding = innerPadding
             )
         }
@@ -235,7 +247,9 @@ fun NavigationHost(
         composable(ZooScreens.HomeScreen.route) {
             HomeScreen(
                 blogViewModel = blogViewmodel,
-                navController = navController
+                newsViewModel = newsViewModel,
+                navController = navController,
+                innerPadding = innerPadding
             )
         }
         composable(
@@ -246,12 +260,6 @@ fun NavigationHost(
                 viewModel = blogViewmodel,
                 backStackEntry = backStackEntry,
                 innerPadding = innerPadding
-            )
-        }
-        composable(ZooScreens.InformationScreen.route) {
-            InformationScreen(
-                viewModel = informationViewModel,
-                category = String.toString()
             )
         }
         composable(
