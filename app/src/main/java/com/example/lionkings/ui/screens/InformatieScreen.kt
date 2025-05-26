@@ -42,7 +42,7 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
     val scrollState = rememberScrollState()
 
     LaunchedEffect(Unit) {
-        viewModel.getCategoryInformation(category)
+        viewModel.getAllInformation()
     }
 
     Column(
