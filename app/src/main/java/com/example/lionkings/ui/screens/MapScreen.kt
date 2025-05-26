@@ -2,7 +2,6 @@ package com.example.lionkings.ui.screens
 
 import android.content.Context
 import android.graphics.*
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +30,7 @@ import com.example.lionkings.data.model.MarkerType
 import com.example.lionkings.data.model.Zone
 import com.example.lionkings.ui.theme.customComposables.FilterBar
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
+import com.example.lionkings.viewmodel.HabitatViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.mapbox.geojson.Point
 import com.mapbox.maps.*
@@ -49,6 +49,7 @@ import java.io.FileOutputStream
 
 @Composable
 fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
+    val habitatViewModel: HabitatViewModel = viewModel()
     val zoneViewModel: ZoneViewModel = viewModel()
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
@@ -60,12 +61,12 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
 
     LaunchedEffect(Unit) {
             zoneViewModel.getAllZones()
-            zoneViewModel.getAllHabitats()
+            habitatViewModel.getAllHabitats()
     }
 
     val zoneState = zoneViewModel.zoneState.value
 
-    val habitatState = zoneViewModel.habitatState.value
+    val habitatState = habitatViewModel.habitatState.value
     val isLoading = zoneState is Resource.Loading || habitatState is Resource.Loading
     LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
         mapView.annotations.cleanup()
