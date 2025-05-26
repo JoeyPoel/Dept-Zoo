@@ -120,7 +120,6 @@ class ZoneRepository {
                             habitat = Habitat(habitatName, zone, habitatLocation), // reference to current habitat
                         )
                     }
-                    Log.d("ZoneRepository", "Animals in habitat $habitatName: $animals")
                     val habitat = Habitat(
                         name = habitatName,
                         location = habitatLocation,

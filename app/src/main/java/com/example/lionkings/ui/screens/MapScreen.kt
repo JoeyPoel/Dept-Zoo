@@ -79,7 +79,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             }
             MarkerType.ANIMALS.label -> {
                     habitatState.data?.let { habitats ->
-                        Log.d("MapScreen", "Adding habitat markers, count: ${habitats.size}")
                         addHabitatMarkers(mapView, habitats, zoomLevel)
 
                 }
@@ -152,7 +151,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                         style.addSource(imageSource)
                         val rasterLayer = RasterLayer("image-layer", "overlay-image").apply { rasterOpacity(0.8) }
                         style.addLayer(rasterLayer)
-                        Log.d("MapScreen", "Map style loaded")
                     }
                 }
             },

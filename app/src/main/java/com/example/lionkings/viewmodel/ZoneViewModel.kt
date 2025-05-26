@@ -65,7 +65,6 @@ class ZoneViewModel : ViewModel() {
     fun getAllHabitats() {
         viewModelScope.launch {
             val result = repository.getHabitats()
-            Log.d("ZoneViewModel", "Fetched habitats result: $result")
             habitatState.value = result
         }
     }
