@@ -49,7 +49,7 @@ fun BottomNavBar(navController: NavHostController) {
             ZooScreens.HomeScreen,
             ZooScreens.Map,
             ZooScreens.ActivityScreen,
-            ZooScreens.Overview
+            ZooScreens.InformationScreen
         )
 
         items.forEach { screen ->
@@ -80,7 +80,7 @@ fun BottomNavBar(navController: NavHostController) {
                             ZooScreens.HomeScreen.route -> stringResource(R.string.desc_nav_home)
                             ZooScreens.Map.route -> stringResource(R.string.desc_nav_map)
                             ZooScreens.ActivityScreen.route -> stringResource(R.string.desc_nav_activities)
-                            ZooScreens.Overview.route -> stringResource(R.string.desc_nav_overview)
+                            ZooScreens.InformationScreen.route -> stringResource(R.string.desc_nav_overview)
                             else -> stringResource(id = screen.labelResId)
                         },
                         modifier = Modifier.size(24.dp)
