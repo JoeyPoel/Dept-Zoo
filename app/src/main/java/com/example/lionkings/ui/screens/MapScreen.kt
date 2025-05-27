@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
@@ -101,8 +103,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
                 if (facilityResource is Resource.Success) {
                     facilityResource.data?.let { facilities ->
                         val toilets = facilities.filter { it.type == FacilityType.TOILET }
-                        addFacilityMarkers(mapView, toilets) { clickedFacility ->
-                            facilityViewModel.selectFacility(clickedFacility)
+                        addFacilityMarkers(mapView, toilets) { clickedFacility, screenPosition ->
+                            facilityViewModel.selectFacility(clickedFacility, screenPosition)
                         }
                     }
                 }
@@ -111,15 +113,14 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
                 if (facilityResource is Resource.Success) {
                     facilityResource.data?.let { facilities ->
                         val restaurants = facilities.filter { it.type == FacilityType.RESTAURANT }
-                        addFacilityMarkers(mapView, restaurants) { clickedFacility ->
-                            facilityViewModel.selectFacility(clickedFacility)
+                        addFacilityMarkers(mapView, restaurants) { clickedFacility, screenPosition ->
+                            facilityViewModel.selectFacility(clickedFacility, screenPosition)
                         }
                     }
                 }
             }
         }
     }
-
 
     fun updateZoom(newZoom: Double) {
         zoomLevel = newZoom
@@ -192,11 +193,48 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
         )
 
         // The following code is used to show a popup when clicking on a facility marker.
-        selectedFacility?.let { facility ->
-            FacilityPopup(
-                facility = facility,
-                onClose = { facilityViewModel.clearSelectedFacility() }
-            )
+        selectedFacility?.let { data ->
+            val density = LocalDensity.current
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .zIndex(2f)
+            ) {
+                with(density) {
+                    FacilityPopup(
+                        facility = data.facility,
+                        onClose = { facilityViewModel.clearSelectedFacility() },
+                        modifier = Modifier
+                            .absoluteOffset {
+                                IntOffset(
+                                    x = data.screenPosition.x.toInt() - 150,
+                                    y = data.screenPosition.y.toInt() - 300
+                                )
+                            }
+                    )
+                }
+            }
+        }
+
+        // The following code will update the location of the popup when scrolling.
+        mapView.mapboxMap.subscribeCameraChanged {
+            facilityViewModel.selectedFacility.value?.let { data ->
+                val updatedScreenPos = mapView.mapboxMap.pixelForCoordinate(
+                    Point.fromLngLat(
+                        data.facility.location!!.longitude,
+                        data.facility.location.latitude
+                    )
+                )
+                facilityViewModel.selectFacility(data.facility, updatedScreenPos)
+            }
+        }
+
+        // The following code will close the popup when clicking outside.
+        mapView.gestures.addOnMapClickListener { point ->
+            if (selectedFacility != null) {
+                facilityViewModel.clearSelectedFacility()
+                true
+            } else false
         }
 
         Column(modifier = Modifier.fillMaxWidth().padding(top = 40.dp)) {
@@ -447,7 +485,7 @@ fun addHabitatMarkers(
 fun addFacilityMarkers(
     mapView: MapView,
     facilities: List<Facility>,
-    onClick: (Facility) -> Unit
+    onClick: (Facility, ScreenCoordinate) -> Unit
 ) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
@@ -484,7 +522,8 @@ fun addFacilityMarkers(
 
         pointAnnotationManager.addClickListener { clickedAnnotation ->
             if (clickedAnnotation == annotation) {
-                onClick(facility)
+                val screenPos = mapView.mapboxMap.pixelForCoordinate(point)
+                onClick(facility, screenPos)
                 true
             } else false
         }
@@ -492,13 +531,9 @@ fun addFacilityMarkers(
 }
 
 @Composable
-fun FacilityPopup(facility: Facility, onClose: () -> Unit) {
+fun FacilityPopup(facility: Facility, onClose: () -> Unit, modifier: Modifier) {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = 100.dp) // afstand vanaf onderkant (boven marker)
-            .zIndex(2f), // zorg dat dit boven de map zit
-        contentAlignment = Alignment.Center
+        modifier = modifier
     ) {
         Card(
             shape = RoundedCornerShape(12.dp),

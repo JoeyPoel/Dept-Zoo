@@ -9,7 +9,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.lionkings.data.api.util.FacilityDataBackup
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Facility
+import com.example.lionkings.data.model.FacilityWithScreenPosition
 import com.example.lionkings.repository.FacilityRepository
+import com.mapbox.maps.ScreenCoordinate
 import kotlinx.coroutines.launch
 
 class FacilityViewModel(application: Application): AndroidViewModel(application) {
@@ -17,7 +19,7 @@ class FacilityViewModel(application: Application): AndroidViewModel(application)
     private val _facilityDataBackup = FacilityDataBackup()
 
     private val _facilityResource: MutableLiveData<Resource<List<Facility>>> = MutableLiveData(Resource.Empty())
-    private val _selectedFacility = mutableStateOf<Facility?>(null)
+    private val _selectedFacility = mutableStateOf<FacilityWithScreenPosition?>(null)
 
     val facilityResource: LiveData<Resource<List<Facility>>>
         get() = _facilityResource
@@ -51,8 +53,8 @@ class FacilityViewModel(application: Application): AndroidViewModel(application)
      * Method which selects a facility.
      * @author Rowen Zaal.
      */
-    fun selectFacility(facility: Facility) {
-        _selectedFacility.value = facility
+    fun selectFacility(facility: Facility, screenPosition: ScreenCoordinate) {
+        _selectedFacility.value = FacilityWithScreenPosition(facility, screenPosition)
     }
 
     /**
