@@ -12,13 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.ui.theme.customComposables.ChatBotSearch
 import com.example.lionkings.viewmodel.ChatbotViewModel
-import androidx.compose.ui.layout.ContentScale
 import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 
 @Composable
@@ -71,7 +68,7 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomStart = 12.dp, bottomEnd = 0.dp))
                         .background(MaterialTheme.colorScheme.onBackground)
                         .padding(12.dp)
                 ) {
@@ -92,11 +89,11 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                     Box(
                         modifier = Modifier
                             .padding(start = 40.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 12.dp, bottomStart = 0.dp))
                             .border(
                                 1.dp,
                                 MaterialTheme.colorScheme.onBackground,
-                                RoundedCornerShape(12.dp)
+                                RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 12.dp, bottomStart = 0.dp)
                             )
                             .background(MaterialTheme.colorScheme.background)
                             .padding(12.dp)
@@ -126,7 +123,7 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(start = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomStart = 12.dp, bottomEnd = 0.dp))
                                 .background(MaterialTheme.colorScheme.onBackground)
                                 .padding(12.dp)
                         ) {
@@ -145,15 +142,14 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                             .fillMaxWidth()
                             .padding(end = 48.dp)
                     ) {
-                        // Tekstbox met padding zodat er ruimte is voor profielfoto linksboven
                         Box(
                             modifier = Modifier
                                 .padding(start = 40.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 12.dp, bottomStart = 0.dp))
                                 .border(
                                     1.dp,
                                     MaterialTheme.colorScheme.onBackground,
-                                    RoundedCornerShape(12.dp)
+                                    RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 12.dp, bottomStart = 0.dp)
                                 )
                                 .background(MaterialTheme.colorScheme.background)
                                 .padding(12.dp)
@@ -172,7 +168,6 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
                             }
                         }
 
-                        // Profielfoto buiten de box, linksboven
                         DrawableImageOrPlaceholder(
                             imageName = "the_all_mighty_wise_lion",
                             modifier = Modifier
@@ -197,12 +192,37 @@ fun ChatbotScreen(viewModel: ChatbotViewModel, innerPadding: PaddingValues) {
 
             if (conversationState is Resource.Empty) {
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "Stel een vraag aan de Artis-gids om te beginnen.",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(end = 48.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .padding(start = 40.dp)
+                                .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 12.dp, bottomStart = 0.dp))
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.onBackground,
+                                    RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 12.dp, bottomStart = 0.dp)
+                                )
+                                .background(MaterialTheme.colorScheme.background)
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = "Waar kan ik je mee helpen?",
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                        }
+                        DrawableImageOrPlaceholder(
+                            imageName = "the_all_mighty_wise_lion",
+                            modifier = Modifier
+                                .size(32.dp)
+                                .align(Alignment.TopStart)
+                                .clip(RoundedCornerShape(50)),
+                            contentDescription = "AI Profiel"
+                        )
+                    }
                 }
             }
         }
