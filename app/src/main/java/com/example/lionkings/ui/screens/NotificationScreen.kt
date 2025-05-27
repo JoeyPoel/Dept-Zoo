@@ -1,5 +1,10 @@
 package com.example.lionkings.ui.screens
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -25,7 +30,24 @@ import com.example.lionkings.data.api.util.showTestNotification
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationScreen(navController: NavController, innerPadding: PaddingValues) {
+    // TODO Temporarily placed here to test notifications. Move to global entry point when notifications backend is live
     val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            context.showTestNotification("Toestemming gegeven", "Je zult nu meldingen ontvangen.")
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -48,6 +70,8 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
             Triple("Voedertijd update", "De voedertijd van de olifanten is gewijzigd.", "1 uur geleden"),
             Triple("Evenement morgen", "Vergeet het voedermoment met giraffen niet!", "Gelezen")
         )
+
+
 
         notifications.forEachIndexed { index, (title, description, time) ->
             Box(
