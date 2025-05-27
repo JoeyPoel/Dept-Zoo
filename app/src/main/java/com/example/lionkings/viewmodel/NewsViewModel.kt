@@ -1,6 +1,7 @@
 package com.example.lionkings.viewmodel
 
 import android.app.Application
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -16,9 +17,12 @@ class NewsViewModel(application: Application): AndroidViewModel(application) {
     private val _dummyNewsData = DummyNewsData()
 
     private val _newsResource: MutableLiveData<Resource<List<News>>> = MutableLiveData(Resource.Empty())
+    private val _selectedNewsItem = mutableStateOf<News?>(null)
 
     val newsResource: LiveData<Resource<List<News>>>
         get() = _newsResource
+
+    val selectedNewsItem = _selectedNewsItem
 
     /**
      * Inserts dummy data into the firestore database.
@@ -41,5 +45,13 @@ class NewsViewModel(application: Application): AndroidViewModel(application) {
         viewModelScope.launch {
             _newsResource.value = _newsRepository.getAllNewsItems()
         }
+    }
+
+    /**
+     * Method which selects an news item to show it on the news detail page.
+     * @author Rowen Zaal.
+     */
+    fun selectNewsItem(newsItem: News) {
+        _selectedNewsItem.value = newsItem
     }
 }

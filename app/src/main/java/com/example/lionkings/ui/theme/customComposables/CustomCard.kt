@@ -16,7 +16,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
-import java.text.SimpleDateFormat
+import com.example.lionkings.data.api.util.formatNewsListDateTime
 import java.util.*
 
 @Composable
@@ -30,7 +30,6 @@ fun CustomCard(
     onClick: () -> Unit = {},
     trailingContent: @Composable (() -> Unit)? = null
 ) {
-    val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
 
     Card(
         modifier = modifier
@@ -84,7 +83,7 @@ fun CustomCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = dateFormatter.format(date),
+                    text = formatNewsListDateTime(date),
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.secondary
                 )

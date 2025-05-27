@@ -10,6 +10,7 @@ enum class ZooScreens(val route: String, val labelResId: Int, val iconBaseName: 
     TestNewsScreen("testnewsscreen", 1, "news"),
     TestInformationScreen("testInformationScreen", 1, "info"),
     TestAnimalScreen("testAnimalScreen", 1, "testAnimalScreen"),
+    NotificationScreen("notifications", 1, "notifications"),
     AnimalRecogntionScreen("AnimalRecognitionScreen", 1, "AnimalRecognition"),
     ActivityScreen("activityscreen", R.string.nav_activities, "agenda"),
     ActivityDetailScreen("activitydetailscreen", R.string.nav_activities, "agenda"),
@@ -17,7 +18,7 @@ enum class ZooScreens(val route: String, val labelResId: Int, val iconBaseName: 
     NewsDetailScreen("newsDetailScreen", 1, "nieuwsDetails"),
     AnimalDetailScreen("animalDetail/{animalName}",1,"AnimalDetail"),
     BlogDetailScreen("blogDetailScreen/{blogId}", 1, "blogDetail"),
-    HomeScreen("homeScreen",1,"home"),
+    HomeScreen("homescreen", R.string.nav_home,"home"),
     ChatbotScreen("chatBotScreen", 1, "chatbot");
 
     fun iconName(selected: Boolean) = if (selected) "${iconBaseName}_active" else "${iconBaseName}_normal"

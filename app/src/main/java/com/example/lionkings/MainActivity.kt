@@ -47,6 +47,7 @@ import com.example.lionkings.viewmodel.ChatbotViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
+import com.example.lionkings.ui.screens.NotificationScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,18 +85,20 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
-        ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
+        ZooScreens.NewsDetailScreen.route -> "Nieuwsbericht"
         ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.HomeScreen.route -> "Lion Kings"
         ZooScreens.BlogDetailScreen.route -> "Blog"
         ZooScreens.ChatbotScreen.route -> "Uw Virtuele Gids"
+        ZooScreens.NotificationScreen.route -> "Meldingen"
         else -> null
     }
 
     val actionIcon = when (currentRoute) {
         ZooScreens.ActivityScreen.route -> Icons.Default.CalendarToday
         ZooScreens.ActivityDetailScreen.route -> Icons.Default.NotificationsNone
+        ZooScreens.HomeScreen.route -> Icons.Default.CameraAlt
         ZooScreens.Overview.route -> Icons.Default.CameraAlt
         ZooScreens.ChatbotScreen.route -> Icons.Default.CameraAlt
         else -> null
@@ -104,6 +107,7 @@ fun MainScaffold(navController: NavHostController) {
     val actionIconDescription = when (currentRoute) {
         ZooScreens.ActivityScreen.route -> "Kalender"
         ZooScreens.ActivityDetailScreen.route -> "Notificatie bel"
+        ZooScreens.HomeScreen.route -> "Dier Herkenning AI"
         ZooScreens.Overview.route -> "Dier Herkenning AI"
         ZooScreens.ChatbotScreen.route -> "Dier Herkenning AI"
         else -> null
@@ -117,6 +121,11 @@ fun MainScaffold(navController: NavHostController) {
             }
         }
         ZooScreens.ChatbotScreen.route -> {
+            {
+                navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
+            }
+        }
+        ZooScreens.HomeScreen.route -> {
             {
                 navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
             }
@@ -175,6 +184,12 @@ fun NavigationHost(
         navController = navController,
         startDestination = ZooScreens.ChatbotScreen.route,
     ) {
+        composable(ZooScreens.NotificationScreen.route) {
+            NotificationScreen(
+                navController = navController,
+                innerPadding = innerPadding
+            )
+        }
         composable(ZooScreens.Map.route) {
             MapScreen(
                 navController = navController,
@@ -221,6 +236,7 @@ fun NavigationHost(
         }
         composable(ZooScreens.NewsDetailScreen.route) {
             NewsDetailScreen(
+                viewModel = newsViewModel,
                 innerPadding = innerPadding
             )
         }
@@ -253,7 +269,9 @@ fun NavigationHost(
         composable(ZooScreens.HomeScreen.route) {
             HomeScreen(
                 blogViewModel = blogViewmodel,
-                navController = navController
+                newsViewModel = newsViewModel,
+                navController = navController,
+                innerPadding = innerPadding
             )
         }
         composable(

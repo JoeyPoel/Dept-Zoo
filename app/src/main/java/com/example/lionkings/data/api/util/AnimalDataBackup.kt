@@ -10,9 +10,9 @@ import com.google.firebase.firestore.GeoPoint
 class AnimalDataBackup {
 
     val zones = listOf(
-        Zone(name = "Apenland", color = "#EE7733", location = GeoPoint(52.3673860294686, 4.914766258778316), textColor = "#000000").apply {
+        Zone(name = "Apenland", color = "#EE7733", location = GeoPoint(52.367055467013884, 4.9147768134906515), textColor = "#000000").apply {
             habitats = listOf(
-                Habitat("Grote Apen", this).apply {
+                Habitat("Grote Apen", this, GeoPoint(52.36707968676012, 4.9148018012739225)).apply {
                     animals = listOf(
                         Animal("Bonobo", this,
                             "De Bonobo is een van de grootste mensapen. Hij leeft in de regenwouden van Congo.\n" +
@@ -25,7 +25,7 @@ class AnimalDataBackup {
                             Range(12.0, 18.0))
                     )
                 },
-                Habitat("Kleine Apen", this).apply {
+                Habitat("Kleine Apen", this, GeoPoint(52.367434517732526, 4.914537506325689)).apply {
                     animals = listOf(
                         Animal("Witte Handpenseel", this,
                             "De witte handpenseel is een klein apensoort die voornamelijk in de bomen leeft.\n" +
@@ -82,7 +82,7 @@ class AnimalDataBackup {
 
         Zone(name = "Aquarium", color = "#1177DD", location = GeoPoint(52.364691870181645, 4.9175791718653326), textColor = "#000000").apply {
             habitats = listOf(
-                Habitat("Zeezoogdieren", this).apply {
+                Habitat("Zeezoogdieren", this, GeoPoint(52.36451493082438, 4.918298700008243)).apply {
                     animals = listOf(
                         Animal("Walrus", this,
                             "De Walrus is een grote zeezoogdier die bekend staat om zijn indrukwekkende slagtanden.\n" +
@@ -95,7 +95,7 @@ class AnimalDataBackup {
                             Range(16.0, 22.0))
                     )
                 },
-                Habitat("Tropische Vissen", this).apply {
+                Habitat("Tropische Vissen", this, GeoPoint(52.36471652207749, 4.917566663425543)).apply {
                     animals = listOf(
                         Animal("Neon Tetra", this,
                             "De Neon Tetra is een kleine vis die bekend staat om zijn felblauwe en rode kleur.\n" +
@@ -152,7 +152,7 @@ class AnimalDataBackup {
 
         Zone(name = "Europese Gieren", color ="#882255", location = GeoPoint(52.365650146992564, 4.918249009281416), textColor = "#FFFFFF").apply {
             habitats = listOf(
-                Habitat("Valken", this).apply {
+                Habitat("Valken", this, GeoPoint(52.36576662512024, 4.917905040582329)).apply {
                     animals = listOf(
                         Animal("Grijze Wouw", this,
                             "De Grijze Wouw is een indrukwekkende roofvogel uit de familie van de valken.\n" +
@@ -165,7 +165,7 @@ class AnimalDataBackup {
                             Range(5.0, 10.0))
                     )
                 },
-                Habitat("Gieren", this).apply {
+                Habitat("Gieren", this, GeoPoint(52.365553709795655, 4.918178625888208)).apply {
                     animals = listOf(
                         Animal("Lammergier", this,
                             "De Lammergier is een grote gier die bekendstaat om zijn indrukwekkende snavel.\n" +
@@ -222,7 +222,7 @@ class AnimalDataBackup {
 
         Zone(name = "Grote Miereneters", color = "#332288", location = GeoPoint(52.36593840505595, 4.914823269353447), textColor = "#FFFFFF").apply {
             habitats = listOf(
-                Habitat("Miereneters", this).apply {
+                Habitat("Miereneters", this, GeoPoint(52.365948733143355, 4.915146236991895)).apply {
                     animals = listOf(
                         Animal("Grote Miereneter", this,
                             "De Grote Miereneter is een opmerkelijk dier dat zijn lange tong gebruikt om mieren te vangen.\n" +
@@ -292,7 +292,7 @@ class AnimalDataBackup {
 
         Zone(name = "Heimans-Eik", color = "#8F4007", location = GeoPoint(0.0,0.0), textColor = "#FFFFFF").apply {
             habitats = listOf(
-                Habitat("Bosdieren", this).apply {
+                Habitat("Bosdieren", this, GeoPoint(52.36494428041399, 4.91863971526674)).apply {
                     animals = listOf(
                         Animal("Hert", this,
                             "Het Hert is een prachtig dier dat voorkomt in bossen en graslanden.\n" +
@@ -305,7 +305,7 @@ class AnimalDataBackup {
                             Range(8.0, 15.0))
                     )
                 },
-                Habitat("Eekhoorns", this).apply {
+                Habitat("Eekhoorns", this, GeoPoint(52.36494428041399, 4.918135459997081)).apply {
                     animals = listOf(
                         Animal("Eekhoorn", this,
                             "Eekhoorns zijn kleine zoogdieren die bekend staan om hun behendigheid en snelheid.\n" +
@@ -362,7 +362,7 @@ class AnimalDataBackup {
 
         Zone(name= "Lemurenland", color = "#00FCCF", location = GeoPoint(52.36680296849226, 4.915292097393541), textColor = "#000000").apply {
             habitats = listOf(
-                Habitat("Madagaskar Lemuren", this).apply {
+                Habitat("Madagaskar Lemuren", this, GeoPoint(52.3667167567413, 4.9155444461975515)).apply {
                     animals = listOf(
                         Animal("Ringstaartmaki", this,
                             "De Ringstaartmaki is een vrolijke lemuur die bekend staat om zijn gekleurde staart.\n" +
@@ -375,7 +375,7 @@ class AnimalDataBackup {
                             Range(8.0, 12.0))
                     )
                 },
-                Habitat("Indri's", this).apply {
+                Habitat("Indri's", this, GeoPoint(52.36643505922804, 4.915056284181179)).apply {
                     animals = listOf(
                         Animal("Indri", this,
                             "De Indri is de grootste lemuur van Madagaskar en staat bekend om zijn krachtige roep.\n" +
@@ -432,7 +432,7 @@ class AnimalDataBackup {
 
         Zone(name = "Micropia", color= "#E03009", location = GeoPoint(52.36691900881773, 4.912739209833912), textColor = "#FFFFFF").apply {
             habitats = listOf(
-                Habitat("Bacteriën", this).apply {
+                Habitat("Bacteriën", this, GeoPoint(52.366556175080575, 4.912293476644154)).apply {
                     animals = listOf(
                         Animal("E. coli", this,
                             "Escherichia coli is een bacterie die vaak voorkomt in de darmen van mensen en dieren.\n" +
@@ -445,7 +445,7 @@ class AnimalDataBackup {
                             Range(0.0, 0.0))
                     )
                 },
-                Habitat("Schimmels", this).apply {
+                Habitat("Schimmels", this, GeoPoint(52.36671340139007, 4.91246513801255)).apply {
                     animals = listOf(
                         Animal("Paddenstoel", this,
                             "Paddenstoelen zijn schimmels die belangrijke rol spelen in ecosystemen als afbrekers.\n" +
@@ -502,7 +502,7 @@ class AnimalDataBackup {
 
         Zone(name = "Planetarium",color = "#00143A", location = GeoPoint(52.36754995343493, 4.913336327096881), textColor = "#FFFFFF").apply {
             habitats = listOf(
-                Habitat("Planeten", this).apply {
+                Habitat("Planeten", this, GeoPoint(52.36760051020056, 4.913417546920645)).apply {
                     animals = listOf(
                         Animal("Aarde", this,
                             "De Aarde is de planeet waarop wij leven, met een rijke biodiversiteit.\n" +
@@ -515,7 +515,7 @@ class AnimalDataBackup {
                             Range(0.0, 0.0))
                     )
                 },
-                Habitat("Sterren", this).apply {
+                Habitat("Sterren", this, GeoPoint(52.36731279163096, 4.913044844749464)).apply {
                     animals = listOf(
                         Animal("Zon", this,
                             "De Zon is een ster die het centrum van ons zonnestelsel vormt.\n" +
@@ -572,7 +572,7 @@ class AnimalDataBackup {
 
         Zone(name="Savannah", color= "#FFC33B", location = GeoPoint(52.36663663098758, 4.917910870995459), textColor = "#000000").apply {
             habitats = listOf(
-                Habitat("Giraffen", this).apply {
+                Habitat("Giraffen", this, GeoPoint(52.36660445135341, 4.918210310760499)).apply {
                     animals = listOf(
                         Animal("Giraffe", this,
                             "De giraffe is het hoogste landdier en komt voor in de savannes van Afrika.\n" +
@@ -582,7 +582,25 @@ class AnimalDataBackup {
                             "Giraffe.png",
                             Weight(Range(800.0, 1200.0), Range(600.0, 800.0)),
                             Range(24.0, 28.0),
-                            Range(18.0, 24.0))
+                            Range(18.0, 24.0)),
+                        Animal("Zebra", this,
+                            "Zebra's zijn wilde dieren die bekend staan om hun zwart-witte strepen.\n" +
+                                    "Deze dieren leven in kuddes en eten gras uit de open vlaktes van de savanne.\n" +
+                                    "Zebra's communiceren door geluiden te maken en door hun lichaamstaal.\n" +
+                                    "Ze gebruiken hun strepen om zich te camoufleren en worden vaak beschermd door andere dieren.",
+                            "Zebra.png",
+                            Weight(Range(300.0, 400.0), Range(250.0, 350.0)),
+                            Range(12.0, 18.0),
+                            Range(10.0, 14.0)),
+                        Animal("Gemsbok", this,
+                            "De gemsbok is een indrukwekkende antilope die voorkomt in de droogste savannes van Afrika.\n" +
+                                    "Ze hebben lange, rechte hoorns die hen helpen zich te verdedigen tegen roofdieren.\n" +
+                                    "Gemsbokken kunnen lange periodes zonder water overleven door vocht uit gras te halen.\n" +
+                                    "Ze leven in kleine kuddes en gebruiken hun scherpe zintuigen om gevaar te detecteren.",
+                            "Gemsbok.png",
+                            Weight(Range(220.0, 240.0), Range(150.0, 190.0)),
+                            Range(15.0, 20.0),
+                            Range(10.0, 18.0)),
                     )
                 },
                 Habitat("Leeuwen", this).apply {
@@ -598,19 +616,6 @@ class AnimalDataBackup {
                             Range(9.0, 15.0))
                     )
                 },
-                Habitat("Zebra's", this).apply {
-                    animals = listOf(
-                        Animal("Zebra", this,
-                            "Zebra's zijn wilde dieren die bekend staan om hun zwart-witte strepen.\n" +
-                                    "Deze dieren leven in kuddes en eten gras uit de open vlaktes van de savanne.\n" +
-                                    "Zebra's communiceren door geluiden te maken en door hun lichaamstaal.\n" +
-                                    "Ze gebruiken hun strepen om zich te camoufleren en worden vaak beschermd door andere dieren.",
-                            "Zebra.png",
-                            Weight(Range(300.0, 400.0), Range(250.0, 350.0)),
-                            Range(12.0, 18.0),
-                            Range(10.0, 14.0))
-                    )
-                },
                 Habitat("Wildebeesten", this).apply {
                     animals = listOf(
                         Animal("Wildebeest", this,
@@ -622,19 +627,6 @@ class AnimalDataBackup {
                             Weight(Range(150.0, 250.0), Range(120.0, 180.0)),
                             Range(18.0, 22.0),
                             Range(15.0, 20.0))
-                    )
-                },
-                Habitat("Gemsbokken", this).apply {
-                    animals = listOf(
-                        Animal("Gemsbok", this,
-                            "De gemsbok is een indrukwekkende antilope die voorkomt in de droogste savannes van Afrika.\n" +
-                                    "Ze hebben lange, rechte hoorns die hen helpen zich te verdedigen tegen roofdieren.\n" +
-                                    "Gemsbokken kunnen lange periodes zonder water overleven door vocht uit gras te halen.\n" +
-                                    "Ze leven in kleine kuddes en gebruiken hun scherpe zintuigen om gevaar te detecteren.",
-                            "Gemsbok.png",
-                            Weight(Range(220.0, 240.0), Range(150.0, 190.0)),
-                            Range(15.0, 20.0),
-                            Range(10.0, 18.0))
                     )
                 },
                 Habitat("Neushoorns", this).apply {
@@ -665,7 +657,7 @@ class AnimalDataBackup {
                     )
                 },
 
-                Habitat("Olifanten", this).apply {
+                Habitat("Olifanten", this, GeoPoint(52.36686298978526, 4.917497043738762)).apply {
                     animals = listOf(
                         Animal("Olifant", this,
                             "Olifanten zijn de grootste landdieren op aarde en komen voor in Afrika en Azië.\n" +
@@ -697,7 +689,7 @@ class AnimalDataBackup {
 
         Zone(name="Vlinderpaviljoen", color="#FF5AAF", location = GeoPoint(52.36533169295975, 4.920478939982467), textColor = "#000000").apply {
             habitats = listOf(
-                Habitat("Vlinders", this).apply {
+                Habitat("Vlinders", this, GeoPoint(52.3654214543753, 4.920599511781214)).apply {
                     animals = listOf(
                         Animal("Monarchvlinder", this,
                             "De monarchvlinder is beroemd om zijn lange migraties over duizenden kilometers.\n" +
@@ -710,7 +702,7 @@ class AnimalDataBackup {
                             Range(0.0, 0.0))
                     )
                 },
-                Habitat("Goudsbloemvlinder", this).apply {
+                Habitat("Goudsbloemvlinder", this, GeoPoint(52.36512087239515, 4.920293645999312)).apply {
                     animals = listOf(
                         Animal("Goudsbloemvlinder", this,
                             "De goudsbloemvlinder is een zeldzame soort die vaak te vinden is in tuinen en bossen.\n" +
@@ -767,7 +759,7 @@ class AnimalDataBackup {
 
         Zone(name="Vogelhuis", color="#68089D", location= GeoPoint(52.36753506412197, 4.914149350717092), textColor = "#FFFFFF").apply {
             habitats = listOf(
-                Habitat("Tropische Vogels", this).apply {
+                Habitat("Tropische Vogels", this, GeoPoint(52.367822055885085, 4.913383211986248)).apply {
                     animals = listOf(
                         Animal("Ara", this,
                             "De ara is een kleurrijke papegaai die voorkomt in tropische regenwouden.\n" +
@@ -780,7 +772,7 @@ class AnimalDataBackup {
                             Range(20.0, 40.0))
                     )
                 },
-                Habitat("Pauw", this).apply {
+                Habitat("Pauw", this, GeoPoint(52.36759649042251, 4.914082270501576)).apply {
                     animals = listOf(
                         Animal("Pauw", this,
                             "De pauw is beroemd om zijn prachtige en kleurrijke staart, die ze gebruiken om indruk te maken.\n" +
@@ -837,7 +829,7 @@ class AnimalDataBackup {
 
         Zone(name="Zeeleeuwen",color= "#6588BD", location = GeoPoint(52.36531368849919, 4.920123008675861), textColor = "#000000").apply {
             habitats = listOf(
-                Habitat("Zeeleeuwen", this).apply {
+                Habitat("Zeeleeuwen", this, GeoPoint(52.36528923714854, 4.919939862742657)).apply {
                     animals = listOf(
                         Animal("Zeeleeuw", this,
                             "Zeeleeuwen zijn uitstekende zwemmers die zich vooral voeden met vis en inktvis.\n" +
@@ -977,6 +969,32 @@ class AnimalDataBackup {
 
         Zone(name="Heimans-Eik", color="#8F4007", location = GeoPoint(52.36508920699156, 4.918312803321043), textColor = "#FFFFFF").apply {
             habitats = listOf(
+                Habitat("Bosdieren", this, GeoPoint(52.36494428041399, 4.91863971526674)).apply {
+                    animals = listOf(
+                        Animal("Hert", this,
+                            "Het Hert is een prachtig dier dat voorkomt in bossen en graslanden.\n" +
+                                    "Ze hebben een imposante set gewei, die mannen gebruiken tijdens de paartijd.\n" +
+                                    "Herten eten gras, bladeren en fruit, afhankelijk van het seizoen.\n" +
+                                    "Ze zijn snel en kunnen grote afstanden afleggen op zoek naar voedsel.",
+                            "Hert.png",
+                            Weight(Range(50.0, 130.0), Range(45.0, 110.0)),
+                            Range(10.0, 30.0),
+                            Range(8.0, 15.0))
+                    )
+                },
+                Habitat("Eekhoorns", this, GeoPoint(52.36494428041399, 4.918135459997081)).apply {
+                    animals = listOf(
+                        Animal("Eekhoorn", this,
+                            "Eekhoorns zijn kleine zoogdieren die bekend staan om hun behendigheid en snelheid.\n" +
+                                    "Ze verzamelen noten en zaden om op te slaan voor de winter.\n" +
+                                    "Eekhoorns hebben een lange, pluizige staart en een scherpe geurzin.\n" +
+                                    "Ze leven voornamelijk in bomen, maar kunnen ook op de grond voedsel zoeken.",
+                            "Eekhoorn.png",
+                            Weight(Range(0.1, 0.5), Range(0.05, 0.4)),
+                            Range(3.0, 10.0),
+                            Range(5.0, 8.0))
+                    )
+                },
                 Habitat("Eikenbos", this).apply {
                     animals = listOf(
                         Animal("Eekhoorn", this,
