@@ -19,10 +19,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalContext
+import com.example.lionkings.data.api.util.showTestNotification
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationScreen(navController: NavController, innerPadding: PaddingValues) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -31,6 +34,15 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start
     ) {
+        //TODO remove this when the backend of the notification feature is done. This is a temporary option to test this feature on the frontend :)
+        Button(
+            onClick = {
+                context.showTestNotification("Testmelding", "Dit is een lokale testnotificatie.")
+            },
+            modifier = Modifier.padding(bottom = 16.dp)
+        ) {
+            Text("Toon testmelding")
+        }
         val notifications = listOf(
             Triple("Nieuw dier toegevoegd", "Er is een nieuwe leeuw geboren in het park.", "5 min geleden"),
             Triple("Voedertijd update", "De voedertijd van de olifanten is gewijzigd.", "1 uur geleden"),
