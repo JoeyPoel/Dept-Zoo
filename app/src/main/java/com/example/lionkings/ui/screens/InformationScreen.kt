@@ -19,8 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.viewmodel.InformationViewModel
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -29,7 +27,6 @@ import androidx.compose.ui.Alignment
 import com.example.lionkings.ui.theme.customComposables.InformationCard
 import androidx.compose.ui.res.stringResource
 import com.example.lionkings.R
-import com.example.lionkings.data.model.Information
 import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.ui.theme.customComposables.FilterBar
 
@@ -44,11 +41,12 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
     LaunchedEffect(Unit) {
         viewModel.getAllInformation()
     }
+    Spacer(modifier = Modifier.height(12.dp))
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF3C3C3C))
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(scrollState)
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -57,7 +55,7 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
             text = "Informatie",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -84,7 +82,7 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
 
         when (val state = infoState) {
             is Resource.Loading -> {
-                CircularProgressIndicator(color = Color.White)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
             }
             is Resource.Success -> {
                 val infoList = state.data
@@ -94,14 +92,16 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
                         Spacer(modifier = Modifier.height(12.dp))
                     }
                 } else {
-                    Text(stringResource(R.string.no_info), color = Color.White)
+                    Text(stringResource(R.string.no_info), color = MaterialTheme.colorScheme.onBackground
+                    )
                 }
             }
             is Resource.Error -> {
                 Text("Fout bij laden: ${state.message}", color = Color.Red)
             }
             is Resource.Empty -> {
-                Text(stringResource(R.string.no_info), color = Color.White)
+                Text(stringResource(R.string.no_info), color = MaterialTheme.colorScheme.onBackground
+                )
             }
         }
 
@@ -118,7 +118,7 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
             text = "Veelgestelde vragen",
             fontSize = 25.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.align(Alignment.CenterHorizontally)
 
         )

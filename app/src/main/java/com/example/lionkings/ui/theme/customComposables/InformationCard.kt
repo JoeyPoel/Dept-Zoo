@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.sp
 import com.example.lionkings.R
 import com.example.lionkings.data.model.Information
 import androidx.compose.foundation.Image
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 
@@ -46,15 +47,15 @@ fun InformationCard(info: Information) {
     }
 
     val uriHandler = LocalUriHandler.current
-
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp)
             .clickable { uriHandler.openUri(info.link) }
-    ) {
+    ){
         Row(
             modifier = Modifier
                 .padding(16.dp)
@@ -76,13 +77,13 @@ fun InformationCard(info: Information) {
                     text = info.title,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = info.description,
                     fontSize = 14.sp,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
