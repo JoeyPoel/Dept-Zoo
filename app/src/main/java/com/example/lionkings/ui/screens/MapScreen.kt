@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -77,6 +78,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
     val habitatState = habitatViewModel.habitatState.value
 
     val facilityResource: Resource<List<Facility>> = facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
+    val selectedFacility = facilityViewModel.selectedFacility.value
 
     val isLoading = zoneState is Resource.Loading || habitatState is Resource.Loading
     LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
@@ -99,7 +101,9 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
                 if (facilityResource is Resource.Success) {
                     facilityResource.data?.let { facilities ->
                         val toilets = facilities.filter { it.type == FacilityType.TOILET }
-                        addFacilityMarkers(mapView, toilets)
+                        addFacilityMarkers(mapView, toilets) { clickedFacility ->
+                            facilityViewModel.selectFacility(clickedFacility)
+                        }
                     }
                 }
             }
@@ -107,7 +111,9 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
                 if (facilityResource is Resource.Success) {
                     facilityResource.data?.let { facilities ->
                         val restaurants = facilities.filter { it.type == FacilityType.RESTAURANT }
-                        addFacilityMarkers(mapView, restaurants)
+                        addFacilityMarkers(mapView, restaurants) { clickedFacility ->
+                            facilityViewModel.selectFacility(clickedFacility)
+                        }
                     }
                 }
             }
@@ -184,6 +190,14 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
             },
             modifier = Modifier.fillMaxSize()
         )
+
+        // The following code is used to show a popup when clicking on a facility marker.
+        selectedFacility?.let { facility ->
+            FacilityPopup(
+                facility = facility,
+                onClose = { facilityViewModel.clearSelectedFacility() }
+            )
+        }
 
         Column(modifier = Modifier.fillMaxWidth().padding(top = 40.dp)) {
             val focusRequester = remember { FocusRequester() }
@@ -430,7 +444,11 @@ fun addHabitatMarkers(
  * This function will display the markers on the map by their corresponding facility type.
  * @author Rowen Zaal.
  */
-fun addFacilityMarkers(mapView: MapView, facilities: List<Facility>) {
+fun addFacilityMarkers(
+    mapView: MapView,
+    facilities: List<Facility>,
+    onClick: (Facility) -> Unit
+) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
     val context = mapView.context
@@ -457,15 +475,70 @@ fun addFacilityMarkers(mapView: MapView, facilities: List<Facility>) {
             bmp
         } ?: return@forEach
 
-        val pointAnnotationOptions = PointAnnotationOptions()
-            .withPoint(point)
-            .withIconImage(bitmap)
-            .withIconAnchor(IconAnchor.BOTTOM)
+        val annotation = pointAnnotationManager.create(
+            PointAnnotationOptions()
+                .withPoint(point)
+                .withIconImage(bitmap)
+                .withIconAnchor(IconAnchor.BOTTOM)
+        )
 
-        pointAnnotationManager.create(pointAnnotationOptions)
+        pointAnnotationManager.addClickListener { clickedAnnotation ->
+            if (clickedAnnotation == annotation) {
+                onClick(facility)
+                true
+            } else false
+        }
     }
 }
 
-
-
-
+@Composable
+fun FacilityPopup(facility: Facility, onClose: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = 100.dp) // afstand vanaf onderkant (boven marker)
+            .zIndex(2f), // zorg dat dit boven de map zit
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.cardElevation(8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            modifier = Modifier
+                .wrapContentSize()
+                .padding(8.dp)
+        ) {
+            Box(modifier = Modifier.padding(12.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
+                        Text(
+                            text = facility.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = facility.type.toString().lowercase().replaceFirstChar { it.uppercase() },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Sluiten",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

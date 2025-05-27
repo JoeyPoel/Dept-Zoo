@@ -1,6 +1,7 @@
 package com.example.lionkings.viewmodel
 
 import android.app.Application
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -16,9 +17,12 @@ class FacilityViewModel(application: Application): AndroidViewModel(application)
     private val _facilityDataBackup = FacilityDataBackup()
 
     private val _facilityResource: MutableLiveData<Resource<List<Facility>>> = MutableLiveData(Resource.Empty())
+    private val _selectedFacility = mutableStateOf<Facility?>(null)
 
     val facilityResource: LiveData<Resource<List<Facility>>>
         get() = _facilityResource
+
+    val selectedFacility = _selectedFacility
 
     /**
      * Inserts the data into the firestore database.
@@ -41,5 +45,21 @@ class FacilityViewModel(application: Application): AndroidViewModel(application)
         viewModelScope.launch {
             _facilityResource.value = _facilityRepository.getAllFacilities()
         }
+    }
+
+    /**
+     * Method which selects a facility.
+     * @author Rowen Zaal.
+     */
+    fun selectFacility(facility: Facility) {
+        _selectedFacility.value = facility
+    }
+
+    /**
+     * Method to clear the selectedFacility.
+     * @author Rowen Zaal.
+     */
+    fun clearSelectedFacility() {
+        _selectedFacility.value = null
     }
 }
