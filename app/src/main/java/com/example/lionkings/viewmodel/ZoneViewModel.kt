@@ -50,4 +50,9 @@ class ZoneViewModel : ViewModel() {
             zoneByName.value = repository.getZoneByName(name)
         }
     }
+
+
+
 }
+
+
