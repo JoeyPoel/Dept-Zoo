@@ -86,6 +86,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
     LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
         mapView.annotations.cleanup()
 
+        facilityViewModel.clearSelectedFacility()
+
         when (selectedFilter) {
             null,
             MarkerType.ZONES.label -> {
@@ -198,7 +200,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
             Box(
                 Modifier
                     .fillMaxSize()
-                    .zIndex(2f)
             ) {
                 with(density) {
                     FacilityPopup(
@@ -216,7 +217,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
             }
         }
 
-        // The following code will update the location of the popup when scrolling.
+        // The following code will update the location of the facility popup when scrolling.
         mapView.mapboxMap.subscribeCameraChanged {
             facilityViewModel.selectedFacility.value?.let { data ->
                 val updatedScreenPos = mapView.mapboxMap.pixelForCoordinate(
@@ -229,7 +230,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
             }
         }
 
-        // The following code will close the popup when clicking outside.
+        // The following code will close the facility popup when clicking outside.
         mapView.gestures.addOnMapClickListener { point ->
             if (selectedFacility != null) {
                 facilityViewModel.clearSelectedFacility()
