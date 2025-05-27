@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -25,11 +26,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.model.Facility
+import com.example.lionkings.data.model.FacilityType
 import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.MarkerType
 import com.example.lionkings.data.model.Zone
 import com.example.lionkings.ui.theme.customComposables.FilterBar
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
+import com.example.lionkings.viewmodel.FacilityViewModel
 import com.example.lionkings.viewmodel.HabitatViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.mapbox.geojson.Point
@@ -46,9 +50,11 @@ import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
 import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
+import androidx.core.graphics.createBitmap
+import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 
 @Composable
-fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
+fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, facilityViewModel: FacilityViewModel) {
     val habitatViewModel: HabitatViewModel = viewModel()
     val zoneViewModel: ZoneViewModel = viewModel()
     val context = LocalContext.current
@@ -63,11 +69,15 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
     LaunchedEffect(Unit) {
             zoneViewModel.getAllZones()
             habitatViewModel.getAllHabitats()
+            facilityViewModel.getAllFacilities()
     }
 
     val zoneState = zoneViewModel.zoneState.value
 
     val habitatState = habitatViewModel.habitatState.value
+
+    val facilityResource: Resource<List<Facility>> = facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
+
     val isLoading = zoneState is Resource.Loading || habitatState is Resource.Loading
     LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
         mapView.annotations.cleanup()
@@ -76,7 +86,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             null,
             MarkerType.ZONES.label -> {
                 if (zoneState is Resource.Success) {
-                    zoneState.data?.let { addZoneMarkers(mapView, it,) }
+                    zoneState.data?.let { addZoneMarkers(mapView, it) }
                 }
             }
             MarkerType.ANIMALS.label -> {
@@ -84,6 +94,22 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                         addHabitatMarkers(mapView, habitats, zoomLevel, textColor, backgroundColor)
 
                     }
+            }
+            MarkerType.TOILETS.label -> {
+                if (facilityResource is Resource.Success) {
+                    facilityResource.data?.let { facilities ->
+                        val toilets = facilities.filter { it.type == FacilityType.TOILET }
+                        addFacilityMarkers(mapView, toilets)
+                    }
+                }
+            }
+            MarkerType.RESTAURANTS.label -> {
+                if (facilityResource is Resource.Success) {
+                    facilityResource.data?.let { facilities ->
+                        val restaurants = facilities.filter { it.type == FacilityType.RESTAURANT }
+                        addFacilityMarkers(mapView, restaurants)
+                    }
+                }
             }
         }
     }
@@ -397,6 +423,46 @@ fun addHabitatMarkers(
                 .withIconImage(finalBitmap)
             pointAnnotationManager.create(pointAnnotationOptions)
         }
+    }
+}
+
+/**
+ * This function will display the markers on the map by their corresponding facility type.
+ * @author Rowen Zaal.
+ */
+fun addFacilityMarkers(mapView: MapView, facilities: List<Facility>) {
+    val annotationApi = mapView.annotations
+    val pointAnnotationManager = annotationApi.createPointAnnotationManager()
+    val context = mapView.context
+
+    facilities.forEach { facility ->
+        val location = facility.location ?: return@forEach
+        val point = Point.fromLngLat(location.longitude, location.latitude)
+
+        // The following code selects the correct marker icon by checking the facility type.
+        val drawableRes = when (facility.type) {
+            FacilityType.TOILET -> R.drawable.toilet_marker
+            FacilityType.RESTAURANT -> R.drawable.restaurant_marker
+            null -> R.drawable.empty_marker
+        }
+
+        val markerDrawable = ContextCompat.getDrawable(context, drawableRes)
+        val bitmap = markerDrawable?.let {
+            val width = 115
+            val height = 170
+            it.setBounds(0, 0, width, height)
+            val bmp = createBitmap(width, height)
+            val canvas = Canvas(bmp)
+            it.draw(canvas)
+            bmp
+        } ?: return@forEach
+
+        val pointAnnotationOptions = PointAnnotationOptions()
+            .withPoint(point)
+            .withIconImage(bitmap)
+            .withIconAnchor(IconAnchor.BOTTOM)
+
+        pointAnnotationManager.create(pointAnnotationOptions)
     }
 }
 
