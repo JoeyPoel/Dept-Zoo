@@ -10,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
@@ -39,7 +38,7 @@ fun FilterBar(
         itemsIndexed(names) { index, name ->
             val isControlledExternally = selectedFilter != null || isDataLoaded
             val isSelected = if (isControlledExternally) selectedFilter == name else internalSelected == name
-            val isThemegeBiedenDefault = name == "Themagebieden" &&
+            val isThemegeBiedenDefault = name == "Zones" &&
                     (selectedFilter == null || selectedFilter == name) &&
                     isDataLoaded
 

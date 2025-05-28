@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
@@ -48,9 +47,7 @@ import java.io.File
 import java.io.FileOutputStream
 
 @Composable
-fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
-    val habitatViewModel: HabitatViewModel = viewModel()
-    val zoneViewModel: ZoneViewModel = viewModel()
+fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zoneViewModel: ZoneViewModel, habitatViewModel: HabitatViewModel) {
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
     var zoomLevel by remember { mutableStateOf(16.5) }
@@ -60,39 +57,51 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
 
     val allFilterNames = MarkerType.entries.map { it.label }
 
+    // New state for clicked habitat
+    var selectedHabitat by remember { mutableStateOf<Habitat?>(null) }
+
     LaunchedEffect(Unit) {
-            zoneViewModel.getAllZones()
-            habitatViewModel.getAllHabitats()
+        zoneViewModel.getAllZones()
     }
 
+    LaunchedEffect(selectedFilter) {
+        if (selectedFilter == MarkerType.ANIMALS.label) {
+            habitatViewModel.getAllHabitats()
+        }
+    }
     val zoneState = zoneViewModel.zoneState.value
-
     val habitatState = habitatViewModel.habitatState.value
-    val isLoading = zoneState is Resource.Loading || habitatState is Resource.Loading
+    val isLoading = when (selectedFilter) {
+        MarkerType.ANIMALS.label -> habitatState is Resource.Loading
+        MarkerType.ZONES.label, null -> zoneState is Resource.Loading
+        else -> false
+    }
+
     LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
         mapView.annotations.cleanup()
-
         when (selectedFilter) {
-            null,
-            MarkerType.ZONES.label -> {
+            null, MarkerType.ZONES.label -> {
                 if (zoneState is Resource.Success) {
-                    zoneState.data?.let { addZoneMarkers(mapView, it,) }
+                    zoneState.data?.let { addZoneMarkers(mapView, it) }
                 }
             }
             MarkerType.ANIMALS.label -> {
-                    habitatState.data?.let { habitats ->
-                        addHabitatMarkers(mapView, habitats, zoomLevel, textColor, backgroundColor)
-
+                if (habitatState is Resource.Success) {
+                    habitatState.data?.let {
+                        addHabitatMarkers(mapView, it, zoomLevel, textColor, backgroundColor) { habitat ->
+                            selectedHabitat = habitat
+                        }
                     }
+                }
             }
         }
     }
-
 
     fun updateZoom(newZoom: Double) {
         zoomLevel = newZoom
         mapView.mapboxMap.setCamera(CameraOptions.Builder().zoom(zoomLevel).build())
     }
+
     if (isLoading) {
         Box(
             modifier = Modifier
@@ -104,6 +113,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             CircularProgressIndicator(color = Color.White)
         }
     }
+
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             factory = {
@@ -189,6 +199,32 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
             ZoomButton(onClick = { updateZoom(zoomLevel + 0.5) }, icon = Icons.Default.Add)
             Spacer(modifier = Modifier.height(12.dp))
             ZoomButton(onClick = { updateZoom(zoomLevel - 0.5) }, icon = Icons.Default.Remove)
+        }
+
+
+        selectedHabitat?.let { habitat ->
+            AlertDialog(
+                onDismissRequest = { selectedHabitat = null },
+                title = { Text("Select an animal") },
+                text = {
+                    Column {
+                        habitat.animals.forEach { animal ->
+                            TextButton(onClick = {
+                                navController.navigate("animalDetail/${animal.name}")
+                                selectedHabitat = null
+                            }) {
+                                Text(animal.name)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = { selectedHabitat = null }) {
+                        Text("Cancel")
+                    }
+                }
+            )
         }
     }
 }
@@ -304,7 +340,8 @@ fun addHabitatMarkers(
     habitats: List<Habitat>,
     zoomLevel: Double = 16.0,
     textColor: Int,
-    backgroundColor: Int
+    backgroundColor: Int,
+    onHabitatClick: (Habitat) -> Unit
 ) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
@@ -314,7 +351,6 @@ fun addHabitatMarkers(
         habitat.location?.let { location ->
             val point = Point.fromLngLat(location.longitude, location.latitude)
 
-            // Get marker icon
             val markerDrawable = ContextCompat.getDrawable(context, R.drawable.animal_marker)
             val markerBitmap = markerDrawable?.let {
                 val width = 130
@@ -326,8 +362,6 @@ fun addHabitatMarkers(
                 bmp
             } ?: return@let
 
-
-            // If zoom level is greater than 17, create a bitmap with animal names
             val finalBitmap = if (zoomLevel > 17) {
                 val animalNames = habitat.animals.map { it.name }
                 val maxVisible = 3
@@ -347,7 +381,7 @@ fun addHabitatMarkers(
                     isAntiAlias = true
                     textAlign = Paint.Align.CENTER
                 }
-                // Calculate the height of the text based on the number of lines
+
                 val padding = 24
                 val lineHeight = 44
                 val textHeight = lineHeight * lines.size + padding
@@ -357,48 +391,55 @@ fun addHabitatMarkers(
                 val combinedBitmap = Bitmap.createBitmap(combinedWidth, combinedHeight, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(combinedBitmap)
 
-                // Draw the marker bitmap at the top center
                 val backgroundPaint = Paint().apply {
                     color = backgroundColor
                     style = Paint.Style.FILL
                     isAntiAlias = true
                     setShadowLayer(6f, 0f, 3f, Color.Gray.toArgb())
                 }
-                // Draw the background rectangle
+
                 val rect = RectF(
                     0f,
                     0f,
                     combinedWidth.toFloat(),
                     textHeight.toFloat() + padding
                 )
-                // Draw the background rectangle with rounded corners
                 canvas.drawRoundRect(rect, 20f, 20f, backgroundPaint)
 
                 lines.forEachIndexed { index, line ->
                     val y = padding / 2 + (index + 1) * lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
                     canvas.drawText(line, (combinedWidth / 2f), y, textPaint)
                 }
-                // Draw the marker bitmap below the text
+
                 canvas.drawBitmap(
                     markerBitmap,
                     ((combinedWidth - markerBitmap.width) / 2f),
                     textHeight.toFloat(),
                     null
                 )
-                // Return the combined bitmap with marker and text
-                combinedBitmap
 
+                combinedBitmap
             } else {
                 markerBitmap
             }
-            // Create PointAnnotationOptions with the point and icon
+
             val pointAnnotationOptions = PointAnnotationOptions()
                 .withPoint(point)
                 .withIconImage(finalBitmap)
-            pointAnnotationManager.create(pointAnnotationOptions)
+
+            val annotation = pointAnnotationManager.create(pointAnnotationOptions)
+
+            pointAnnotationManager.addClickListener { clicked ->
+                if (clicked.id == annotation.id) {
+                    onHabitatClick(habitat)
+                    true
+                } else false
+            }
         }
     }
 }
+
+
 
 
 

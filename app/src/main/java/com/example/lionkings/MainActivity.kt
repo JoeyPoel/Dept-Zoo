@@ -45,6 +45,7 @@ import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.example.lionkings.ui.screens.NotificationScreen
+import com.example.lionkings.viewmodel.HabitatViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,6 +73,7 @@ fun MainScaffold(navController: NavHostController) {
     val activityViewModel: ActivityViewModel = viewModel()
     val animalRecognitionViewModel: AnimalRecognitionViewModel = viewModel()
     val blogViewModel: BlogViewModel = viewModel()
+    val habitatViewModel: HabitatViewModel = viewModel()
 
     val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
@@ -149,7 +151,8 @@ fun MainScaffold(navController: NavHostController) {
             informationViewModel = informationViewModel,
             activityViewModel = activityViewModel,
             animalRecognitionViewModel = animalRecognitionViewModel,
-            blogViewmodel = blogViewModel
+            blogViewmodel = blogViewModel,
+            habitatViewModel = habitatViewModel
         )
     }
 }
@@ -160,11 +163,13 @@ fun NavigationHost(
     innerPadding: PaddingValues,
     animalViewModel: AnimalViewModel,
     zoneViewModel: ZoneViewModel,
+    habitatViewModel: HabitatViewModel,
     newsViewModel: NewsViewModel,
     informationViewModel: InformationViewModel,
     activityViewModel: ActivityViewModel,
     animalRecognitionViewModel: AnimalRecognitionViewModel,
-    blogViewmodel: BlogViewModel
+    blogViewmodel: BlogViewModel,
+
 ) {
     NavHost(
         navController = navController,
@@ -179,7 +184,9 @@ fun NavigationHost(
         composable(ZooScreens.Map.route) {
             MapScreen(
                 navController = navController,
-                innerPadding = innerPadding
+                innerPadding = innerPadding,
+                zoneViewModel = zoneViewModel,
+                habitatViewModel = habitatViewModel
             )
         }
         composable(ZooScreens.Overview.route) {
