@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.input.key.Key.Companion.I
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -49,6 +48,7 @@ import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.example.lionkings.ui.screens.NotificationScreen
 import com.example.lionkings.viewmodel.FacilityViewModel
+import com.example.lionkings.viewmodel.HabitatViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +76,7 @@ fun MainScaffold(navController: NavHostController) {
     val activityViewModel: ActivityViewModel = viewModel()
     val animalRecognitionViewModel: AnimalRecognitionViewModel = viewModel()
     val blogViewModel: BlogViewModel = viewModel()
+    val habitatViewModel: HabitatViewModel = viewModel()
     val chatBotViewModel: ChatbotViewModel = viewModel()
     val facilityViewModel: FacilityViewModel = viewModel()
 
@@ -164,6 +165,7 @@ fun MainScaffold(navController: NavHostController) {
             activityViewModel = activityViewModel,
             animalRecognitionViewModel = animalRecognitionViewModel,
             blogViewmodel = blogViewModel,
+            habitatViewModel = habitatViewModel,
             chatbotViewModel = chatBotViewModel,
             facilityViewModel = facilityViewModel
         )
@@ -176,6 +178,7 @@ fun NavigationHost(
     innerPadding: PaddingValues,
     animalViewModel: AnimalViewModel,
     zoneViewModel: ZoneViewModel,
+    habitatViewModel: HabitatViewModel,
     newsViewModel: NewsViewModel,
     informationViewModel: InformationViewModel,
     activityViewModel: ActivityViewModel,
@@ -198,6 +201,8 @@ fun NavigationHost(
             MapScreen(
                 navController = navController,
                 innerPadding = innerPadding,
+                zoneViewModel = zoneViewModel,
+                habitatViewModel = habitatViewModel,
                 facilityViewModel = facilityViewModel
             )
         }

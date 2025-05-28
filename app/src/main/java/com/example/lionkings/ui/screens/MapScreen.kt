@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
@@ -57,49 +56,60 @@ import androidx.core.graphics.createBitmap
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 
 @Composable
-fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, facilityViewModel: FacilityViewModel) {
-    val habitatViewModel: HabitatViewModel = viewModel()
-    val zoneViewModel: ZoneViewModel = viewModel()
+fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zoneViewModel: ZoneViewModel, habitatViewModel: HabitatViewModel, facilityViewModel: FacilityViewModel) {
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
     var zoomLevel by remember { mutableStateOf(16.5) }
     val textColor = MaterialTheme.colorScheme.primary.toArgb()
     val backgroundColor = MaterialTheme.colorScheme.surface.toArgb()
-    var selectedFilter by remember { mutableStateOf<String?>(null) }
+    var selectedFilter by remember { mutableStateOf<String?>("Zones") }
 
     val allFilterNames = MarkerType.entries.map { it.label }
 
+    // New state for clicked habitat
+    var selectedHabitat by remember { mutableStateOf<Habitat?>(null) }
+
     LaunchedEffect(Unit) {
-            zoneViewModel.getAllZones()
-            habitatViewModel.getAllHabitats()
-            facilityViewModel.getAllFacilities()
+        zoneViewModel.getAllZones()
+        facilityViewModel.getAllFacilities()
     }
 
+    LaunchedEffect(selectedFilter) {
+        if (selectedFilter == MarkerType.ANIMALS.label) {
+            habitatViewModel.getAllHabitats()
+        }
+    }
     val zoneState = zoneViewModel.zoneState.value
-
     val habitatState = habitatViewModel.habitatState.value
+    val isLoading = when (selectedFilter) {
+        MarkerType.ANIMALS.label -> habitatState is Resource.Loading
+        MarkerType.ZONES.label, null -> zoneState is Resource.Loading
+        else -> false
+    }
+
 
     val facilityResource: Resource<List<Facility>> = facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
     val selectedFacility = facilityViewModel.selectedFacility.value
 
-    val isLoading = zoneState is Resource.Loading || habitatState is Resource.Loading
     LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
         mapView.annotations.cleanup()
 
         facilityViewModel.clearSelectedFacility()
 
         when (selectedFilter) {
-            null,
-            MarkerType.ZONES.label -> {
+            null, MarkerType.ZONES.label -> {
                 if (zoneState is Resource.Success) {
                     zoneState.data?.let { addZoneMarkers(mapView, it) }
                 }
             }
             MarkerType.ANIMALS.label -> {
-                    habitatState.data?.let { habitats ->
-                        addHabitatMarkers(mapView, habitats, zoomLevel, textColor, backgroundColor)
-
+                if (habitatState is Resource.Success) {
+                    habitatState.data?.let {
+                        addHabitatMarkers(mapView, it, zoomLevel, textColor, backgroundColor) { habitat ->
+                            selectedHabitat = habitat
+                        }
                     }
+                }
             }
             MarkerType.TOILETS.label -> {
                 if (facilityResource is Resource.Success) {
@@ -124,10 +134,12 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
         }
     }
 
+
     fun updateZoom(newZoom: Double) {
         zoomLevel = newZoom
         mapView.mapboxMap.setCamera(CameraOptions.Builder().zoom(zoomLevel).build())
     }
+
     if (isLoading) {
         Box(
             modifier = Modifier
@@ -139,6 +151,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
             CircularProgressIndicator(color = Color.White)
         }
     }
+
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             factory = {
@@ -269,6 +282,32 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, fac
             Spacer(modifier = Modifier.height(12.dp))
             ZoomButton(onClick = { updateZoom(zoomLevel - 0.5) }, icon = Icons.Default.Remove)
         }
+
+
+        selectedHabitat?.let { habitat ->
+            AlertDialog(
+                onDismissRequest = { selectedHabitat = null },
+                title = { Text("Select an animal") },
+                text = {
+                    Column {
+                        habitat.animals.forEach { animal ->
+                            TextButton(onClick = {
+                                navController.navigate("animalDetail/${animal.name}")
+                                selectedHabitat = null
+                            }) {
+                                Text(animal.name)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = { selectedHabitat = null }) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
     }
 }
 
@@ -383,7 +422,8 @@ fun addHabitatMarkers(
     habitats: List<Habitat>,
     zoomLevel: Double = 16.0,
     textColor: Int,
-    backgroundColor: Int
+    backgroundColor: Int,
+    onHabitatClick: (Habitat) -> Unit
 ) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
@@ -474,7 +514,15 @@ fun addHabitatMarkers(
             val pointAnnotationOptions = PointAnnotationOptions()
                 .withPoint(point)
                 .withIconImage(finalBitmap)
-            pointAnnotationManager.create(pointAnnotationOptions)
+
+            val annotation = pointAnnotationManager.create(pointAnnotationOptions)
+
+            pointAnnotationManager.addClickListener { clicked ->
+                if (clicked.id == annotation.id) {
+                    onHabitatClick(habitat)
+                    true
+                } else false
+            }
         }
     }
 }

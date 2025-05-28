@@ -27,18 +27,6 @@ class ChatbotViewModel : ViewModel() {
 
 
     /**
-     * Mutable state flow holding the current reply resource.
-     */
-    private val _reply = MutableStateFlow<Resource<String>>(Resource.Empty())
-
-
-    /**
-     * Public immutable state flow exposing reply updates.
-     */
-    val reply: StateFlow<Resource<String>> = _reply
-
-
-    /**
      * Stores the last prompt sent by the user.
      * Read-only outside this class.
      */
@@ -139,10 +127,4 @@ class ChatbotViewModel : ViewModel() {
         }
     }
 
-
-    fun clearChat() {
-        chatHistory.clear()
-        _conversation.value = Resource.Empty()
-        lastUserPrompt = ""
-    }
 }
