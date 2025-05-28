@@ -48,6 +48,7 @@ import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.example.lionkings.ui.screens.NotificationScreen
+import com.example.lionkings.viewmodel.FacilityViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +77,7 @@ fun MainScaffold(navController: NavHostController) {
     val animalRecognitionViewModel: AnimalRecognitionViewModel = viewModel()
     val blogViewModel: BlogViewModel = viewModel()
     val chatBotViewModel: ChatbotViewModel = viewModel()
+    val facilityViewModel: FacilityViewModel = viewModel()
 
     val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
@@ -162,7 +164,8 @@ fun MainScaffold(navController: NavHostController) {
             activityViewModel = activityViewModel,
             animalRecognitionViewModel = animalRecognitionViewModel,
             blogViewmodel = blogViewModel,
-            chatbotViewModel = chatBotViewModel
+            chatbotViewModel = chatBotViewModel,
+            facilityViewModel = facilityViewModel
         )
     }
 }
@@ -178,7 +181,8 @@ fun NavigationHost(
     activityViewModel: ActivityViewModel,
     animalRecognitionViewModel: AnimalRecognitionViewModel,
     blogViewmodel: BlogViewModel,
-    chatbotViewModel: ChatbotViewModel
+    chatbotViewModel: ChatbotViewModel,
+    facilityViewModel: FacilityViewModel
 ) {
     NavHost(
         navController = navController,
@@ -193,7 +197,8 @@ fun NavigationHost(
         composable(ZooScreens.Map.route) {
             MapScreen(
                 navController = navController,
-                innerPadding = innerPadding
+                innerPadding = innerPadding,
+                facilityViewModel = facilityViewModel
             )
         }
         composable(ZooScreens.Overview.route) {
