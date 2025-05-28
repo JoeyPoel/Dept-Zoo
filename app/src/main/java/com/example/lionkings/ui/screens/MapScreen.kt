@@ -62,7 +62,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     var zoomLevel by remember { mutableStateOf(16.5) }
     val textColor = MaterialTheme.colorScheme.primary.toArgb()
     val backgroundColor = MaterialTheme.colorScheme.surface.toArgb()
-    var selectedFilter by remember { mutableStateOf<String?>(null) }
+    var selectedFilter by remember { mutableStateOf<String?>("Zones") }
 
     val allFilterNames = MarkerType.entries.map { it.label }
 
