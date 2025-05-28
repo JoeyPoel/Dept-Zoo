@@ -30,6 +30,7 @@ import com.example.lionkings.ui.screens.NewsListScreen
 import com.example.lionkings.ui.screens.ZooScreens
 import com.example.lionkings.ui.screens.AnimalRecognitionScreen
 import com.example.lionkings.ui.screens.BlogDetailScreen
+import com.example.lionkings.ui.screens.ChatbotScreen
 import com.example.lionkings.ui.screens.HomeScreen
 import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
@@ -41,10 +42,12 @@ import com.example.lionkings.viewmodel.ActivityViewModel
 import com.example.lionkings.viewmodel.AnimalRecognitionViewModel
 import com.example.lionkings.viewmodel.AnimalViewModel
 import com.example.lionkings.viewmodel.BlogViewModel
+import com.example.lionkings.viewmodel.ChatbotViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.example.lionkings.ui.screens.NotificationScreen
+import com.example.lionkings.viewmodel.FacilityViewModel
 import com.example.lionkings.viewmodel.HabitatViewModel
 
 class MainActivity : ComponentActivity() {
@@ -74,6 +77,8 @@ fun MainScaffold(navController: NavHostController) {
     val animalRecognitionViewModel: AnimalRecognitionViewModel = viewModel()
     val blogViewModel: BlogViewModel = viewModel()
     val habitatViewModel: HabitatViewModel = viewModel()
+    val chatBotViewModel: ChatbotViewModel = viewModel()
+    val facilityViewModel: FacilityViewModel = viewModel()
 
     val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
@@ -83,11 +88,12 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
-        ZooScreens.NewsDetailScreen.route -> "Nieuws Details"
+        ZooScreens.NewsDetailScreen.route -> "Nieuwsbericht"
         ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.HomeScreen.route -> "Lion Kings"
         ZooScreens.BlogDetailScreen.route -> "Blog"
+        ZooScreens.ChatbotScreen.route -> "Uw Virtuele Gids"
         ZooScreens.NotificationScreen.route -> "Meldingen"
         else -> null
     }
@@ -97,6 +103,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.ActivityDetailScreen.route -> Icons.Default.NotificationsNone
         ZooScreens.HomeScreen.route -> Icons.Default.CameraAlt
         ZooScreens.Overview.route -> Icons.Default.CameraAlt
+        ZooScreens.ChatbotScreen.route -> Icons.Default.CameraAlt
         else -> null
     }
 
@@ -105,12 +112,18 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.ActivityDetailScreen.route -> "Notificatie bel"
         ZooScreens.HomeScreen.route -> "Dier Herkenning AI"
         ZooScreens.Overview.route -> "Dier Herkenning AI"
+        ZooScreens.ChatbotScreen.route -> "Dier Herkenning AI"
         else -> null
     }
 
     // Lambda voor actie bij klikken op actionIcon
     val actionIconClick: (() -> Unit)? = when (currentRoute) {
         ZooScreens.Overview.route -> {
+            {
+                navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
+            }
+        }
+        ZooScreens.ChatbotScreen.route -> {
             {
                 navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
             }
@@ -152,7 +165,9 @@ fun MainScaffold(navController: NavHostController) {
             activityViewModel = activityViewModel,
             animalRecognitionViewModel = animalRecognitionViewModel,
             blogViewmodel = blogViewModel,
-            habitatViewModel = habitatViewModel
+            habitatViewModel = habitatViewModel,
+            chatbotViewModel = chatBotViewModel,
+            facilityViewModel = facilityViewModel
         )
     }
 }
@@ -169,7 +184,8 @@ fun NavigationHost(
     activityViewModel: ActivityViewModel,
     animalRecognitionViewModel: AnimalRecognitionViewModel,
     blogViewmodel: BlogViewModel,
-
+    chatbotViewModel: ChatbotViewModel,
+    facilityViewModel: FacilityViewModel
 ) {
     NavHost(
         navController = navController,
@@ -186,7 +202,8 @@ fun NavigationHost(
                 navController = navController,
                 innerPadding = innerPadding,
                 zoneViewModel = zoneViewModel,
-                habitatViewModel = habitatViewModel
+                habitatViewModel = habitatViewModel,
+                facilityViewModel = facilityViewModel
             )
         }
         composable(ZooScreens.Overview.route) {
@@ -229,6 +246,7 @@ fun NavigationHost(
         }
         composable(ZooScreens.NewsDetailScreen.route) {
             NewsDetailScreen(
+                viewModel = newsViewModel,
                 innerPadding = innerPadding
             )
         }
@@ -251,6 +269,12 @@ fun NavigationHost(
                 innerPadding = innerPadding,
                 navController = navController
             )
+        }
+        composable(ZooScreens.ChatbotScreen.route) {
+            ChatbotScreen(
+                viewModel = chatbotViewModel,
+                innerPadding = innerPadding
+                )
         }
         composable(ZooScreens.HomeScreen.route) {
             HomeScreen(

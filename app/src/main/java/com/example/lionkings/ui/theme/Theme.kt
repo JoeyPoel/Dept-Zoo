@@ -1,6 +1,5 @@
 package com.example.lionkings.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +19,8 @@ private val DarkColorScheme = darkColorScheme(
     surface = Black,
     onSurface = White,
     tertiary = Pink80,
-    surfaceVariant = White
+    surfaceVariant = White,
+    surfaceTint = BlogColorDark
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -32,7 +32,8 @@ private val LightColorScheme = lightColorScheme(
     surface = White,
     onSurface = Black,
     tertiary = Pink40,
-    surfaceVariant = White
+    surfaceVariant = White,
+    surfaceTint = BlogColorLight
 )
 
 @Composable
