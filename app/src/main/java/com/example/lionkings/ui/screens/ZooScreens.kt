@@ -18,6 +18,7 @@ enum class ZooScreens(val route: String, val labelResId: Int, val iconBaseName: 
     AnimalDetailScreen("animalDetail/{animalName}",1,"AnimalDetail"),
     BlogDetailScreen("blogDetailScreen/{blogId}", 1, "blogDetail"),
     HomeScreen("homescreen", R.string.nav_home,"home"),
+    ChatbotScreen("chatBotScreen", 1, "chatbot"),
     NotificationScreen("notificationScreen", 1,"Notification"),
     InformationScreen("InformationScreen", 1, "info");
 

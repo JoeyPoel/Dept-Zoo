@@ -2,30 +2,42 @@ package com.example.lionkings.ui.screens
 
 import android.content.Context
 import android.graphics.*
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.model.Facility
+import com.example.lionkings.data.model.FacilityType
+import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.MarkerType
 import com.example.lionkings.data.model.Zone
 import com.example.lionkings.ui.theme.customComposables.FilterBar
 import com.example.lionkings.ui.theme.customComposables.SearchBarComponent
+import com.example.lionkings.viewmodel.FacilityViewModel
+import com.example.lionkings.viewmodel.HabitatViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.mapbox.geojson.Point
 import com.mapbox.maps.*
@@ -41,36 +53,72 @@ import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
 import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
+import androidx.core.graphics.createBitmap
+import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 
-@OptIn(MapboxExperimental::class)
 @Composable
-fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
+fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, facilityViewModel: FacilityViewModel) {
+    val habitatViewModel: HabitatViewModel = viewModel()
     val zoneViewModel: ZoneViewModel = viewModel()
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
-    var zoomLevel by remember { mutableDoubleStateOf(16.0) }
-
+    var zoomLevel by remember { mutableStateOf(16.5) }
+    val textColor = MaterialTheme.colorScheme.primary.toArgb()
+    val backgroundColor = MaterialTheme.colorScheme.surface.toArgb()
     var selectedFilter by remember { mutableStateOf<String?>(null) }
 
     val allFilterNames = MarkerType.entries.map { it.label }
 
     LaunchedEffect(Unit) {
-        zoneViewModel.getAllZones()
+            zoneViewModel.getAllZones()
+            habitatViewModel.getAllHabitats()
+            facilityViewModel.getAllFacilities()
     }
 
     val zoneState = zoneViewModel.zoneState.value
 
-    LaunchedEffect(zoneState, selectedFilter) {
-        if (zoneState is Resource.Success) {
-            zoneState.data?.let { zones ->
-                mapView.annotations.cleanup()
-                when (selectedFilter) {
-                    null, MarkerType.ZONES.label -> addZoneMarkers(mapView, zones)
-                    MarkerType.RESTAURANTS.label -> { /* addRestaurantMarkers() */ }
-                    MarkerType.TOILETS.label -> { /* addToiletMarkers() */ }
-                    MarkerType.SHOPS.label -> { /* addShopMarkers() */ }
-                    MarkerType.PLAYGROUNDS.label -> { /* addPlaygroundMarkers() */ }
-                    MarkerType.ANIMALS.label -> { /* No dieren markers */ }
+    val habitatState = habitatViewModel.habitatState.value
+
+    val facilityResource: Resource<List<Facility>> = facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
+    val selectedFacility = facilityViewModel.selectedFacility.value
+
+    val isLoading = zoneState is Resource.Loading || habitatState is Resource.Loading
+    LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
+        mapView.annotations.cleanup()
+
+        facilityViewModel.clearSelectedFacility()
+
+        when (selectedFilter) {
+            null,
+            MarkerType.ZONES.label -> {
+                if (zoneState is Resource.Success) {
+                    zoneState.data?.let { addZoneMarkers(mapView, it) }
+                }
+            }
+            MarkerType.ANIMALS.label -> {
+                    habitatState.data?.let { habitats ->
+                        addHabitatMarkers(mapView, habitats, zoomLevel, textColor, backgroundColor)
+
+                    }
+            }
+            MarkerType.TOILETS.label -> {
+                if (facilityResource is Resource.Success) {
+                    facilityResource.data?.let { facilities ->
+                        val toilets = facilities.filter { it.type == FacilityType.TOILET }
+                        addFacilityMarkers(mapView, toilets) { clickedFacility, screenPosition ->
+                            facilityViewModel.selectFacility(clickedFacility, screenPosition)
+                        }
+                    }
+                }
+            }
+            MarkerType.RESTAURANTS.label -> {
+                if (facilityResource is Resource.Success) {
+                    facilityResource.data?.let { facilities ->
+                        val restaurants = facilities.filter { it.type == FacilityType.RESTAURANT }
+                        addFacilityMarkers(mapView, restaurants) { clickedFacility, screenPosition ->
+                            facilityViewModel.selectFacility(clickedFacility, screenPosition)
+                        }
+                    }
                 }
             }
         }
@@ -80,7 +128,17 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
         zoomLevel = newZoom
         mapView.mapboxMap.setCamera(CameraOptions.Builder().zoom(zoomLevel).build())
     }
-
+    if (isLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0x88000000))
+                .zIndex(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = Color.White)
+        }
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             factory = {
@@ -88,8 +146,12 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 val gesturePlugin = mapView.gestures
                 gesturePlugin.rotateEnabled = false
 
+                mapView.mapboxMap.subscribeCameraChanged {
+                    zoomLevel = mapView.mapboxMap.cameraState.zoom
+                }
+
                 mapView.apply {
-                    mapboxMap.loadStyle(Style.STANDARD_EXPERIMENTAL) { style ->
+                    mapboxMap.loadStyle(Style.STANDARD) { style ->
                         mapboxMap.setCamera(
                             CameraOptions.Builder()
                                 .center(Point.fromLngLat(4.915, 52.366))
@@ -126,12 +188,55 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                         style.addSource(imageSource)
                         val rasterLayer = RasterLayer("image-layer", "overlay-image").apply { rasterOpacity(0.8) }
                         style.addLayer(rasterLayer)
-                        Log.d("MapScreen", "Map style loaded")
                     }
                 }
             },
             modifier = Modifier.fillMaxSize()
         )
+
+        // The following code is used to show a popup when clicking on a facility marker.
+        selectedFacility?.let { data ->
+            val density = LocalDensity.current
+            Box(
+                Modifier
+                    .fillMaxSize()
+            ) {
+                with(density) {
+                    FacilityPopup(
+                        facility = data.facility,
+                        onClose = { facilityViewModel.clearSelectedFacility() },
+                        modifier = Modifier
+                            .absoluteOffset {
+                                IntOffset(
+                                    x = data.screenPosition.x.toInt() - 150,
+                                    y = data.screenPosition.y.toInt() - 300
+                                )
+                            }
+                    )
+                }
+            }
+        }
+
+        // The following code will update the location of the facility popup when scrolling.
+        mapView.mapboxMap.subscribeCameraChanged {
+            facilityViewModel.selectedFacility.value?.let { data ->
+                val updatedScreenPos = mapView.mapboxMap.pixelForCoordinate(
+                    Point.fromLngLat(
+                        data.facility.location!!.longitude,
+                        data.facility.location.latitude
+                    )
+                )
+                facilityViewModel.selectFacility(data.facility, updatedScreenPos)
+            }
+        }
+
+        // The following code will close the facility popup when clicking outside.
+        mapView.gestures.addOnMapClickListener { point ->
+            if (selectedFacility != null) {
+                facilityViewModel.clearSelectedFacility()
+                true
+            } else false
+        }
 
         Column(modifier = Modifier.fillMaxWidth().padding(top = 40.dp)) {
             val focusRequester = remember { FocusRequester() }
@@ -145,9 +250,14 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues) {
                 focusRequester = focusRequester
             )
             Spacer(modifier = Modifier.height(16.dp))
-            FilterBar(names = allFilterNames, onSelectionChanged = {
-                selectedFilter = if (selectedFilter == it) null else it
-            })
+            FilterBar(
+                names = allFilterNames,
+                selectedFilter = selectedFilter,
+                isDataLoaded = zoneState is Resource.Success && habitatState is Resource.Success,
+                onSelectionChanged = {
+                    selectedFilter = if (selectedFilter == it) null else it
+                }
+            )
         }
 
         Column(
@@ -170,9 +280,9 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
     ) {
         IconButton(
             onClick = onClick,
-            modifier = Modifier.background(Color.White).size(56.dp)
+            modifier = Modifier.background(MaterialTheme.colorScheme.surface).size(56.dp)
         ) {
-            Icon(imageVector = icon, contentDescription = "zoom button", tint = Color.Black)
+            Icon(imageVector = icon, contentDescription = "zoom button", tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -266,4 +376,205 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
         }
     }
     return "file://${file.absolutePath}"
+}
+
+fun addHabitatMarkers(
+    mapView: MapView,
+    habitats: List<Habitat>,
+    zoomLevel: Double = 16.0,
+    textColor: Int,
+    backgroundColor: Int
+) {
+    val annotationApi = mapView.annotations
+    val pointAnnotationManager = annotationApi.createPointAnnotationManager()
+    val context = mapView.context
+
+    habitats.forEach { habitat ->
+        habitat.location?.let { location ->
+            val point = Point.fromLngLat(location.longitude, location.latitude)
+
+            // Get marker icon
+            val markerDrawable = ContextCompat.getDrawable(context, R.drawable.animal_marker)
+            val markerBitmap = markerDrawable?.let {
+                val width = 130
+                val height = 130
+                it.setBounds(0, 0, width, height)
+                val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bmp)
+                it.draw(canvas)
+                bmp
+            } ?: return@let
+
+
+            // If zoom level is greater than 17, create a bitmap with animal names
+            val finalBitmap = if (zoomLevel > 17) {
+                val animalNames = habitat.animals.map { it.name }
+                val maxVisible = 3
+                val visibleAnimals = animalNames.take(maxVisible)
+                val remainingCount = animalNames.size - maxVisible
+
+                val lines = if (remainingCount > 0) {
+                    visibleAnimals + "+$remainingCount more"
+                } else {
+                    visibleAnimals
+                }
+
+                val textPaint = Paint().apply {
+                    color = textColor
+                    textSize = 42f
+                    typeface = Typeface.DEFAULT_BOLD
+                    isAntiAlias = true
+                    textAlign = Paint.Align.CENTER
+                }
+                // Calculate the height of the text based on the number of lines
+                val padding = 24
+                val lineHeight = 44
+                val textHeight = lineHeight * lines.size + padding
+                val combinedWidth = maxOf(markerBitmap.width, lines.maxOf { textPaint.measureText(it).toInt() } + padding * 2)
+                val combinedHeight = markerBitmap.height + textHeight + padding
+
+                val combinedBitmap = Bitmap.createBitmap(combinedWidth, combinedHeight, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(combinedBitmap)
+
+                // Draw the marker bitmap at the top center
+                val backgroundPaint = Paint().apply {
+                    color = backgroundColor
+                    style = Paint.Style.FILL
+                    isAntiAlias = true
+                    setShadowLayer(6f, 0f, 3f, Color.Gray.toArgb())
+                }
+                // Draw the background rectangle
+                val rect = RectF(
+                    0f,
+                    0f,
+                    combinedWidth.toFloat(),
+                    textHeight.toFloat() + padding
+                )
+                // Draw the background rectangle with rounded corners
+                canvas.drawRoundRect(rect, 20f, 20f, backgroundPaint)
+
+                lines.forEachIndexed { index, line ->
+                    val y = padding / 2 + (index + 1) * lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
+                    canvas.drawText(line, (combinedWidth / 2f), y, textPaint)
+                }
+                // Draw the marker bitmap below the text
+                canvas.drawBitmap(
+                    markerBitmap,
+                    ((combinedWidth - markerBitmap.width) / 2f),
+                    textHeight.toFloat(),
+                    null
+                )
+                // Return the combined bitmap with marker and text
+                combinedBitmap
+
+            } else {
+                markerBitmap
+            }
+            // Create PointAnnotationOptions with the point and icon
+            val pointAnnotationOptions = PointAnnotationOptions()
+                .withPoint(point)
+                .withIconImage(finalBitmap)
+            pointAnnotationManager.create(pointAnnotationOptions)
+        }
+    }
+}
+
+/**
+ * This function will display the markers on the map by their corresponding facility type.
+ * @author Rowen Zaal.
+ */
+private fun addFacilityMarkers(
+    mapView: MapView,
+    facilities: List<Facility>,
+    onClick: (Facility, ScreenCoordinate) -> Unit
+) {
+    val annotationApi = mapView.annotations
+    val pointAnnotationManager = annotationApi.createPointAnnotationManager()
+    val context = mapView.context
+
+    facilities.forEach { facility ->
+        val location = facility.location ?: return@forEach
+        val point = Point.fromLngLat(location.longitude, location.latitude)
+
+        // The following code selects the correct marker icon by checking the facility type.
+        val drawableRes = when (facility.type) {
+            FacilityType.TOILET -> R.drawable.toilet_marker
+            FacilityType.RESTAURANT -> R.drawable.restaurant_marker
+            null -> R.drawable.empty_marker
+        }
+
+        val markerDrawable = ContextCompat.getDrawable(context, drawableRes)
+        val bitmap = markerDrawable?.let {
+            val width = 115
+            val height = 170
+            it.setBounds(0, 0, width, height)
+            val bmp = createBitmap(width, height)
+            val canvas = Canvas(bmp)
+            it.draw(canvas)
+            bmp
+        } ?: return@forEach
+
+        val annotation = pointAnnotationManager.create(
+            PointAnnotationOptions()
+                .withPoint(point)
+                .withIconImage(bitmap)
+                .withIconAnchor(IconAnchor.BOTTOM)
+        )
+
+        pointAnnotationManager.addClickListener { clickedAnnotation ->
+            if (clickedAnnotation == annotation) {
+                val screenPos = mapView.mapboxMap.pixelForCoordinate(point)
+                onClick(facility, screenPos)
+                true
+            } else false
+        }
+    }
+}
+
+@Composable
+private fun FacilityPopup(facility: Facility, onClose: () -> Unit, modifier: Modifier) {
+    Box(
+        modifier = modifier
+    ) {
+        Card(
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.cardElevation(8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            modifier = Modifier
+                .wrapContentSize()
+                .padding(8.dp)
+        ) {
+            Box(modifier = Modifier.padding(12.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
+                        Text(
+                            text = facility.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = facility.type.toString().lowercase().replaceFirstChar { it.uppercase() },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Sluiten",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

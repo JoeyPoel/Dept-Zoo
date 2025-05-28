@@ -14,3 +14,6 @@ val Pink40 = Color(0xFF7D5260)
 val Black = Color(0xFF000000)
 val White = Color(0xFFFFFFFF)
 val Gray = Color(0xFF888888)
+
+val BlogColorLight = Color(0xFFF7DADA)
+val BlogColorDark = Color(0xFF6F3131)

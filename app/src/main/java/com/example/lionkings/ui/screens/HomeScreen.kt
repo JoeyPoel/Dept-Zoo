@@ -1,9 +1,14 @@
 package com.example.lionkings.ui.screens
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,7 +48,6 @@ fun HomeScreen(
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 24.dp, vertical = 12.dp)
-
         ) {
             NewsSection(navController)
             Spacer(modifier = Modifier.height(32.dp))
@@ -55,6 +59,29 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             FaqSection(faqList)
+        }
+
+        FloatingActionButton(
+            onClick = { navController.navigate(ZooScreens.ChatbotScreen.route) },
+            shape = RoundedCornerShape(16.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+                .then(
+                    if (isSystemInDarkTheme()) Modifier.border(
+                        width = 2.dp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        shape = RoundedCornerShape(16.dp)
+                    ) else Modifier
+                )
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Chat,
+                contentDescription = "Chatbot openen",
+                tint = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
