@@ -89,7 +89,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
         ZooScreens.NewsDetailScreen.route -> "Nieuwsbericht"
-        ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
+        ZooScreens.AnimalRecogntionScreen.route -> "Wat is dit dier?"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.HomeScreen.route -> "Lion Kings"
         ZooScreens.BlogDetailScreen.route -> "Blog"
