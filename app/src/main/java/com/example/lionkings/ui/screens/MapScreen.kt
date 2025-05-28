@@ -280,9 +280,9 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
     ) {
         IconButton(
             onClick = onClick,
-            modifier = Modifier.background(Color.White).size(56.dp)
+            modifier = Modifier.background(MaterialTheme.colorScheme.surface).size(56.dp)
         ) {
-            Icon(imageVector = icon, contentDescription = "zoom button", tint = Color.Black)
+            Icon(imageVector = icon, contentDescription = "zoom button", tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -483,7 +483,7 @@ fun addHabitatMarkers(
  * This function will display the markers on the map by their corresponding facility type.
  * @author Rowen Zaal.
  */
-fun addFacilityMarkers(
+private fun addFacilityMarkers(
     mapView: MapView,
     facilities: List<Facility>,
     onClick: (Facility, ScreenCoordinate) -> Unit
@@ -532,7 +532,7 @@ fun addFacilityMarkers(
 }
 
 @Composable
-fun FacilityPopup(facility: Facility, onClose: () -> Unit, modifier: Modifier) {
+private fun FacilityPopup(facility: Facility, onClose: () -> Unit, modifier: Modifier) {
     Box(
         modifier = modifier
     ) {
