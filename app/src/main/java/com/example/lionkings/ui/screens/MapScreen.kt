@@ -2,6 +2,7 @@ package com.example.lionkings.ui.screens
 
 import android.content.Context
 import android.graphics.*
+import android.location.Location
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,25 +54,34 @@ import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
 import androidx.core.graphics.createBitmap
+import com.example.lionkings.viewmodel.LocationViewModel
+import com.google.android.gms.location.FusedLocationProviderClient
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 
 @Composable
-fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zoneViewModel: ZoneViewModel, habitatViewModel: HabitatViewModel, facilityViewModel: FacilityViewModel) {
+fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zoneViewModel: ZoneViewModel, habitatViewModel: HabitatViewModel, facilityViewModel: FacilityViewModel, locationViewModel: LocationViewModel) {
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
     var zoomLevel by remember { mutableStateOf(16.5) }
     val textColor = MaterialTheme.colorScheme.primary.toArgb()
     val backgroundColor = MaterialTheme.colorScheme.surface.toArgb()
     var selectedFilter by remember { mutableStateOf<String?>("Zones") }
-
+    var hasMovedToMarker = false
     val allFilterNames = MarkerType.entries.map { it.label }
 
     // New state for clicked habitat
     var selectedHabitat by remember { mutableStateOf<Habitat?>(null) }
 
+// Observe user location from ViewModel
+    val userLocation by locationViewModel.locationLiveData.observeAsState()
+
     LaunchedEffect(Unit) {
         zoneViewModel.getAllZones()
         facilityViewModel.getAllFacilities()
+    }
+
+    LaunchedEffect(Unit) {
+        locationViewModel.startLocationUpdates()
     }
 
     LaunchedEffect(selectedFilter) {
@@ -79,12 +89,27 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
             habitatViewModel.getAllHabitats()
         }
     }
+
+    LaunchedEffect(userLocation) {
+        userLocation?.let {
+            if (!hasMovedToMarker) {
+                addUserMarker(mapView, it)
+                hasMovedToMarker = true
+                mapView.mapboxMap.setCamera(CameraOptions.Builder().center(Point.fromLngLat(it.longitude, it.latitude)).zoom(16.5).build())
+            }
+        }
+    }
+
     val zoneState = zoneViewModel.zoneState.value
     val habitatState = habitatViewModel.habitatState.value
-    val isLoading = when (selectedFilter) {
-        MarkerType.ANIMALS.label -> habitatState is Resource.Loading
-        MarkerType.ZONES.label, null -> zoneState is Resource.Loading
-        else -> false
+    val isLoading by remember(zoneState, habitatState, selectedFilter) {
+        derivedStateOf {
+            when (selectedFilter) {
+                MarkerType.ANIMALS.label -> habitatState is Resource.Loading
+                MarkerType.ZONES.label, null -> zoneState is Resource.Loading
+                else -> false
+            }
+        }
     }
 
 
@@ -175,16 +200,16 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
 
                         style.styleLayers.forEach { layer -> style.removeStyleLayer(layer.id) }
 
-                        style.addLayer(
-                            backgroundLayer("custom-background") {
-                                backgroundColor("#d1ebcb")
-                                visibility(Visibility.VISIBLE)
-                            }
-                        )
-
-                        mapboxMap.setBounds(
-                            CameraBoundsOptions.Builder().minZoom(15.0).maxZoom(20.0).build()
-                        )
+//                        style.addLayer(
+//                            backgroundLayer("custom-background") {
+//                                backgroundColor("#d1ebcb")
+//                                visibility(Visibility.VISIBLE)
+//                            }
+//                        )
+//
+//                        mapboxMap.setBounds(
+//                            CameraBoundsOptions.Builder().minZoom(15.0).maxZoom(20.0).build()
+//                        )
 
                         val imageSource = ImageSource.Builder("overlay-image")
                             .coordinates(
@@ -625,4 +650,31 @@ private fun FacilityPopup(facility: Facility, onClose: () -> Unit, modifier: Mod
             }
         }
     }
+}
+
+fun addUserMarker(mapView: MapView, location: Location) {
+
+    val annotationApi = mapView.annotations
+    val pointAnnotationManager = annotationApi.createPointAnnotationManager()
+    val context = mapView.context
+
+    val userDrawable = ContextCompat.getDrawable(context, R.drawable.location)
+    val bitmap = userDrawable?.let {
+        val width = 100
+        val height = 100
+        it.setBounds(0, 0, width, height)
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        it.draw(canvas)
+        bmp
+    } ?: return
+
+    val point = Point.fromLngLat(location.longitude, location.latitude)
+
+    pointAnnotationManager.create(
+        PointAnnotationOptions()
+            .withPoint(point)
+            .withIconImage(bitmap)
+            .withIconAnchor(IconAnchor.CENTER)
+    )
 }
