@@ -71,8 +71,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
 
     // New state for clicked habitat
     var selectedHabitat by remember { mutableStateOf<Habitat?>(null) }
-
-// Observe user location from ViewModel
     val userLocation by locationViewModel.locationLiveData.observeAsState()
 
     LaunchedEffect(Unit) {
@@ -117,7 +115,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     val selectedFacility = facilityViewModel.selectedFacility.value
 
     LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
-        mapView.annotations.cleanup()
 
         facilityViewModel.clearSelectedFacility()
 
