@@ -70,20 +70,26 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
 
     LaunchedEffect(notifications) {
         val now = Timestamp.now()
-        notifications.forEach { notification ->
-            val notificationTime = notification.timestamp
-            val fifteenMinutesBefore = Timestamp(notificationTime.seconds - 15 * 60, notificationTime.nanoseconds)
+        val fifteenMinutesAgo = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
+        val fifteenMinutesLater = Timestamp(now.seconds + 15 * 60, now.nanoseconds)
 
+        notifications.forEach { notification ->
             if (!notification.read &&
-                now >= fifteenMinutesBefore &&
-                now < notificationTime &&
+                notification.timestamp in fifteenMinutesAgo..fifteenMinutesLater &&
                 !shownNotifications.contains(notification.id)) {
 
-                Log.d("NotificationDebug", "Toon melding 15 min van tevoren: ${notification.title} - ${notification.message}")
+                Log.d("NotificationDebug", "Toon melding binnen tijdsvenster: ${notification.title} - ${notification.message}")
                 context.showTestNotification(notification.title, notification.message)
                 shownNotifications.add(notification.id)
             }
         }
+    }
+
+    // Filter notificaties van de afgelopen 15 minuten
+    val now = Timestamp.now()
+    val fifteenMinutesAgo = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
+    val filteredNotifications = notifications.filter {
+        it.timestamp >= fifteenMinutesAgo
     }
 
     Column(
@@ -103,10 +109,10 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
             Text("Toon testmelding")
         }
 
-        if (notifications.isEmpty()) {
+        if (filteredNotifications.isEmpty()) {
             Text("Geen meldingen", modifier = Modifier.padding(16.dp))
         } else {
-            notifications.forEach { notification ->
+            filteredNotifications.forEach { notification ->
                 NotificationCard(notification = notification)
             }
         }
