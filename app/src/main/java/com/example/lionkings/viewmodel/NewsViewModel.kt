@@ -10,6 +10,8 @@ import com.example.lionkings.data.api.util.DummyNewsData
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.News
 import com.example.lionkings.repository.NewsRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class NewsViewModel(application: Application): AndroidViewModel(application) {
@@ -18,6 +20,9 @@ class NewsViewModel(application: Application): AndroidViewModel(application) {
 
     private val _newsResource: MutableLiveData<Resource<List<News>>> = MutableLiveData(Resource.Empty())
     private val _selectedNewsItem = mutableStateOf<News?>(null)
+
+    private val _latestNews = MutableStateFlow<Resource<List<News>>>(Resource.Empty())
+    val latestNews: StateFlow<Resource<List<News>>> = _latestNews
 
     val newsResource: LiveData<Resource<List<News>>>
         get() = _newsResource
@@ -54,4 +59,21 @@ class NewsViewModel(application: Application): AndroidViewModel(application) {
     fun selectNewsItem(newsItem: News) {
         _selectedNewsItem.value = newsItem
     }
+
+    /**
+     * Method which selects an news item to show it on the news detail page.
+     * @author Soumaya ikli.
+     */
+
+    init {
+        loadLatestNews()
+    }
+
+    private fun loadLatestNews() {
+        viewModelScope.launch {
+            _latestNews.value = Resource.Loading()
+            _latestNews.value = _newsRepository.getLatestNewsItems()
+        }
+    }
+
 }
