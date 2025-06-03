@@ -1,4 +1,3 @@
-
 package com.example.lionkings
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
@@ -16,7 +15,6 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.input.key.Key.Companion.I
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -52,6 +50,8 @@ import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.example.lionkings.ui.screens.NotificationScreen
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStoreOwner
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,17 +73,19 @@ class MainActivity : ComponentActivity() {
         }
         //END: Firebase message Token ophalen en loggen
 
+        val activityViewModel: ActivityViewModel = ViewModelProvider(this)[ActivityViewModel::class.java]
+
         setContent {
             LionKingsTheme {
                 val navController = rememberNavController()
-                MainScaffold(navController = navController)
+                MainScaffold(navController = navController, activityViewModel = activityViewModel)
             }
         }
     }
 }
 
 @Composable
-fun MainScaffold(navController: NavHostController) {
+fun MainScaffold(navController: NavHostController, activityViewModel: ActivityViewModel) {
     val currentBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry.value?.destination?.route
     val animalName = currentBackStackEntry.value?.arguments?.getString("animalName")
@@ -92,7 +94,6 @@ fun MainScaffold(navController: NavHostController) {
     val zoneViewModel: ZoneViewModel = viewModel()
     val newsViewModel: NewsViewModel = viewModel()
     val informationViewModel: InformationViewModel = viewModel()
-    val activityViewModel: ActivityViewModel = viewModel()
     val animalRecognitionViewModel: AnimalRecognitionViewModel = viewModel()
     val blogViewModel: BlogViewModel = viewModel()
     val chatBotViewModel: ChatbotViewModel = viewModel()
@@ -135,6 +136,11 @@ fun MainScaffold(navController: NavHostController) {
 
     // Lambda voor actie bij klikken op actionIcon
     val actionIconClick: (() -> Unit)? = when (currentRoute) {
+        ZooScreens.ActivityScreen.route -> {
+            {
+                activityViewModel.setShowDatePicker(true)
+            }
+        }
         ZooScreens.Overview.route -> {
             {
                 navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
