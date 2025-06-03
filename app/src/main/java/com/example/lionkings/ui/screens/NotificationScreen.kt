@@ -71,8 +71,15 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
     LaunchedEffect(notifications) {
         val now = Timestamp.now()
         notifications.forEach { notification ->
-            if (!notification.read && notification.timestamp <= now && !shownNotifications.contains(notification.id)) {
-                Log.d("NotificationDebug", "Toon melding: ${notification.title} - ${notification.message}")
+            val notificationTime = notification.timestamp
+            val fifteenMinutesBefore = Timestamp(notificationTime.seconds - 15 * 60, notificationTime.nanoseconds)
+
+            if (!notification.read &&
+                now >= fifteenMinutesBefore &&
+                now < notificationTime &&
+                !shownNotifications.contains(notification.id)) {
+
+                Log.d("NotificationDebug", "Toon melding 15 min van tevoren: ${notification.title} - ${notification.message}")
                 context.showTestNotification(notification.title, notification.message)
                 shownNotifications.add(notification.id)
             }
