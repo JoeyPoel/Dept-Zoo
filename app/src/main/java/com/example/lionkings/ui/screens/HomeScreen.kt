@@ -1,6 +1,7 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,9 +15,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Blog
+import com.example.lionkings.data.model.News
 import com.example.lionkings.ui.theme.customComposables.BlogCard
 import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.BlogViewModel
@@ -48,7 +51,7 @@ fun HomeScreen(
                 .verticalScroll(scrollState)
                 .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
-            NewsSection(navController)
+            NewsSection(navController, newsViewModel)
             Spacer(modifier = Modifier.height(32.dp))
 
             ActivitiesSection(navController)
@@ -86,19 +89,32 @@ fun HomeScreen(
 }
 
 @Composable
-private fun NewsSection(navController: NavController) {
-    // TODO: Code hieronder later weghalen en vervangen met de recente nieuwsberichten composable.
-    Text(text = "Nieuws", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-    Text("Nog geen nieuwsberichten gevonden...")
-    Button(
-        shape = RoundedCornerShape(50),
-        onClick = { navController.navigate(ZooScreens.NewsListScreen.route) },
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-    ) {
-        Text("Alle nieuwsberichten bekijken")
+private fun NewsSection(navController: NavController, newsViewModel: NewsViewModel) {
+    val latestNews by newsViewModel.latestNews.collectAsState()
+
+    when (latestNews) {
+        is Resource.Loading<*> -> {
+            CircularProgressIndicator()
+        }
+        is Resource.Success<*> -> {
+            val newsList = (latestNews as Resource.Success<List<News>>).data
+            Column {
+                Text("Laatste nieuws", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Spacer(Modifier.height(8.dp))
+                newsList?.forEach { news ->
+                    NewsCard(news = news, onNewsClick = {
+                        newsViewModel.selectNewsItem(news)
+                        navController.navigate(ZooScreens.NewsDetailScreen.route)
+                    })
+                }
+            }
+        }
+        is Resource.Error<*> -> {
+            Text("Fout bij laden: ${(latestNews as Resource.Error<*>).message}")
+        }
+        is Resource.Empty<*> -> {
+            Text("Geen nieuws beschikbaar.")
+        }
     }
 
     Spacer(modifier = Modifier.height(14.dp))
