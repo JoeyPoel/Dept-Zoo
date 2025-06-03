@@ -44,20 +44,14 @@ import com.example.lionkings.data.model.Activity
 import com.example.lionkings.ui.theme.customComposables.DateHeader
 import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.viewmodel.ActivityViewModel
-import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, innerPadding: PaddingValues) {
-    val date = Date()
+    val selectedDate = viewModel.selectedDate.value
 
-    LaunchedEffect(Unit) {
-        /**
-         * Enable to following line of code to insert dummy data into the firestore database.
-         */
-        //viewModel.addDummyActivitiesToFirestore()
-
-        viewModel.getActivityItemsByDate(date)
+    LaunchedEffect(selectedDate) {
+        viewModel.getActivityItemsByDate(selectedDate)
     }
 
     Column(
@@ -81,7 +75,7 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
             }
 
             is Resource.Empty -> {
-                DateHeader(date)
+                DateHeader(selectedDate)
 
                 Text(
                     text = "Geen activiteiten gevonden vandaag, probeer een andere datum.",
@@ -98,7 +92,7 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
             }
 
             is Resource.Success -> {
-                DateHeader(date)
+                DateHeader(selectedDate)
 
                 val activities = activityResource.data
 
