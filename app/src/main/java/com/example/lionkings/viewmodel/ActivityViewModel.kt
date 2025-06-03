@@ -25,6 +25,14 @@ class ActivityViewModel(application: Application): AndroidViewModel(application)
 
     val selectedActivity = _selectedActivity
 
+    private val _selectedDate = mutableStateOf(Date())
+    val selectedDate = _selectedDate
+
+    fun updateSelectedDate(newDate: Date) {
+        _selectedDate.value = newDate
+        getActivityItemsByDate(newDate)
+    }
+
     /**
      * Inserts dummy data into the firestore database.
      * @note: On default this function will not be used.
