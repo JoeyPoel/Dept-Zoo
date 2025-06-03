@@ -34,7 +34,6 @@ import com.example.lionkings.ui.screens.AnimalRecognitionScreen
 import com.example.lionkings.ui.screens.BlogDetailScreen
 import com.example.lionkings.ui.screens.ChatbotScreen
 import com.example.lionkings.ui.screens.HomeScreen
-import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
 import com.example.lionkings.ui.theme.LionKingsTheme
@@ -48,7 +47,7 @@ import com.example.lionkings.viewmodel.ChatbotViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
-import com.example.lionkings.ui.screens.NotificationScreen
+import com.example.lionkings.ui.screens.InformationScreen
 import com.example.lionkings.viewmodel.FacilityViewModel
 import com.example.lionkings.viewmodel.HabitatViewModel
 import com.example.lionkings.viewmodel.LocationViewModel
@@ -115,6 +114,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.BlogDetailScreen.route -> "Blog"
         ZooScreens.ChatbotScreen.route -> "Uw Virtuele Gids"
         ZooScreens.NotificationScreen.route -> "Meldingen"
+        ZooScreens.InformationScreen.route -> "Informatie"
         else -> null
     }
 
@@ -215,12 +215,6 @@ fun NavigationHost(
         navController = navController,
         startDestination = ZooScreens.HomeScreen.route,
     ) {
-        composable(ZooScreens.NotificationScreen.route) {
-            NotificationScreen(
-                navController = navController,
-                innerPadding = innerPadding
-            )
-        }
         composable(ZooScreens.Map.route) {
             MapScreen(
                 navController = navController,
@@ -254,12 +248,6 @@ fun NavigationHost(
         composable(ZooScreens.TestNewsScreen.route) {
             NewsScreen(
                 viewModel = newsViewModel
-            )
-        }
-        composable(ZooScreens.TestInformationScreen.route) {
-            InformationScreen(
-                viewModel = informationViewModel,
-                innerPadding = innerPadding
             )
         }
         composable(ZooScreens.NewsListScreen.route) {
@@ -306,6 +294,13 @@ fun NavigationHost(
                 blogViewModel = blogViewmodel,
                 newsViewModel = newsViewModel,
                 navController = navController,
+                innerPadding = innerPadding
+            )
+        }
+        composable(ZooScreens.InformationScreen.route) {
+            InformationScreen(
+                viewModel = informationViewModel,
+                category = String.toString(),
                 innerPadding = innerPadding
             )
         }
