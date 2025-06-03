@@ -79,7 +79,7 @@ class ActivityRepository {
                 title = "Nieuwe activiteit toegevoegd",
                 message = "De activiteit \"${activity.title}\" is zojuist toegevoegd.",
                 timestamp = Timestamp.now(),
-                isRead = false,
+                read = false,
                 activityId = null
             )
             notificationRepository.addNotification(notification)
