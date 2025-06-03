@@ -4,12 +4,14 @@
     <string name="nav_map">Kaart</string>
     <string name="nav_activities">Activiteiten</string>
     <string name="nav_overview">Overige</string>
+    <string name="nav_information">Info</string>
 
     <!-- Content descriptions for accessibility (TalkBack/screen readers) -->
     <string name="desc_nav_home">Navigeer naar de homepagina</string>
     <string name="desc_nav_map">Toon de kaart van het park</string>
     <string name="desc_nav_activities">Bekijk het activiteitenoverzicht</string>
     <string name="desc_nav_overview">Open het algemene overzicht</string>
+    <string name="desc_nav_information">Bekijk de informatiepagina</string>
 
     <!--  NewsListScreen  -->
     <string name="more">Meer</string>
