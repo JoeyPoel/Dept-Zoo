@@ -1,5 +1,21 @@
 package com.example.lionkings.ui.screens
 
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.remember
+import java.util.Date
+import java.text.DateFormat
+import java.util.Calendar
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,11 +37,11 @@ import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.livedata.observeAsState
@@ -48,6 +64,7 @@ import com.example.lionkings.viewmodel.ActivityViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, innerPadding: PaddingValues) {
+    val showDatePicker by viewModel.showDatePicker
     val selectedDate = viewModel.selectedDate.value
 
     LaunchedEffect(selectedDate) {
@@ -61,6 +78,7 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
             .padding(horizontal = 24.dp, vertical = 8.dp)
     ) {
         val activityResource: Resource<List<Activity>> = viewModel.activityResource.observeAsState(Resource.Empty()).value
+
 
         when (activityResource) {
             is Resource.Loading -> {
@@ -111,6 +129,31 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
                     }
                 }
             }
+        }
+    }
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = selectedDate.time)
+        DatePickerDialog(
+            onDismissRequest = { viewModel.setShowDatePicker(false) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val selectedMillis = datePickerState.selectedDateMillis
+                    if (selectedMillis != null) {
+                        val selectedDate = Date(selectedMillis)
+                        viewModel.updateSelectedDate(selectedDate)
+                    }
+                    viewModel.setShowDatePicker(false)
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.setShowDatePicker(false) }) {
+                    Text("Cancel")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
         }
     }
 }
