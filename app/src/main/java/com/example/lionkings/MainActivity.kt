@@ -33,7 +33,6 @@ import com.example.lionkings.ui.screens.AnimalRecognitionScreen
 import com.example.lionkings.ui.screens.BlogDetailScreen
 import com.example.lionkings.ui.screens.ChatbotScreen
 import com.example.lionkings.ui.screens.HomeScreen
-//import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
 import com.example.lionkings.ui.theme.LionKingsTheme
@@ -187,7 +186,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.InformationScreen.route,
+        startDestination = ZooScreens.HomeScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(
@@ -221,12 +220,6 @@ fun NavigationHost(
                 viewModel = newsViewModel
             )
         }
-//        composable(ZooScreens.TestInformationScreen.route) {
-//            InformationScreen(
-//                viewModel = informationViewModel,
-//                innerPadding = innerPadding
-//            )
-//        }
         composable(ZooScreens.NewsListScreen.route) {
             NewsListScreen(
                 viewModel = newsViewModel,
