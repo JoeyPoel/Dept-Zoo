@@ -67,26 +67,27 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     var selectedFilter by remember { mutableStateOf<String?>("Zones") }
     var hasMovedToMarker = false
     val allFilterNames = MarkerType.entries.map { it.label }
-
-    // New state for clicked habitat
     var selectedHabitat by remember { mutableStateOf<Habitat?>(null) }
     val userLocation by locationViewModel.locationLiveData.observeAsState()
 
+    // Initialize the ViewModels
     LaunchedEffect(Unit) {
         zoneViewModel.getAllZones()
         facilityViewModel.getAllFacilities()
     }
 
+    // Start location updates
     LaunchedEffect(Unit) {
         locationViewModel.startLocationUpdates()
     }
-
+    // Observe the user location
     LaunchedEffect(selectedFilter) {
         if (selectedFilter == MarkerType.ANIMALS.label) {
             habitatViewModel.getAllHabitats()
         }
     }
 
+    // Add user marker when the user location is available
     LaunchedEffect(userLocation) {
         userLocation?.let {
             if (!hasMovedToMarker) {
@@ -96,6 +97,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
     }
 
+    // Observe the zone and habitat states
     val zoneState = zoneViewModel.zoneState.value
     val habitatState = habitatViewModel.habitatState.value
     val isLoading by remember(zoneState, habitatState, selectedFilter) {
@@ -108,10 +110,10 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
     }
 
-
     val facilityResource: Resource<List<Facility>> = facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
     val selectedFacility = facilityViewModel.selectedFacility.value
 
+    // Add markers to the map based on the selected filter and current state
     LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel, userLocation) {
 
         mapView.annotations.cleanup()
@@ -156,12 +158,12 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
     }
 
-
     fun updateZoom(newZoom: Double) {
         zoomLevel = newZoom
         mapView.mapboxMap.setCamera(CameraOptions.Builder().zoom(zoomLevel).build())
     }
 
+    // Show a loading indicator when data is being fetched
     if (isLoading) {
         Box(
             modifier = Modifier
@@ -273,6 +275,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
             } else false
         }
 
+        // Adding the filter and searchbar to the screen.
         Column(modifier = Modifier.fillMaxWidth().padding(top = 40.dp)) {
             val focusRequester = remember { FocusRequester() }
             var searchQuery by remember { mutableStateOf("") }
@@ -305,7 +308,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
             ZoomButton(onClick = { updateZoom(zoomLevel - 0.5) }, icon = Icons.Default.Remove)
         }
 
-
+        // Show a popup for selecting an animal when a habitat is clicked.
         selectedHabitat?.let { habitat ->
             AlertDialog(
                 onDismissRequest = { selectedHabitat = null },
@@ -333,6 +336,12 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     }
 }
 
+/**
+ * This composable function creates a zoom button with the specified onClick action and icon.
+ * @param onClick The action to perform when the button is clicked.
+ * @param icon The icon to display on the button.
+ * @author Jasper Schilder
+ */
 @Composable
 fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
     Card(
@@ -348,6 +357,15 @@ fun ZoomButton(onClick: () -> Unit, icon: ImageVector) {
     }
 }
 
+/**
+ * This function creates a zone marker bitmap with the specified text, background color, and text color.
+ * @param context The context of the application.
+ * @param text The text to display on the marker.
+ * @param backgroundColor The background color of the marker.
+ * @param textColor The text color of the marker.
+ * @return A Bitmap representing the zone marker.
+ * @author Jasper Schilder
+ */
 fun createZoneMarker(context: Context, text: String, backgroundColor: Int, textColor: Int): Bitmap {
     val textPaint = Paint().apply {
         color = textColor
@@ -378,11 +396,11 @@ fun createZoneMarker(context: Context, text: String, backgroundColor: Int, textC
         color = backgroundColor
         isAntiAlias = true
         style = Paint.Style.FILL
-        setShadowLayer(8f, 4f, 4f, android.graphics.Color.GRAY) // Add background shadow
+        setShadowLayer(8f, 4f, 4f, android.graphics.Color.GRAY)
     }
 
     val borderPaint = Paint().apply {
-        color = textColor // Use textColor for the border
+        color = textColor
         isAntiAlias = true
         style = Paint.Style.STROKE
         strokeWidth = 6f
@@ -402,6 +420,10 @@ fun createZoneMarker(context: Context, text: String, backgroundColor: Int, textC
     return bitmap
 }
 
+/**
+ * This function will add zone markers to the map.
+ * @author Jasper Schilder
+ */
 fun addZoneMarkers(mapView: MapView, zones: List<Zone>) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
@@ -427,6 +449,14 @@ fun addZoneMarkers(mapView: MapView, zones: List<Zone>) {
     }
 }
 
+/**
+ * This function retrieves the image file from the assets folder and returns its URL.
+ * If the file does not exist in the cache directory, it copies it from the assets folder.
+ * @param context The context of the application.
+ * @param assetFileName The name of the asset file to retrieve.
+ * @return The URL of the image file.
+ * @author Jasper Schilder
+ */
 fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     val file = File(context.cacheDir, assetFileName)
     if (!file.exists()) {
@@ -439,6 +469,10 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
     return "file://${file.absolutePath}"
 }
 
+/**
+ * This function will add habitat markers to the map.
+ * @author Jasper Schilder
+ */
 fun addHabitatMarkers(
     mapView: MapView,
     habitats: List<Habitat>,
@@ -467,8 +501,6 @@ fun addHabitatMarkers(
                 bmp
             } ?: return@let
 
-
-            // If zoom level is greater than 17, create a bitmap with animal names
             val finalBitmap = if (zoomLevel > 17) {
                 val animalNames = habitat.animals.map { it.name }
                 val maxVisible = 3
@@ -488,7 +520,6 @@ fun addHabitatMarkers(
                     isAntiAlias = true
                     textAlign = Paint.Align.CENTER
                 }
-                // Calculate the height of the text based on the number of lines
                 val padding = 24
                 val lineHeight = 44
                 val textHeight = lineHeight * lines.size + padding
@@ -498,41 +529,36 @@ fun addHabitatMarkers(
                 val combinedBitmap = Bitmap.createBitmap(combinedWidth, combinedHeight, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(combinedBitmap)
 
-                // Draw the marker bitmap at the top center
                 val backgroundPaint = Paint().apply {
                     color = backgroundColor
                     style = Paint.Style.FILL
                     isAntiAlias = true
                     setShadowLayer(6f, 0f, 3f, Color.Gray.toArgb())
                 }
-                // Draw the background rectangle
+
                 val rect = RectF(
                     0f,
                     0f,
                     combinedWidth.toFloat(),
                     textHeight.toFloat() + padding
                 )
-                // Draw the background rectangle with rounded corners
                 canvas.drawRoundRect(rect, 20f, 20f, backgroundPaint)
 
                 lines.forEachIndexed { index, line ->
                     val y = padding / 2 + (index + 1) * lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
                     canvas.drawText(line, (combinedWidth / 2f), y, textPaint)
                 }
-                // Draw the marker bitmap below the text
                 canvas.drawBitmap(
                     markerBitmap,
                     ((combinedWidth - markerBitmap.width) / 2f),
                     textHeight.toFloat(),
                     null
                 )
-                // Return the combined bitmap with marker and text
                 combinedBitmap
 
             } else {
                 markerBitmap
             }
-            // Create PointAnnotationOptions with the point and icon
             val pointAnnotationOptions = PointAnnotationOptions()
                 .withPoint(point)
                 .withIconImage(finalBitmap)
@@ -649,6 +675,10 @@ private fun FacilityPopup(facility: Facility, onClose: () -> Unit, modifier: Mod
     }
 }
 
+/**
+ * This function will add a user marker to the map based on the user's current location.
+ * @author Jasper Schilder.
+ */
 fun addUserMarker(mapView: MapView, location: Location) {
 
     val annotationApi = mapView.annotations
