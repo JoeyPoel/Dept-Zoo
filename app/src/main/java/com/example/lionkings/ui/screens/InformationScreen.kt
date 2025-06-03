@@ -2,6 +2,7 @@ package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -32,7 +33,7 @@ import com.example.lionkings.ui.theme.customComposables.FilterBar
 
 
 @Composable
-fun InformationScreen(viewModel: InformationViewModel, category: String) {
+fun InformationScreen(viewModel: InformationViewModel, category: String, innerPadding: PaddingValues) {
     val infoState by viewModel.informationList.observeAsState(Resource.Empty())
     val addInformationStatus by viewModel.addInformationStatus.observeAsState()
     var selectedCategory by remember { mutableStateOf(category) }
@@ -58,8 +59,6 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
         )
 
         Spacer(modifier = Modifier.height(30.dp))
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         val buttonLabels = listOf("Alle info", "Tickets", "Toegankelijkheid", "Zorgkaart", "Openbaar Vervoer", "Eten & drinken")
 

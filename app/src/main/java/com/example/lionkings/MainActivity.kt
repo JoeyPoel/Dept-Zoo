@@ -270,7 +270,8 @@ fun NavigationHost(
         composable(ZooScreens.InformationScreen.route) {
             InformationScreen(
                 viewModel = informationViewModel,
-                category = String.toString()
+                category = String.toString(),
+                innerPadding = innerPadding
             )
         }
         composable(
