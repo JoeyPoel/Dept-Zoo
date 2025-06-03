@@ -1,5 +1,6 @@
 package com.example.lionkings.ui.screens
 
+
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,6 +27,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import com.example.lionkings.data.api.util.showTestNotification
+import com.example.lionkings.data.model.Notification
+import com.example.lionkings.repository.NotificationRepository
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +47,18 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        // Voeg testmelding toe via repo
+        val repo = NotificationRepository()
+        repo.addNotification(
+            Notification(
+                id = UUID.randomUUID().toString(),
+                title = "Testmelding",
+                message = "Test toegevoegd via NotificationScreen",
+                timestamp = com.google.firebase.Timestamp.now(),
+                isRead = false,
+                activityId = null
+            )
+        )
     }
 
 
