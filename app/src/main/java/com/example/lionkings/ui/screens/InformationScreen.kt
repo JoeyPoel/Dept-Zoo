@@ -58,7 +58,7 @@ fun InformationScreen(viewModel: InformationViewModel, category: String, innerPa
             color = MaterialTheme.colorScheme.onBackground
         )
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(55.dp))
 
         val buttonLabels = listOf("Alle info", "Tickets", "Toegankelijkheid", "Zorgkaart", "Openbaar Vervoer", "Eten & drinken")
 
