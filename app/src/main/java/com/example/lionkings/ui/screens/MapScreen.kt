@@ -55,7 +55,6 @@ import java.io.File
 import java.io.FileOutputStream
 import androidx.core.graphics.createBitmap
 import com.example.lionkings.viewmodel.LocationViewModel
-import com.google.android.gms.location.FusedLocationProviderClient
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 
 @Composable
@@ -93,7 +92,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
             if (!hasMovedToMarker) {
                 addUserMarker(mapView, it)
                 hasMovedToMarker = true
-                mapView.mapboxMap.setCamera(CameraOptions.Builder().center(Point.fromLngLat(it.longitude, it.latitude)).zoom(16.5).build())
             }
         }
     }
@@ -114,8 +112,10 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     val facilityResource: Resource<List<Facility>> = facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
     val selectedFacility = facilityViewModel.selectedFacility.value
 
-    LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
+    LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel, userLocation) {
 
+        mapView.annotations.cleanup()
+        userLocation?.let { addUserMarker(mapView, it) }
         facilityViewModel.clearSelectedFacility()
 
         when (selectedFilter) {
@@ -177,7 +177,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             factory = {
-                val imageFileUrl = getImageFileUrlFromAssets(context, "map_official_scaled.png")
+                val imageFileUrl = getImageFileUrlFromAssets(context, "map_image.png")
                 val gesturePlugin = mapView.gestures
                 gesturePlugin.rotateEnabled = false
 
@@ -197,16 +197,16 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
 
                         style.styleLayers.forEach { layer -> style.removeStyleLayer(layer.id) }
 
-//                        style.addLayer(
-//                            backgroundLayer("custom-background") {
-//                                backgroundColor("#d1ebcb")
-//                                visibility(Visibility.VISIBLE)
-//                            }
-//                        )
-//
-//                        mapboxMap.setBounds(
-//                            CameraBoundsOptions.Builder().minZoom(15.0).maxZoom(20.0).build()
-//                        )
+                        style.addLayer(
+                            backgroundLayer("custom-background") {
+                                backgroundColor("#d1ebcb")
+                                visibility(Visibility.VISIBLE)
+                            }
+                        )
+
+                        mapboxMap.setBounds(
+                            CameraBoundsOptions.Builder().minZoom(15.0).maxZoom(20.0).build()
+                        )
 
                         val imageSource = ImageSource.Builder("overlay-image")
                             .coordinates(
