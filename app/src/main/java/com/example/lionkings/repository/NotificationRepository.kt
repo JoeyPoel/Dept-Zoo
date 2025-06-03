@@ -13,4 +13,9 @@ class NotificationRepository {
             .set(notification)
             .await()
     }
+
+    suspend fun getAllNotifications(): List<Notification> {
+        val snapshot = db.collection("Notifications").get().await()
+        return snapshot.toObjects(Notification::class.java)
+    }
 }
