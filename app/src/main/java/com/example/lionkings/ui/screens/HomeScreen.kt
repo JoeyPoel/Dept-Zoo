@@ -92,33 +92,67 @@ fun HomeScreen(
 private fun NewsSection(navController: NavController, newsViewModel: NewsViewModel) {
     val latestNews by newsViewModel.latestNews.collectAsState()
 
-    when (latestNews) {
-        is Resource.Loading<*> -> {
-            CircularProgressIndicator()
-        }
-        is Resource.Success<*> -> {
-            val newsList = (latestNews as Resource.Success<List<News>>).data
-            Column {
-                Text("Laatste nieuws", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                Spacer(Modifier.height(8.dp))
-                newsList?.forEach { news ->
-                    NewsCard(news = news, onNewsClick = {
-                        newsViewModel.selectNewsItem(news)
-                        navController.navigate(ZooScreens.NewsDetailScreen.route)
-                    })
+    Column {
+        Text("Laatste nieuws", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        when (latestNews) {
+            is Resource.Loading -> {
+                CircularProgressIndicator()
+            }
+            is Resource.Success -> {
+                val newsList = (latestNews as Resource.Success<List<News>>).data
+                if (!newsList.isNullOrEmpty()) {
+                    newsList.forEach { news ->
+                        LatestNewsCard (
+                            news = news,
+                            onNewsClick = {
+                                newsViewModel.selectNewsItem(news)
+                                navController.navigate(ZooScreens.NewsDetailScreen.route)
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+                } else {
+                    Text("Geen nieuws beschikbaar.")
                 }
             }
+            is Resource.Error -> {
+                Text("Fout bij laden: ${(latestNews as Resource.Error).message}")
+            }
+            is Resource.Empty -> {
+                Text("Geen nieuws beschikbaar.")
+            }
         }
-        is Resource.Error<*> -> {
-            Text("Fout bij laden: ${(latestNews as Resource.Error<*>).message}")
-        }
-        is Resource.Empty<*> -> {
-            Text("Geen nieuws beschikbaar.")
+
+        Spacer(modifier = Modifier.height(14.dp))
+    }
+}
+@Composable
+fun LatestNewsCard(news: News, onNewsClick: () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onNewsClick() }
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = news.title ?: "Geen titel",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = news.description ?: "Geen samenvatting",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(modifier = Modifier.height(4.dp))
         }
     }
-
-    Spacer(modifier = Modifier.height(14.dp))
 }
+
 
 @Composable
 private fun ActivitiesSection(navController: NavController) {
