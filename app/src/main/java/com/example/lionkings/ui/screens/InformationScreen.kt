@@ -41,7 +41,6 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
     LaunchedEffect(Unit) {
         viewModel.getAllInformation()
     }
-    Spacer(modifier = Modifier.height(12.dp))
 
     Column(
         modifier = Modifier
@@ -58,7 +57,7 @@ fun InformationScreen(viewModel: InformationViewModel, category: String) {
             color = MaterialTheme.colorScheme.onBackground
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(30.dp))
 
         Spacer(modifier = Modifier.height(8.dp))
 
