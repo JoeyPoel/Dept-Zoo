@@ -1,4 +1,8 @@
+
 package com.example.lionkings
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.messaging.FirebaseMessaging
+import android.util.Log
 
 import AnimalScreen
 import android.os.Bundle
@@ -53,6 +57,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        //START: Firebase message Token ophalen en loggen
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val token = task.result
+                Log.d("FCM", "FCM-token: $token")
+                // saving token in firebase
+                val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                val tokenData = hashMapOf("token" to token)
+                db.collection("UserTokens").document(token).set(tokenData)
+            } else {
+                Log.w("FCM", "Token ophalen mislukt", task.exception)
+            }
+        }
+        //END: Firebase message Token ophalen en loggen
+
         setContent {
             LionKingsTheme {
                 val navController = rememberNavController()
@@ -182,7 +202,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.HomeScreen.route,
+        startDestination = ZooScreens.NotificationScreen.route,
     ) {
         composable(ZooScreens.NotificationScreen.route) {
             NotificationScreen(
