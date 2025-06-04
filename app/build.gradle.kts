@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.image.labeling.common)
     implementation(libs.image.labeling.default.common)
     implementation(libs.litert)
+    implementation(libs.play.services.location)
     ksp("androidx.room:room-compiler:2.6.1")
 
     implementation ("com.squareup.retrofit2:retrofit:2.9.0")

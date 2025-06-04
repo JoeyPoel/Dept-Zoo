@@ -9,7 +9,7 @@ package com.example.lionkings.data.model
  */
 enum class MarkerType(val label: String) {
     ANIMALS("Dieren"),
-    ZONES("Themagebieden"),
+    ZONES("Zones"),
     RESTAURANTS("Restaurants"),
     TOILETS("Toilets"),
     SHOPS("Winkels"),
