@@ -221,6 +221,7 @@ fun NavigationHost(
                 innerPadding = innerPadding,
                 zoneViewModel = zoneViewModel,
                 habitatViewModel = habitatViewModel,
+                animalViewModel = animalViewModel,
                 facilityViewModel = facilityViewModel,
                 locationViewModel = locationViewModel
             )

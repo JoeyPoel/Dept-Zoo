@@ -3,6 +3,7 @@ package com.example.lionkings.ui.screens
 import android.content.Context
 import android.graphics.*
 import android.location.Location
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -55,12 +56,14 @@ import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
 import androidx.core.graphics.createBitmap
+import com.example.lionkings.data.model.AnimalByHabitat
 import com.example.lionkings.data.model.HabitatLocation
+import com.example.lionkings.viewmodel.AnimalViewModel
 import com.example.lionkings.viewmodel.LocationViewModel
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 
 @Composable
-fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zoneViewModel: ZoneViewModel, habitatViewModel: HabitatViewModel, facilityViewModel: FacilityViewModel, locationViewModel: LocationViewModel) {
+fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zoneViewModel: ZoneViewModel, habitatViewModel: HabitatViewModel, animalViewModel: AnimalViewModel, facilityViewModel: FacilityViewModel, locationViewModel: LocationViewModel) {
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
     var zoomLevel by remember { mutableStateOf(16.5) }
@@ -72,12 +75,21 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     var selectedHabitat by remember { mutableStateOf<HabitatLocation?>(null) }
     val userLocation by locationViewModel.locationLiveData.observeAsState()
     val isDarkTheme = isSystemInDarkTheme()
+    val animalsResource: Resource<List<AnimalByHabitat>> = animalViewModel.animalsByHabitatResource.observeAsState(Resource.Empty()).value
+    var showAnimalDialog by remember { mutableStateOf(false) }
 
     // Initialize the ViewModels
     LaunchedEffect(Unit) {
         zoneViewModel.getAllZones()
         facilityViewModel.getAllFacilities()
         habitatViewModel.getAllHabitatLocations()
+    }
+
+    LaunchedEffect(selectedHabitat?.name) {
+        selectedHabitat?.name?.let { habitatName ->
+            showAnimalDialog = false
+            animalViewModel.getAnimalsByHabitatName(habitatName)
+        }
     }
 
     // Start location updates
@@ -104,7 +116,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
 
     // Observe the zone and habitat states
     val zoneState = zoneViewModel.zoneState.value
-    val habitatState = habitatViewModel.habitatLocationResource.observeAsState(Resource.Empty()).value
+    val habitatState =
+        habitatViewModel.habitatLocationResource.observeAsState(Resource.Empty()).value
     val isLoading by remember(zoneState, habitatState, selectedFilter) {
         derivedStateOf {
             when (selectedFilter) {
@@ -115,7 +128,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
     }
 
-    val facilityResource: Resource<List<Facility>> = facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
+    val facilityResource: Resource<List<Facility>> =
+        facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
     val selectedFacility = facilityViewModel.selectedFacility.value
 
     // Add markers to the map based on the selected filter and current state
@@ -131,6 +145,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                     zoneState.data?.let { addZoneMarkers(mapView, it) }
                 }
             }
+
             MarkerType.ANIMALS.label -> {
                 if (habitatState is Resource.Success) {
                     habitatState.data?.let {
@@ -140,6 +155,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                     }
                 }
             }
+
             MarkerType.TOILETS.label -> {
                 if (facilityResource is Resource.Success) {
                     facilityResource.data?.let { facilities ->
@@ -150,11 +166,15 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                     }
                 }
             }
+
             MarkerType.RESTAURANTS.label -> {
                 if (facilityResource is Resource.Success) {
                     facilityResource.data?.let { facilities ->
                         val restaurants = facilities.filter { it.type == FacilityType.RESTAURANT }
-                        addFacilityMarkers(mapView, restaurants) { clickedFacility, screenPosition ->
+                        addFacilityMarkers(
+                            mapView,
+                            restaurants
+                        ) { clickedFacility, screenPosition ->
                             facilityViewModel.selectFacility(clickedFacility, screenPosition)
                         }
                     }
@@ -228,7 +248,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                             .build()
 
                         style.addSource(imageSource)
-                        val rasterLayer = RasterLayer("image-layer", "overlay-image").apply { rasterOpacity(0.8) }
+                        val rasterLayer =
+                            RasterLayer("image-layer", "overlay-image").apply { rasterOpacity(0.8) }
                         style.addLayer(rasterLayer)
                     }
                 }
@@ -314,30 +335,44 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
 
         // Show a popup for selecting an animal when a habitat is clicked.
-//        selectedHabitat?.let { habitat ->
-//            AlertDialog(
-//                onDismissRequest = { selectedHabitat = null },
-//                title = { Text("Select an animal") },
-//                text = {
-//                    Column {
-//                        habitat.animals.forEach { animal ->
-//                            TextButton(onClick = {
-//                                navController.navigate("animalDetail/${animal.name}")
-//                                selectedHabitat = null
-//                            }) {
-//                                Text(animal.name)
-//                            }
-//                        }
-//                    }
-//                },
-//                confirmButton = {},
-//                dismissButton = {
-//                    TextButton(onClick = { selectedHabitat = null }) {
-//                        Text("Cancel")
-//                    }
-//                }
-//            )
-//        }
+        selectedHabitat?.let { habitat ->
+            if (animalsResource is Resource.Success && !showAnimalDialog) {
+                showAnimalDialog = true
+            }
+
+            if (animalsResource is Resource.Success && showAnimalDialog) {
+                val animals = animalsResource.data
+
+                AlertDialog(
+                    onDismissRequest = {
+                        showAnimalDialog = false
+                        selectedHabitat = null },
+                    title = { Text("Select an animal") },
+                    text = {
+                        Column {
+                            animals!!.forEach { animal ->
+                                TextButton(onClick = {
+                                    navController.navigate("animalDetail/${animal.name}")
+                                    showAnimalDialog = false
+                                    selectedHabitat = null
+                                }) {
+                                    Text(animal.name!!)
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = {
+                        TextButton(onClick = {
+                            showAnimalDialog = false
+                            selectedHabitat = null
+                        }) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
+        }
     }
 }
 
