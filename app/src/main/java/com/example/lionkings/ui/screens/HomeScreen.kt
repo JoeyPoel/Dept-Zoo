@@ -133,7 +133,8 @@ fun LatestNewsCard(news: News, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .width(280.dp)
-            .padding(end = 12.dp),
+            .padding(end = 12.dp)
+            .height(340.dp),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
@@ -165,7 +166,7 @@ fun LatestNewsCard(news: News, onClick: () -> Unit) {
                 text = news.description ?: "Geen beschrijving",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
 
