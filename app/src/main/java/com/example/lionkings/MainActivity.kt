@@ -1,6 +1,7 @@
 package com.example.lionkings
 
 import AnimalScreen
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -32,7 +34,6 @@ import com.example.lionkings.ui.screens.AnimalRecognitionScreen
 import com.example.lionkings.ui.screens.BlogDetailScreen
 import com.example.lionkings.ui.screens.ChatbotScreen
 import com.example.lionkings.ui.screens.HomeScreen
-import com.example.lionkings.ui.screens.testScreens.InformationScreen
 import com.example.lionkings.ui.screens.testScreens.NewsScreen
 import com.example.lionkings.ui.screens.testScreens.ZoneScreen
 import com.example.lionkings.ui.theme.LionKingsTheme
@@ -46,13 +47,22 @@ import com.example.lionkings.viewmodel.ChatbotViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
-import com.example.lionkings.ui.screens.NotificationScreen
+import com.example.lionkings.ui.screens.InformationScreen
 import com.example.lionkings.viewmodel.FacilityViewModel
 import com.example.lionkings.viewmodel.HabitatViewModel
+import com.example.lionkings.viewmodel.LocationViewModel
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import android.Manifest
+
 
 class MainActivity : ComponentActivity() {
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
         enableEdgeToEdge()
         setContent {
             LionKingsTheme {
@@ -60,9 +70,17 @@ class MainActivity : ComponentActivity() {
                 MainScaffold(navController = navController)
             }
         }
+
+        getLastKnownLocation() // ← now called in correct context
+    }
+
+    private fun getLastKnownLocation() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 1001)
+            return
+        }
     }
 }
-
 @Composable
 fun MainScaffold(navController: NavHostController) {
     val currentBackStackEntry = navController.currentBackStackEntryAsState()
@@ -79,6 +97,7 @@ fun MainScaffold(navController: NavHostController) {
     val habitatViewModel: HabitatViewModel = viewModel()
     val chatBotViewModel: ChatbotViewModel = viewModel()
     val facilityViewModel: FacilityViewModel = viewModel()
+    val LocationViewModel: LocationViewModel = viewModel()
 
     val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
@@ -95,6 +114,7 @@ fun MainScaffold(navController: NavHostController) {
         ZooScreens.BlogDetailScreen.route -> "Blog"
         ZooScreens.ChatbotScreen.route -> "Uw Virtuele Gids"
         ZooScreens.NotificationScreen.route -> "Meldingen"
+        ZooScreens.InformationScreen.route -> "Informatie"
         else -> null
     }
 
@@ -167,9 +187,12 @@ fun MainScaffold(navController: NavHostController) {
             blogViewmodel = blogViewModel,
             habitatViewModel = habitatViewModel,
             chatbotViewModel = chatBotViewModel,
-            facilityViewModel = facilityViewModel
+            facilityViewModel = facilityViewModel,
+            locationViewModel= LocationViewModel
         )
     }
+
+
 }
 
 @Composable
@@ -185,25 +208,21 @@ fun NavigationHost(
     animalRecognitionViewModel: AnimalRecognitionViewModel,
     blogViewmodel: BlogViewModel,
     chatbotViewModel: ChatbotViewModel,
-    facilityViewModel: FacilityViewModel
+    facilityViewModel: FacilityViewModel,
+    locationViewModel: LocationViewModel
 ) {
     NavHost(
         navController = navController,
         startDestination = ZooScreens.HomeScreen.route,
     ) {
-        composable(ZooScreens.NotificationScreen.route) {
-            NotificationScreen(
-                navController = navController,
-                innerPadding = innerPadding
-            )
-        }
         composable(ZooScreens.Map.route) {
             MapScreen(
                 navController = navController,
                 innerPadding = innerPadding,
                 zoneViewModel = zoneViewModel,
                 habitatViewModel = habitatViewModel,
-                facilityViewModel = facilityViewModel
+                facilityViewModel = facilityViewModel,
+                locationViewModel = locationViewModel
             )
         }
         composable(ZooScreens.Overview.route) {
@@ -229,12 +248,6 @@ fun NavigationHost(
         composable(ZooScreens.TestNewsScreen.route) {
             NewsScreen(
                 viewModel = newsViewModel
-            )
-        }
-        composable(ZooScreens.TestInformationScreen.route) {
-            InformationScreen(
-                viewModel = informationViewModel,
-                innerPadding = innerPadding
             )
         }
         composable(ZooScreens.NewsListScreen.route) {
@@ -281,6 +294,13 @@ fun NavigationHost(
                 blogViewModel = blogViewmodel,
                 newsViewModel = newsViewModel,
                 navController = navController,
+                innerPadding = innerPadding
+            )
+        }
+        composable(ZooScreens.InformationScreen.route) {
+            InformationScreen(
+                viewModel = informationViewModel,
+                category = String.toString(),
                 innerPadding = innerPadding
             )
         }
