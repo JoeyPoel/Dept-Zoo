@@ -1,9 +1,10 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -16,14 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Blog
 import com.example.lionkings.data.model.News
 import com.example.lionkings.ui.theme.customComposables.BlogCard
+import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.BlogViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
@@ -100,91 +102,86 @@ private fun NewsSection(navController: NavController, newsViewModel: NewsViewMod
         Spacer(modifier = Modifier.height(12.dp))
 
         when (latestNews) {
-            is Resource.Loading -> {
-                CircularProgressIndicator()
-            }
+            is Resource.Loading -> CircularProgressIndicator()
             is Resource.Success -> {
                 val newsList = (latestNews as Resource.Success<List<News>>).data
                 if (!newsList.isNullOrEmpty()) {
-                    newsList.forEach { news ->
-                        LatestNewsCard (
-                            news = news,
-                            onNewsClick = {
-                                newsViewModel.selectNewsItem(news)
-                                navController.navigate(ZooScreens.NewsDetailScreen.route)
-                            }
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
+                    LazyRow {
+                        items(newsList.take(3)) { news ->
+                            LatestNewsCard(
+                                news = news,
+                                onClick = {
+                                    newsViewModel.selectNewsItem(news)
+                                    navController.navigate(ZooScreens.NewsDetailScreen.route)
+                                }
+                            )
+                        }
                     }
                 } else {
                     Text("Geen nieuws beschikbaar.")
                 }
             }
-            is Resource.Error -> {
-                Text("Fout bij laden: ${(latestNews as Resource.Error).message}")
-            }
-            is Resource.Empty -> {
-                Text("Geen nieuws beschikbaar.")
-            }
+            is Resource.Error -> Text("Fout bij laden: ${(latestNews as Resource.Error).message}")
+            is Resource.Empty -> Text("Geen nieuws beschikbaar.")
         }
 
         Spacer(modifier = Modifier.height(14.dp))
     }
 }
 @Composable
-fun LatestNewsCard(news: News, onNewsClick: () -> Unit) {
+fun LatestNewsCard(news: News, onClick: () -> Unit) {
     Card(
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onNewsClick() }
+            .width(280.dp)
+            .padding(end = 12.dp),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceTint
+        )
     ) {
-        Row(modifier = Modifier.padding(16.dp)) {
-            news.image.let { imageUrl ->
-                AsyncImage(
-                    model = imageUrl,
-                    contentDescription = news.title,
-                    modifier = Modifier
-                        .size(80.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-            }
+        Column(modifier = Modifier.padding(16.dp)) {
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = news.title ?: "Geen titel",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = news.description ?: "Geen beschrijving",
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = news.category.name,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
-            }
-
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
+            DrawableImageOrPlaceholder(
+                imageName = news.image,
                 modifier = Modifier
-                    .size(24.dp)
-                    .align(Alignment.CenterVertically)
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentDescription = "Afbeelding van nieuws"
             )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = news.title ?: "Geen titel",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = news.description ?: "Geen beschrijving",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = onClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Lees meer")
+            }
         }
     }
 }
