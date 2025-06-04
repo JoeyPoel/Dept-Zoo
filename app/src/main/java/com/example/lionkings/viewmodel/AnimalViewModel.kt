@@ -1,10 +1,13 @@
 package com.example.lionkings.viewmodel
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Animal
+import com.example.lionkings.data.model.AnimalByHabitat
 import com.example.lionkings.repository.AnimalRepository
 import kotlinx.coroutines.launch
 
@@ -17,11 +20,16 @@ import kotlinx.coroutines.launch
 class AnimalViewModel : ViewModel() {
     private val repository = AnimalRepository()
 
+    private val _animalsByHabitatResource: MutableLiveData<Resource<List<AnimalByHabitat>>> = MutableLiveData(Resource.Empty())
+
     var animalListState = mutableStateOf<Resource<List<Animal>>>(Resource.Empty())
         private set
 
     var searchedAnimalState = mutableStateOf<Resource<Animal>>(Resource.Empty())
         private set
+
+    val animalsByHabitatResource: LiveData<Resource<List<AnimalByHabitat>>>
+        get() = _animalsByHabitatResource
 
     /**
      * Loads the list of animals from the repository and updates the state.
@@ -58,6 +66,14 @@ class AnimalViewModel : ViewModel() {
     fun addAnimalsToFirestore() {
         viewModelScope.launch {
             repository.addAnimals()
+        }
+    }
+
+    fun getAnimalsByHabitatName(habitatName: String) {
+        _animalsByHabitatResource.value = Resource.Loading()
+
+        viewModelScope.launch {
+            _animalsByHabitatResource.value = repository.getAnimalsByHabitatName(habitatName)
         }
     }
 }
