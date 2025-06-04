@@ -86,85 +86,93 @@ fun AnimalRecognitionScreen(
         }
     }
 
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Maak een foto of kies een afbeelding van een dier. De AI probeert te herkennen welk dier er op staat.",
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 24.dp)
-        )
+        val imageSize = if (maxHeight < 700.dp) 250.dp else 400.dp
 
-        // Display image: captured -> picked -> default
-        when {
-            capturedImage != null -> Image(
-                bitmap = capturedImage!!.asImageBitmap(),
-                contentDescription = "Foto genomen met camera",
-                modifier = Modifier
-                    .size(400.dp)
-                    .clip(RoundedCornerShape(12.dp)),
-                contentScale = ContentScale.Crop
-            )
-            imageUri != null -> Image(
-                painter = rememberAsyncImagePainter(imageUri),
-                contentDescription = "Afbeelding van het gekozen dier",
-                modifier = Modifier
-                    .size(400.dp)
-                    .clip(RoundedCornerShape(12.dp)),
-                contentScale = ContentScale.Crop
-            )
-            else -> DrawableImageOrPlaceholder(
-                imageName = "monkeygroupselfie.png",
-                contentDescription = "Afbeelding van een aap die een selfie neemt",
-                modifier = Modifier
-                    .size(400.dp)
-                    .clip(RoundedCornerShape(12.dp)),
-                contentScale = ContentScale.Crop
-            )
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        CustomButton(
-            text = "Selecteer afbeelding",
-            onClick = { imagePickerLauncher.launch("image/*") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        CustomButton(
-            text = "Maak een foto",
-            onClick = {
-                if (hasCameraPermission) {
-                    cameraLauncher.launch()
-                } else {
-                    permissionLauncher.launch(android.Manifest.permission.CAMERA)
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Loading or error states
-        when (resultState) {
-            is Resource.Loading -> CircularProgressIndicator()
-            is Resource.Error -> Text(
-                text = "AI kon het dier niet identificeren",
-                color = MaterialTheme.colorScheme.error,
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Maak een foto of kies een afbeelding van een dier. De AI probeert te herkennen welk dier er op staat.",
+                style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 16.dp)
+                modifier = Modifier.padding(bottom = 24.dp)
             )
-            else -> {}
+
+            // Dynamisch geschaalde afbeelding
+            when {
+                capturedImage != null -> Image(
+                    bitmap = capturedImage!!.asImageBitmap(),
+                    contentDescription = "Foto genomen met camera",
+                    modifier = Modifier
+                        .size(imageSize)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                imageUri != null -> Image(
+                    painter = rememberAsyncImagePainter(imageUri),
+                    contentDescription = "Afbeelding van het gekozen dier",
+                    modifier = Modifier
+                        .size(imageSize)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                else -> DrawableImageOrPlaceholder(
+                    imageName = "monkeygroupselfie.png",
+                    contentDescription = "Afbeelding van een aap die een selfie neemt",
+                    modifier = Modifier
+                        .size(imageSize)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            CustomButton(
+                text = "Selecteer afbeelding",
+                onClick = { imagePickerLauncher.launch("image/*") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            CustomButton(
+                text = "Maak een foto",
+                onClick = {
+                    if (hasCameraPermission) {
+                        cameraLauncher.launch()
+                    } else {
+                        permissionLauncher.launch(android.Manifest.permission.CAMERA)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            when (resultState) {
+                is Resource.Loading -> CircularProgressIndicator()
+                is Resource.Error -> Text(
+                    text = "AI kon het dier niet identificeren",
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 16.dp)
+                )
+
+                else -> {}
+            }
         }
     }
 }
