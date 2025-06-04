@@ -248,7 +248,16 @@ class AnimalRepository {
             val snapshot: QuerySnapshot = _firestore.collection("Animals")
                 .whereEqualTo("habitatName", habitatName).get().await()
 
-            val animals: List<AnimalByHabitat> = snapshot.toObjects(AnimalByHabitat::class.java)
+            val animals: List<AnimalByHabitat> = snapshot.documents.mapNotNull { document ->
+                val data = document.data
+                if (data != null) {
+                    val name = data["name"] as String
+                    val imageUrl = data["imageUrl"] as String
+                    val habitatName = data["habitatName"] as String
+
+                    AnimalByHabitat(name, imageUrl, habitatName)
+                } else null
+            }
 
             if (animals.isEmpty()) return Resource.Empty()
 
