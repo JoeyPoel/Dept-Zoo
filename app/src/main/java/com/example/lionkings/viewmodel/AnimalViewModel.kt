@@ -69,6 +69,10 @@ class AnimalViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Retrieves animals by habitat name.
+     * @author Rowen Zaal
+     */
     fun getAnimalsByHabitatName(habitatName: String) {
         _animalsByHabitatResource.value = Resource.Loading()
 
