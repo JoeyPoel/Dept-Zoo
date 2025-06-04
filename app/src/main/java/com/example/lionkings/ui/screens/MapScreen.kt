@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.*
 import android.location.Location
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -54,6 +55,7 @@ import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
 import androidx.core.graphics.createBitmap
+import com.example.lionkings.data.model.HabitatLocation
 import com.example.lionkings.viewmodel.LocationViewModel
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 
@@ -67,25 +69,28 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     var selectedFilter by remember { mutableStateOf<String?>("Zones") }
     var hasMovedToMarker = false
     val allFilterNames = MarkerType.entries.map { it.label }
-    var selectedHabitat by remember { mutableStateOf<Habitat?>(null) }
+    var selectedHabitat by remember { mutableStateOf<HabitatLocation?>(null) }
     val userLocation by locationViewModel.locationLiveData.observeAsState()
+    val isDarkTheme = isSystemInDarkTheme()
 
     // Initialize the ViewModels
     LaunchedEffect(Unit) {
         zoneViewModel.getAllZones()
         facilityViewModel.getAllFacilities()
+        habitatViewModel.getAllHabitatLocations()
     }
 
     // Start location updates
     LaunchedEffect(Unit) {
         locationViewModel.startLocationUpdates()
     }
-    // Observe the user location
-    LaunchedEffect(selectedFilter) {
-        if (selectedFilter == MarkerType.ANIMALS.label) {
-            habitatViewModel.getAllHabitats()
-        }
-    }
+
+//    // Observe the user location
+//    LaunchedEffect(selectedFilter) {
+//        if (selectedFilter == MarkerType.ANIMALS.label) {
+//            habitatViewModel.getAllHabitatLocations()
+//        }
+//    }
 
     // Add user marker when the user location is available
     LaunchedEffect(userLocation) {
@@ -99,7 +104,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
 
     // Observe the zone and habitat states
     val zoneState = zoneViewModel.zoneState.value
-    val habitatState = habitatViewModel.habitatState.value
+    val habitatState = habitatViewModel.habitatLocationResource.observeAsState(Resource.Empty()).value
     val isLoading by remember(zoneState, habitatState, selectedFilter) {
         derivedStateOf {
             when (selectedFilter) {
@@ -129,7 +134,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
             MarkerType.ANIMALS.label -> {
                 if (habitatState is Resource.Success) {
                     habitatState.data?.let {
-                        addHabitatMarkers(mapView, it, zoomLevel, textColor, backgroundColor) { habitat ->
+                        addHabitatMarkers(mapView, it, zoomLevel, isDarkTheme) { habitat ->
                             selectedHabitat = habitat
                         }
                     }
@@ -309,30 +314,30 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
 
         // Show a popup for selecting an animal when a habitat is clicked.
-        selectedHabitat?.let { habitat ->
-            AlertDialog(
-                onDismissRequest = { selectedHabitat = null },
-                title = { Text("Select an animal") },
-                text = {
-                    Column {
-                        habitat.animals.forEach { animal ->
-                            TextButton(onClick = {
-                                navController.navigate("animalDetail/${animal.name}")
-                                selectedHabitat = null
-                            }) {
-                                Text(animal.name)
-                            }
-                        }
-                    }
-                },
-                confirmButton = {},
-                dismissButton = {
-                    TextButton(onClick = { selectedHabitat = null }) {
-                        Text("Cancel")
-                    }
-                }
-            )
-        }
+//        selectedHabitat?.let { habitat ->
+//            AlertDialog(
+//                onDismissRequest = { selectedHabitat = null },
+//                title = { Text("Select an animal") },
+//                text = {
+//                    Column {
+//                        habitat.animals.forEach { animal ->
+//                            TextButton(onClick = {
+//                                navController.navigate("animalDetail/${animal.name}")
+//                                selectedHabitat = null
+//                            }) {
+//                                Text(animal.name)
+//                            }
+//                        }
+//                    }
+//                },
+//                confirmButton = {},
+//                dismissButton = {
+//                    TextButton(onClick = { selectedHabitat = null }) {
+//                        Text("Cancel")
+//                    }
+//                }
+//            )
+//        }
     }
 }
 
@@ -475,11 +480,10 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
  */
 fun addHabitatMarkers(
     mapView: MapView,
-    habitats: List<Habitat>,
+    habitats: List<HabitatLocation>,
     zoomLevel: Double = 16.0,
-    textColor: Int,
-    backgroundColor: Int,
-    onHabitatClick: (Habitat) -> Unit
+    isDarkTheme: Boolean,
+    onHabitatClick: (HabitatLocation) -> Unit,
 ) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
@@ -501,20 +505,22 @@ fun addHabitatMarkers(
                 bmp
             } ?: return@let
 
-            val finalBitmap = if (zoomLevel > 17) {
-                val animalNames = habitat.animals.map { it.name }
-                val maxVisible = 3
-                val visibleAnimals = animalNames.take(maxVisible)
-                val remainingCount = animalNames.size - maxVisible
+            val finalBitmap = if (zoomLevel > 17 && !habitat.name.isNullOrBlank()) {
+                val text = habitat.name
 
-                val lines = if (remainingCount > 0) {
-                    visibleAnimals + "+$remainingCount more"
-                } else {
-                    visibleAnimals
-                }
+//                val animalNames = habitat.animals.map { it.name }
+//                val maxVisible = 3
+//                val visibleAnimals = animalNames.take(maxVisible)
+//                val remainingCount = animalNames.size - maxVisible
+//
+//                val lines = if (remainingCount > 0) {
+//                    visibleAnimals + "+$remainingCount more"
+//                } else {
+//                    visibleAnimals
+//                }
 
                 val textPaint = Paint().apply {
-                    color = textColor
+                    color = if (!isDarkTheme) Color.Black.toArgb() else Color.White.toArgb()
                     textSize = 42f
                     typeface = Typeface.DEFAULT_BOLD
                     isAntiAlias = true
@@ -522,15 +528,17 @@ fun addHabitatMarkers(
                 }
                 val padding = 24
                 val lineHeight = 44
-                val textHeight = lineHeight * lines.size + padding
-                val combinedWidth = maxOf(markerBitmap.width, lines.maxOf { textPaint.measureText(it).toInt() } + padding * 2)
+                val textHeight = lineHeight + padding
+                val textWidth = textPaint.measureText(text).toInt() + padding * 2
+                //val combinedWidth = maxOf(markerBitmap.width, lines.maxOf { textPaint.measureText(it).toInt() } + padding * 2)
+                val combinedWidth = maxOf(markerBitmap.width, textWidth)
                 val combinedHeight = markerBitmap.height + textHeight + padding
 
                 val combinedBitmap = Bitmap.createBitmap(combinedWidth, combinedHeight, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(combinedBitmap)
 
                 val backgroundPaint = Paint().apply {
-                    color = backgroundColor
+                    color = if (!isDarkTheme) Color.White.toArgb() else Color.Black.toArgb()
                     style = Paint.Style.FILL
                     isAntiAlias = true
                     setShadowLayer(6f, 0f, 3f, Color.Gray.toArgb())
@@ -544,10 +552,14 @@ fun addHabitatMarkers(
                 )
                 canvas.drawRoundRect(rect, 20f, 20f, backgroundPaint)
 
-                lines.forEachIndexed { index, line ->
-                    val y = padding / 2 + (index + 1) * lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
-                    canvas.drawText(line, (combinedWidth / 2f), y, textPaint)
-                }
+//                lines.forEachIndexed { index, line ->
+//                    val y = padding / 2 + (index + 1) * lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
+//                    canvas.drawText(line, (combinedWidth / 2f), y, textPaint)
+//                }
+
+                val y = padding / 2 + lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
+                canvas.drawText(text, (combinedWidth / 2f), y, textPaint)
+
                 canvas.drawBitmap(
                     markerBitmap,
                     ((combinedWidth - markerBitmap.width) / 2f),
