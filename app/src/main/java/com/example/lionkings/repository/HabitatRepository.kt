@@ -50,9 +50,11 @@ class HabitatRepository {
 
                     val animals = animalsSnapshot.documents.mapNotNull { animalDoc ->
                         val animalName = animalDoc.getString("name") ?: return@mapNotNull null
+                        val imageUrl = animalDoc.getString("imageUrl") ?: return@mapNotNull null
 
                         Animal(
                             name = animalName,
+                            imageUrl = imageUrl,
                             habitat = Habitat(habitatName, zone, habitatLocation), // reference to current habitat
                         )
                     }

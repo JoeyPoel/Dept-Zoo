@@ -3,9 +3,13 @@ package com.example.lionkings.ui.screens
 import android.content.Context
 import android.graphics.*
 import android.location.Location
+import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -15,12 +19,15 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -54,6 +61,7 @@ import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
 import androidx.core.graphics.createBitmap
+import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.viewmodel.LocationViewModel
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 
@@ -114,7 +122,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     val selectedFacility = facilityViewModel.selectedFacility.value
 
     // Add markers to the map based on the selected filter and current state
-    LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel, userLocation) {
+    LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
 
         mapView.annotations.cleanup()
         userLocation?.let { addUserMarker(mapView, it) }
@@ -314,24 +322,65 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                 onDismissRequest = { selectedHabitat = null },
                 title = { Text("Select an animal") },
                 text = {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 400.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
                         habitat.animals.forEach { animal ->
-                            TextButton(onClick = {
-                                navController.navigate("animalDetail/${animal.name}")
-                                selectedHabitat = null
-                            }) {
-                                Text(animal.name)
+                            TextButton(
+                                onClick = {
+                                    navController.navigate("animalDetail/${animal.name}")
+                                    selectedHabitat = null
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                                    .border(
+                                        width = 0.dp,
+                                        color = Color.Transparent,
+                                        shape = RoundedCornerShape(0.dp)
+                                    ),
+                                contentPadding = PaddingValues(start = 0.dp),
+                                shape = RoundedCornerShape(0.dp)
+
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    DrawableImageOrPlaceholder(
+                                        imageName = animal.imageUrl,
+                                        modifier = Modifier
+                                            .size(70.dp)
+                                            .clip( RoundedCornerShape(8.dp)),
+                                        contentDescription = "${animal.name} afbeelding",
+                                        contentScale = ContentScale.Crop
+
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        animal.name + " >",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        modifier = Modifier.weight(1f),
+                                        textAlign = TextAlign.Start
+                                    )
+                                }
                             }
                         }
                     }
                 },
                 confirmButton = {},
                 dismissButton = {
-                    TextButton(onClick = { selectedHabitat = null }) {
-                        Text("Cancel")
+                    TextButton(
+                        onClick = { selectedHabitat = null },
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(start = 0.dp)
+                    ) {
+                        Text("Cancel", textAlign = TextAlign.Start)
                     }
                 }
             )
+
         }
     }
 }
