@@ -156,7 +156,8 @@ fun LatestNewsCard(news: News, onClick: () -> Unit) {
             Text(
                 text = news.title ?: "Geen titel",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
