@@ -22,6 +22,8 @@ private val DarkColorScheme = darkColorScheme(
     surfaceVariant = White,
     surfaceTint = BlogColorDark,
     surfaceDim = TransparentDark
+    surfaceTint = BlogColorDark,
+    surfaceContainer = NewsColorDark
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -36,6 +38,8 @@ private val LightColorScheme = lightColorScheme(
     surfaceVariant = White,
     surfaceTint = BlogColorLight,
     surfaceDim = TransparentLight
+    surfaceTint = BlogColorLight,
+    surfaceContainer = NewsColorLight
 )
 
 @Composable

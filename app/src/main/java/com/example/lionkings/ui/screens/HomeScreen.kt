@@ -3,6 +3,8 @@ package com.example.lionkings.ui.screens
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -12,12 +14,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Blog
+import com.example.lionkings.data.model.News
 import com.example.lionkings.ui.theme.customComposables.BlogCard
+import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.BlogViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
@@ -48,7 +55,7 @@ fun HomeScreen(
                 .verticalScroll(scrollState)
                 .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
-            NewsSection(navController)
+            NewsSection(navController, newsViewModel)
             Spacer(modifier = Modifier.height(32.dp))
 
             ActivitiesSection(navController)
@@ -86,23 +93,100 @@ fun HomeScreen(
 }
 
 @Composable
-private fun NewsSection(navController: NavController) {
-    // TODO: Code hieronder later weghalen en vervangen met de recente nieuwsberichten composable.
-    Text(text = "Nieuws", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-    Text("Nog geen nieuwsberichten gevonden...")
-    Button(
-        shape = RoundedCornerShape(50),
-        onClick = { navController.navigate(ZooScreens.NewsListScreen.route) },
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-    ) {
-        Text("Alle nieuwsberichten bekijken")
-    }
+private fun NewsSection(navController: NavController, newsViewModel: NewsViewModel) {
+    val latestNews by newsViewModel.latestNews.collectAsState()
 
-    Spacer(modifier = Modifier.height(14.dp))
+    Column {
+        Text("Laatste nieuws", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        when (latestNews) {
+            is Resource.Loading -> CircularProgressIndicator()
+            is Resource.Success -> {
+                val newsList = (latestNews as Resource.Success<List<News>>).data
+                if (!newsList.isNullOrEmpty()) {
+                    LazyRow {
+                        items(newsList) { news ->
+                            LatestNewsCard(
+                                news = news,
+                                onClick = {
+                                    newsViewModel.selectNewsItem(news)
+                                    navController.navigate(ZooScreens.NewsDetailScreen.route)
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    Text("Geen nieuws beschikbaar.")
+                }
+            }
+            is Resource.Error -> Text("Fout bij laden: ${(latestNews as Resource.Error).message}")
+            is Resource.Empty -> Text("Geen nieuws beschikbaar.")
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+    }
 }
+@Composable
+fun LatestNewsCard(news: News, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .width(280.dp)
+            .padding(end = 12.dp)
+            .height(340.dp),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+
+            DrawableImageOrPlaceholder(
+                imageName = news.image,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentDescription = "Afbeelding van nieuws"
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = news.title ?: "Geen titel",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = news.description ?: "Geen beschrijving",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = onClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Lees meer")
+            }
+        }
+    }
+}
+
 
 @Composable
 private fun ActivitiesSection(navController: NavController) {
