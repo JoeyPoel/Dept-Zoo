@@ -354,5 +354,11 @@ fun NavigationHost(
                 backStackEntry = backStackEntry
                 )
         }
+        composable(ZooScreens.NotificationScreen.route) {
+            NotificationScreen(
+                navController = navController,
+                innerPadding = innerPadding
+            )
+        }
     }
 }
