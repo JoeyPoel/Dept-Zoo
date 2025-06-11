@@ -101,14 +101,14 @@ fun MainScaffold(navController: NavHostController) {
 
     val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
-        ZooScreens.ActivityScreen.route -> "Activiteiten Vandaag"
+        ZooScreens.ActivityScreen.route -> "Activiteiten"
         ZooScreens.ActivityDetailScreen.route -> "Activiteit"
         ZooScreens.Overview.route -> "Dierenoverzicht"
         ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
         ZooScreens.NewsDetailScreen.route -> "Nieuwsbericht"
-        ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
+        ZooScreens.AnimalRecogntionScreen.route -> "Wat is dit dier?"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.HomeScreen.route -> "Lion Kings"
         ZooScreens.BlogDetailScreen.route -> "Blog"
@@ -221,6 +221,7 @@ fun NavigationHost(
                 innerPadding = innerPadding,
                 zoneViewModel = zoneViewModel,
                 habitatViewModel = habitatViewModel,
+                animalViewModel = animalViewModel,
                 facilityViewModel = facilityViewModel,
                 locationViewModel = locationViewModel
             )

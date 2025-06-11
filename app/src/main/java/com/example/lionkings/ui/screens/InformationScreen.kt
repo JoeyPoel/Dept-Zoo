@@ -48,17 +48,9 @@ fun InformationScreen(viewModel: InformationViewModel, category: String, innerPa
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(scrollState)
-            .padding(16.dp),
+            .padding(innerPadding),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Informatie",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(55.dp))
 
         val buttonLabels = listOf("Alle info", "Tickets", "Toegankelijkheid", "Zorgkaart", "Openbaar Vervoer", "Eten & drinken")
 

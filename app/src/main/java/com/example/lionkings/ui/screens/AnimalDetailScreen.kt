@@ -125,7 +125,6 @@ fun AnimalDetailScreen(
                 Text(
                     text = animal.description ?: "Geen beschrijving beschikbaar.",
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
                         fontSize = 18.sp,
                         letterSpacing = 1.5.sp,
                     )

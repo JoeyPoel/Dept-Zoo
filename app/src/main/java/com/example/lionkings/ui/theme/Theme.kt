@@ -21,6 +21,8 @@ private val DarkColorScheme = darkColorScheme(
     tertiary = Pink80,
     surfaceVariant = White,
     surfaceTint = BlogColorDark,
+    surfaceDim = TransparentDark
+    surfaceTint = BlogColorDark,
     surfaceContainer = NewsColorDark
 )
 
@@ -34,6 +36,8 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Black,
     tertiary = Pink40,
     surfaceVariant = White,
+    surfaceTint = BlogColorLight,
+    surfaceDim = TransparentLight
     surfaceTint = BlogColorLight,
     surfaceContainer = NewsColorLight
 )

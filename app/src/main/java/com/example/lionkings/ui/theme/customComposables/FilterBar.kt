@@ -11,6 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme.colorScheme
 
 /**
  * A filter bar that allows only one filter selection at a time.
@@ -29,6 +35,7 @@ fun FilterBar(
     onSelectionChanged: (String?) -> Unit = {}
 ) {
     var internalSelected by remember { mutableStateOf<String?>(selectedFilter) }
+    val isDarkTheme = isSystemInDarkTheme()
 
     LazyRow(
         modifier = Modifier
@@ -38,7 +45,7 @@ fun FilterBar(
         itemsIndexed(names) { index, name ->
             val isControlledExternally = selectedFilter != null || isDataLoaded
             val isSelected = if (isControlledExternally) selectedFilter == name else internalSelected == name
-            val isThemegeBiedenDefault = name == "Zones" &&
+            val isZoneDefault = name == "Zones" &&
                     (selectedFilter == null || selectedFilter == name) &&
                     isDataLoaded
 
@@ -46,13 +53,13 @@ fun FilterBar(
             val endPadding = if (index == names.lastIndex) 16.dp else 8.dp
 
             val backgroundColor = when {
-                isThemegeBiedenDefault -> MaterialTheme.colorScheme.primary
+                isZoneDefault -> MaterialTheme.colorScheme.primary
                 isSelected -> MaterialTheme.colorScheme.primary
                 else -> MaterialTheme.colorScheme.surface
             }
 
             val textColor = when {
-                isThemegeBiedenDefault -> MaterialTheme.colorScheme.onPrimary
+                isZoneDefault -> MaterialTheme.colorScheme.onPrimary
                 isSelected -> MaterialTheme.colorScheme.onPrimary
                 else -> MaterialTheme.colorScheme.onSurface
             }
@@ -68,7 +75,13 @@ fun FilterBar(
             ) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = backgroundColor),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                    modifier = Modifier
+                        .then(
+                            if (isDarkTheme) Modifier.border(1.dp, Color.Gray, RoundedCornerShape(8.dp)) else Modifier
+                        )
+                    .clip(RoundedCornerShape(8.dp))
+
                 ) {
                     Text(
                         text = name,
