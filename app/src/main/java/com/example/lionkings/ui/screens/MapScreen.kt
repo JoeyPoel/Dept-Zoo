@@ -317,20 +317,25 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
 
         // Show a popup for selecting an animal when a habitat is clicked.
-        if (selectedHabitat != null && animalsResource is Resource.Success) {
-            val animals = animalsResource.data
+        if (selectedHabitat != null) {
+            val animals: List<AnimalByHabitat>? = animalsResource.data
 
             AlertDialog(
                 onDismissRequest = { habitatViewModel.clearSelectedHabitat() },
                 title = { Text("Select an animal") },
                 text = {
-                    Column {
-                        animals!!.forEach { animal ->
-                            TextButton(onClick = {
-                                navController.navigate("animalDetail/${animal.name}")
-                                habitatViewModel.clearSelectedHabitat()
-                            }) {
-                                Text(animal.name!!)
+                    if (animalsResource is Resource.Empty) {
+                        Text("Geen dieren gevonden...")
+                    }
+                    if (animalsResource is Resource.Success) {
+                        Column {
+                            animals?.forEach { animal ->
+                                TextButton(onClick = {
+                                    navController.navigate("animalDetail/${animal.name}")
+                                    habitatViewModel.clearSelectedHabitat()
+                                }) {
+                                    Text(animal.name!!)
+                                }
                             }
                         }
                     }
