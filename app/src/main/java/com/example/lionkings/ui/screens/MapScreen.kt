@@ -320,7 +320,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         selectedHabitat?.let { habitat ->
             AlertDialog(
                 onDismissRequest = { selectedHabitat = null },
-                title = { Text("Select an animal") },
+                title = { Text("Kies een dier") },
                 text = {
                     Column(
                         modifier = Modifier
@@ -340,7 +340,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                                         color = Color.Transparent,
                                         shape = RoundedCornerShape(0.dp)
                                     ),
-                                contentPadding = PaddingValues(start = 0.dp),
+                                contentPadding = PaddingValues(5.dp),
                                 shape = RoundedCornerShape(0.dp)
 
                             ) {
@@ -352,7 +352,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                                         imageName = animal.imageUrl,
                                         modifier = Modifier
                                             .size(70.dp)
-                                            .clip( RoundedCornerShape(8.dp)),
+                                            .clip( RoundedCornerShape(8.dp))
+                                            .padding(12.dp),
                                         contentDescription = "${animal.name} afbeelding",
                                         contentScale = ContentScale.Crop
 
@@ -376,7 +377,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(start = 0.dp)
                     ) {
-                        Text("Cancel", textAlign = TextAlign.Start)
+                        Text("Annuleren", textAlign = TextAlign.Start)
                     }
                 }
             )
@@ -739,7 +740,7 @@ fun addUserMarker(mapView: MapView, location: Location) {
         val width = 100
         val height = 100
         it.setBounds(0, 0, width, height)
-        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888, )
         val canvas = Canvas(bmp)
         it.draw(canvas)
         bmp
