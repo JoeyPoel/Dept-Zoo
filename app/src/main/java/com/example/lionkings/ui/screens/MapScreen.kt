@@ -114,7 +114,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     val selectedFacility = facilityViewModel.selectedFacility.value
 
     // Add markers to the map based on the selected filter and current state
-    LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel, userLocation) {
+    LaunchedEffect(zoneState, habitatState, selectedFilter, zoomLevel) {
 
         mapView.annotations.cleanup()
         userLocation?.let { addUserMarker(mapView, it) }
@@ -317,27 +317,27 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
 
         // Show a popup for selecting an animal when a habitat is clicked.
-        if (selectedHabitat != null) {
+        if (selectedHabitat != null && (animalsResource is Resource.Success || animalsResource is Resource.Empty)) {
             val animals: List<AnimalByHabitat>? = animalsResource.data
 
             AlertDialog(
                 onDismissRequest = { habitatViewModel.clearSelectedHabitat() },
                 title = { Text("Select an animal") },
                 text = {
-                    if (animalsResource is Resource.Empty) {
-                        Text("Geen dieren gevonden...")
-                    }
-                    if (animalsResource is Resource.Success) {
-                        Column {
-                            animals?.forEach { animal ->
-                                TextButton(onClick = {
-                                    navController.navigate("animalDetail/${animal.name}")
-                                    habitatViewModel.clearSelectedHabitat()
-                                }) {
-                                    Text(animal.name!!)
+                    when (animalsResource) {
+                        is Resource.Empty -> Text("Geen dieren gevonden...")
+                        is Resource.Success -> {
+                            Column {
+                                animals?.forEach { animal ->
+                                    TextButton(onClick = {
+                                        navController.navigate("animalDetail/${animal.name}")
+                                        habitatViewModel.clearSelectedHabitat()
+                                    }) {
+                                        Text(animal.name!!)
+                                    }
                                 }
                             }
-                        }
+                        } else -> {}
                     }
                 },
                 confirmButton = {},
