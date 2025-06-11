@@ -106,7 +106,7 @@ private fun NewsSection(navController: NavController, newsViewModel: NewsViewMod
                 val newsList = (latestNews as Resource.Success<List<News>>).data
                 if (!newsList.isNullOrEmpty()) {
                     LazyRow {
-                        items(newsList.take(3)) { news ->
+                        items(newsList) { news ->
                             LatestNewsCard(
                                 news = news,
                                 onClick = {
