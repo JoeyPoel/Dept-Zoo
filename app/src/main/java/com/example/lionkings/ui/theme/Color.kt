@@ -17,3 +17,6 @@ val Gray = Color(0xFF888888)
 
 val BlogColorLight = Color(0xFFF7DADA)
 val BlogColorDark = Color(0xFF6F3131)
+
+val NewsColorLight = Color(0xFFD4D9F6)
+val NewsColorDark = Color(0xFF31406F)
