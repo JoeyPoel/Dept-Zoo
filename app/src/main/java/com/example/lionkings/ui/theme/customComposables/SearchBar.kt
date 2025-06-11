@@ -1,5 +1,7 @@
 package com.example.lionkings.ui.theme.customComposables
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -11,6 +13,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -59,15 +62,16 @@ fun SearchBarComponent(
             triggerNavigation = false
         }
     }
-
+    val shadowElevationValue = if (isSystemInDarkTheme()) 0.dp else 8.dp
+    val tonalElevationValue = if (isSystemInDarkTheme()) 0.dp else 4.dp
     androidx.compose.material3.Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .focusRequester(focusRequester),
-        tonalElevation = 4.dp,
+        tonalElevation = tonalElevationValue,
         shape = RoundedCornerShape(17.dp),
-        shadowElevation = 8.dp,
+        shadowElevation = shadowElevationValue,
         color = colorResource(id = com.example.lionkings.R.color.white)
     ) {
         TextField(
@@ -85,7 +89,7 @@ fun SearchBarComponent(
                         isFocused = false
                     }
                 },
-            placeholder = { Text("Search...") },
+            placeholder = { Text("Zoek...") },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
@@ -105,12 +109,12 @@ fun SearchBarComponent(
             singleLine = true,
             shape = RoundedCornerShape(17.dp),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                disabledContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceDim,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceDim,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceDim,
+                focusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
+                unfocusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
+                disabledIndicatorColor = MaterialTheme.colorScheme.surfaceDim
             ),
             keyboardActions = KeyboardActions(
                 onSearch = {

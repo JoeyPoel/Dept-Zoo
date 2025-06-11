@@ -3,6 +3,7 @@ package com.example.lionkings.repository
 import com.example.lionkings.data.api.util.AnimalDataBackup
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Animal
+import com.example.lionkings.data.model.AnimalByHabitat
 import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.Range
 import com.example.lionkings.data.model.Weight
@@ -235,6 +236,35 @@ class AnimalRepository {
                 .set(flatAnimal)
         } catch (e: Exception) {
             throw Exception("Error saving animal to flat collection: ${e.message}")
+        }
+    }
+
+    /**
+     * Retrieves animals by habitat name.
+     * @author Rowen Zaal
+     */
+    suspend fun getAnimalsByHabitatName(habitatName: String): Resource<List<AnimalByHabitat>> {
+        return try {
+            val snapshot: QuerySnapshot = _firestore.collection("Animals")
+                .whereEqualTo("habitatName", habitatName).get().await()
+
+            val animals: List<AnimalByHabitat> = snapshot.documents.mapNotNull { document ->
+                val data = document.data
+                if (data != null) {
+                    val name = data["name"] as String
+                    val imageUrl = data["imageUrl"] as String
+                    val habitatName = data["habitatName"] as String
+
+                    AnimalByHabitat(name, imageUrl, habitatName)
+                } else null
+            }
+
+            if (animals.isEmpty()) return Resource.Empty()
+
+            Resource.Success(animals)
+
+        } catch(e: Exception) {
+            Resource.Error("Failed to retrieve animals by habitat name: ${e.message}")
         }
     }
 }

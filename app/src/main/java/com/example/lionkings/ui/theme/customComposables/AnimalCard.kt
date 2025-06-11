@@ -1,6 +1,7 @@
 package com.example.lionkings.ui.theme.customComposables
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -22,76 +23,82 @@ import com.example.lionkings.data.model.Animal
  */
 @Composable
 fun AnimalCard(animal: Animal, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clickable { onClick() },
-        elevation = CardDefaults.cardElevation(4.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        )
-    ) {
-        Row(
+    val isDarkTheme = isSystemInDarkTheme()
+
+    Box {
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
-        ) {
-            // Animal image
-            DrawableImageOrPlaceholder(
-                imageName = animal.imageUrl,
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-                contentDescription = "${animal.name} image"
+                .padding(vertical = 4.dp)
+                .clickable { onClick() },
+            elevation = CardDefaults.cardElevation(4.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
             )
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                // Zone label with rounded shape
-                Text(
-                    text = animal.habitat.zone.name,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp)
+            ) {
+                DrawableImageOrPlaceholder(
+                    imageName = animal.imageUrl,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(
-                            try {
-                                Color(android.graphics.Color.parseColor(animal.habitat.zone.color))
-                            } catch (e: Exception) {
-                                MaterialTheme.colorScheme.primary
-                            }
-                        )
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = try {
-                        Color(android.graphics.Color.parseColor(animal.habitat.zone.textColor))
-                    } catch (e: Exception) {
-                        MaterialTheme.colorScheme.onPrimary
-                    }
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentDescription = "${animal.name} image"
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
-                // Animal name
-                Text(
-                    text = animal.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = animal.habitat.zone.name,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(
+                                try {
+                                    Color(android.graphics.Color.parseColor(animal.habitat.zone.color))
+                                } catch (e: Exception) {
+                                    MaterialTheme.colorScheme.primary
+                                }
+                            )
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = try {
+                            Color(android.graphics.Color.parseColor(animal.habitat.zone.textColor))
+                        } catch (e: Exception) {
+                            MaterialTheme.colorScheme.onPrimary
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = animal.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                val arrowIconName = if (isDarkTheme) "ic_arrow_right_white" else "ic_arrow_right"
+
+                DrawableImageOrPlaceholder(
+                    imageName = arrowIconName,
+                    modifier = Modifier
+                        .size(24.dp)
+                        .align(Alignment.CenterVertically),
+                    contentDescription = "Arrow icon"
                 )
             }
+        }
 
-            // Detect Theme
-            val isDarkTheme = isSystemInDarkTheme()
-            val arrowIconName = if (isDarkTheme) "ic_arrow_right_white" else "ic_arrow_right"
-
-            // Arrow icon
-            DrawableImageOrPlaceholder(
-                imageName = arrowIconName,
-                modifier = Modifier
-                    .size(24.dp)
-                    .align(Alignment.CenterVertically),
-                contentDescription = "Arrow icon"
+        if (isDarkTheme) {
+            Divider(
+                color = MaterialTheme.colorScheme.outline,
+                thickness = 1.dp,
+                modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
     }
