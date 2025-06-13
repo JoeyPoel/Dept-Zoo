@@ -77,7 +77,7 @@ class ActivityRepository {
     }
 
     /**
-     * Get 3 latest news documents.
+     * Get 3 latest activity documents.
      * @author Soumaya Ikli.
      */
     suspend fun getLatestActivityItems(limit: Long = 3, date: Date = Date()): Resource<List<Activity>> {
