@@ -23,22 +23,27 @@ import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Blog
 import com.example.lionkings.data.model.News
+import com.example.lionkings.ui.theme.customComposables.ActivityCard
 import com.example.lionkings.ui.theme.customComposables.BlogCard
 import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.BlogViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
+import com.example.lionkings.viewmodel.ActivityViewModel
+import com.example.lionkings.data.model.Activity
 
 @Composable
 fun HomeScreen(
     blogViewModel: BlogViewModel,
     newsViewModel: NewsViewModel,
+    activityViewModel: ActivityViewModel,
     navController: NavController,
     innerPadding: PaddingValues
 ) {
     // Laad de nieuwste blog als het scherm wordt opgebouwd
     LaunchedEffect(Unit) {
         blogViewModel.fetchLatestBlog()
+        activityViewModel.loadLatestActivity()
     }
 
     val latestBlog by blogViewModel.latestBlog.collectAsState()
@@ -58,7 +63,7 @@ fun HomeScreen(
             NewsSection(navController, newsViewModel)
             Spacer(modifier = Modifier.height(32.dp))
 
-            ActivitiesSection(navController)
+            ActivitiesSection(navController, activityViewModel)
             Spacer(modifier = Modifier.height(32.dp))
 
             BlogSection(latestBlog, navController)
@@ -189,23 +194,53 @@ fun LatestNewsCard(news: News, onClick: () -> Unit) {
 
 
 @Composable
-private fun ActivitiesSection(navController: NavController) {
-    Text(text = "Activiteiten vandaag", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+private fun ActivitiesSection(navController: NavController, activityViewModel: ActivityViewModel = androidx.lifecycle.viewmodel.compose.viewModel()) {
+    val latestActivities by activityViewModel.latestActivity.collectAsState()
 
-    // TODO: Code hieronder later weghalen en vervangen met de recente activiteiten composable.
-    Text("Nog geen activiteiten gevonden...")
-    Button(
-        shape = RoundedCornerShape(50),
-        onClick = { navController.navigate(ZooScreens.ActivityScreen.route) },
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-    ) {
-        Text("Alle activiteiten vandaag")
+    Column {
+        Text("Activiteiten vandaag", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        when (latestActivities) {
+            is Resource.Loading<*> -> CircularProgressIndicator()
+            is Resource.Success<*> -> {
+                val activities = (latestActivities as Resource.Success<List<Activity>>).data
+                if (activities  != null) {
+                    if (activities.isNotEmpty()) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(activities.take(3)) { activity ->
+                                ActivityCard(activity = activity) {
+                                    activityViewModel.selectActivity(activity)
+                                    navController.navigate(ZooScreens.ActivityDetailScreen.route)
+                                }
+                            }
+                        }
+                    } else {
+                        Text("Geen activiteiten voor vandaag.")
+                    }
+                }
+            }
+            is Resource.Error<*> -> Text("Fout bij laden: ${(latestActivities as Resource.Error<*>).message}")
+            is Resource.Empty<*> -> Text("Geen activiteiten beschikbaar.")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            shape = RoundedCornerShape(50),
+            onClick = { navController.navigate(ZooScreens.ActivityScreen.route) },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+        ) {
+            Text("Alle activiteiten vandaag")
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
     }
-
-    Spacer(modifier = Modifier.height(14.dp))
 }
 
 @Composable
