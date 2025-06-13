@@ -293,6 +293,7 @@ fun NavigationHost(
             HomeScreen(
                 blogViewModel = blogViewmodel,
                 newsViewModel = newsViewModel,
+                activityViewModel = activityViewModel,
                 navController = navController,
                 innerPadding = innerPadding
             )
