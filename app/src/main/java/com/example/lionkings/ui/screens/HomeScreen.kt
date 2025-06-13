@@ -230,19 +230,6 @@ private fun ActivitiesSection(navController: NavController, activityViewModel: A
             is Resource.Empty<*> -> Text("Geen activiteiten beschikbaar.")
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Button(
-            shape = RoundedCornerShape(50),
-            onClick = { navController.navigate(ZooScreens.ActivityScreen.route) },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ),
-        ) {
-            Text("Alle activiteiten vandaag")
-        }
-
         Spacer(modifier = Modifier.height(14.dp))
     }
 }
