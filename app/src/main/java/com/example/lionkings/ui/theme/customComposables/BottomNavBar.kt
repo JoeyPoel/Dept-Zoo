@@ -70,7 +70,7 @@ fun BottomNavBar(navController: NavHostController) {
                         .width(if (selected) 90.dp else 64.dp)
                         .height(70.dp)
                         .background(background, shape = RoundedCornerShape(12.dp))
-                        .padding(top = 2.dp, bottom = 0.dp),
+                        .padding(top = 8.dp, bottom = 0.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -83,7 +83,7 @@ fun BottomNavBar(navController: NavHostController) {
                             ZooScreens.InformationScreen.route -> stringResource(R.string.desc_nav_information)
                             else -> stringResource(id = screen.labelResId)
                         },
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
