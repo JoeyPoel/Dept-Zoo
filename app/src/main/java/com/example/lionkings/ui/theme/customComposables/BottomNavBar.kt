@@ -67,7 +67,7 @@ fun BottomNavBar(navController: NavHostController) {
             ) {
                 Column(
                     modifier = Modifier
-                        .width(64.dp)
+                        .width(if (selected) 90.dp else 64.dp)
                         .height(56.dp)
                         .background(background, shape = RoundedCornerShape(12.dp))
                         .padding(top = 8.dp, bottom = 0.dp),
