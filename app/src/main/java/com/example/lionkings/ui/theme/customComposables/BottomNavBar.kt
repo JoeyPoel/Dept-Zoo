@@ -90,7 +90,8 @@ fun BottomNavBar(navController: NavHostController) {
                         text = stringResource(id = screen.labelResId),
                         color = contentColor,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
                     )
                 }
             }
