@@ -1,6 +1,7 @@
 package com.example.lionkings.ui.screens
 
 import android.graphics.Color.parseColor
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -15,12 +16,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColorInt
 import androidx.navigation.NavBackStackEntry
+import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Animal
 import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
@@ -104,6 +110,13 @@ private fun AnimalImageHeader(animal: Animal) {
 
 @Composable
 private fun AnimalInfoCard(animal: Animal) {
+    val context = LocalContext.current
+    val iconResId = context.resources.getIdentifier(
+        animal.habitat.zone.name.lowercase(),
+        "drawable",
+        context.packageName
+    ).takeIf { it != 0 } ?: R.drawable.map_normal
+
     Column(
         modifier = Modifier
             .padding(top = 260.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
@@ -125,12 +138,20 @@ private fun AnimalInfoCard(animal: Animal) {
             lineHeight = 30.sp
         )
 
+        Image(
+            painter = painterResource(id = iconResId),
+            contentDescription = "Icoon van de zone: ${animal.habitat.zone.name}",
+            colorFilter = ColorFilter.tint(Color.Black),
+            modifier = Modifier.size(69.dp)
+        )
+
         Text(
             text = animal.habitat.zone.name,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
                 letterSpacing = 1.2.sp,
+                color = Color(animal.habitat.zone.color!!.toColorInt())
             )
         )
 
@@ -218,6 +239,11 @@ private fun AnimalDescription(name: String, description: String?) {
         fontSize = 14.sp,
         textAlign = TextAlign.Start
     )
+}
+
+@Composable
+private fun ZoneIconHeading(zoneName: String) {
+
 }
 
 fun parseHexColor(hex: String, alpha: Float = 0.5f): Color {
