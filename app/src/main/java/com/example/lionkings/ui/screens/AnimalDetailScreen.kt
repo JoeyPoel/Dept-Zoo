@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavBackStackEntry
@@ -77,62 +78,11 @@ fun AnimalDetailScreen(
                         .background(backgroundColor)
                         .verticalScroll(scrollState)
                         .padding(horizontal = 24.dp, vertical = 12.dp)
-
                 ) {
-                    AnimalImageHeader(animal)
-                    AnimalInfoCard(animal)
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = animal.name ?: "",
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                        )
-                    )
-
-                    Text(
-                        text = animal.habitat?.zone?.name ?: "",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp,
-                            letterSpacing = 1.2.sp,
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    val title = when (animal.name.lowercase()) {
-                        "tijger" -> "De koning van de jungle"
-                        "leeuw" -> "De heerser van de savanne"
-                        "olifant" -> "De reus van de wildernis"
-                        "giraf" -> "De toren van de savanne"
-                        "nijlpaard" -> "De krachtpatser van het water"
-                        else -> "Informatie over de ${animal.name}"
+                    Box {
+                        AnimalImageHeader(animal)
+                        AnimalInfoCard(animal)
                     }
-
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(15.dp))
-
-                    Text(
-                        text = animal.description ?: "Geen beschrijving beschikbaar.",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 18.sp,
-                            letterSpacing = 1.5.sp,
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(100.dp))
                 }
             }
         }
@@ -192,11 +142,9 @@ private fun AnimalInfoCard(animal: Animal) {
 
         InfoTable(animal)
 
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-            thickness = 1.dp,
-            modifier = Modifier.padding(vertical = 24.dp)
-        )
+        Spacer(modifier = Modifier.height(30.dp))
+
+        AnimalDescription(animal.name, animal.description)
     }
 }
 
@@ -243,6 +191,33 @@ fun InfoRow(label: String, value: String) {
             )
         )
     }
+}
+
+@Composable
+private fun AnimalDescription(name: String, description: String?) {
+    val title = when (name.lowercase()) {
+        "tijger" -> "De koning van de jungle"
+        "leeuw" -> "De heerser van de savanne"
+        "olifant" -> "De reus van de wildernis"
+        "giraffe" -> "De toren van de savanne"
+        else -> "Informatie over de $name"
+    }
+
+    Text(
+        text = title,
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Start,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp)
+    )
+    Text(
+        text = description ?: "Geen beschrijving beschikbaar.",
+        style = MaterialTheme.typography.bodyLarge,
+        fontSize = 14.sp,
+        textAlign = TextAlign.Start
+    )
 }
 
 fun parseHexColor(hex: String, alpha: Float = 0.5f): Color {
