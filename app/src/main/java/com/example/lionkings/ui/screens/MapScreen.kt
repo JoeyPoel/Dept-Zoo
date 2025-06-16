@@ -334,15 +334,20 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                                     navController.navigate("animalDetail/${animal.name}")
                                     selectedHabitat = null
                                 },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 6.dp)
+                                    .background(
+                                        color = MaterialTheme.colorScheme.surface,
+                                        shape = RoundedCornerShape(12.dp)
+                                    )
                                     .border(
-                                        width = 0.dp,
-                                        color = Color.Transparent,
-                                        shape = RoundedCornerShape(0.dp)
+                                        width = 1.dp,
+                                        color = MaterialTheme.colorScheme.outline,
+                                        shape = RoundedCornerShape(12.dp)
                                     ),
-                                contentPadding = PaddingValues(5.dp),
-                                shape = RoundedCornerShape(0.dp)
-
+                                contentPadding = PaddingValues(12.dp),
+                                shape = RoundedCornerShape(12.dp)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -351,16 +356,14 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                                     DrawableImageOrPlaceholder(
                                         imageName = animal.imageUrl,
                                         modifier = Modifier
-                                            .size(70.dp)
-                                            .clip( RoundedCornerShape(8.dp))
-                                            .padding(12.dp),
+                                            .size(80.dp)
+                                            .clip(RoundedCornerShape(8.dp)),
                                         contentDescription = "${animal.name} afbeelding",
                                         contentScale = ContentScale.Crop
-
                                     )
-                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Spacer(modifier = Modifier.width(16.dp))
                                     Text(
-                                        animal.name + " >",
+                                        animal.name,
                                         style = MaterialTheme.typography.bodyLarge,
                                         modifier = Modifier.weight(1f),
                                         textAlign = TextAlign.Start
