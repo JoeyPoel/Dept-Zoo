@@ -241,7 +241,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.NotificationScreen.route,
+        startDestination = ZooScreens.HomeScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(
