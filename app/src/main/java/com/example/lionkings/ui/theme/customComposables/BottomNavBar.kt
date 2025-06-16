@@ -68,9 +68,9 @@ fun BottomNavBar(navController: NavHostController) {
                 Column(
                     modifier = Modifier
                         .width(if (selected) 90.dp else 64.dp)
-                        .height(56.dp)
+                        .height(70.dp)
                         .background(background, shape = RoundedCornerShape(12.dp))
-                        .padding(top = 8.dp, bottom = 0.dp),
+                        .padding(top = 2.dp, bottom = 0.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -85,7 +85,7 @@ fun BottomNavBar(navController: NavHostController) {
                         },
                         modifier = Modifier.size(24.dp)
                     )
-                    Spacer(modifier = Modifier.height(1.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = stringResource(id = screen.labelResId),
                         color = contentColor,
