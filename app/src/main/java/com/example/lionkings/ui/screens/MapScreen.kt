@@ -3,7 +3,6 @@ package com.example.lionkings.ui.screens
 import android.content.Context
 import android.graphics.*
 import android.location.Location
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -215,7 +214,10 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                         )
 
                         mapboxMap.setBounds(
-                            CameraBoundsOptions.Builder().minZoom(15.0).maxZoom(20.0).build()
+                            CameraBoundsOptions.Builder()
+                                .minZoom(15.0)
+                                .maxZoom(20.0)
+                                .build()
                         )
 
                         val imageSource = ImageSource.Builder("overlay-image")
@@ -328,6 +330,12 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                             .heightIn(max = 400.dp)
                             .verticalScroll(rememberScrollState())
                     ) {
+                        Text(
+                            text = habitat.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(bottom = 8.dp, top = 4.dp),
+                            textAlign = TextAlign.Start
+                        )
                         habitat.animals.forEach { animal ->
                             TextButton(
                                 onClick = {
@@ -377,10 +385,14 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                 dismissButton = {
                     TextButton(
                         onClick = { selectedHabitat = null },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                color = MaterialTheme.colorScheme.onSurface,
+                                shape = RoundedCornerShape(12.dp)
+                            ),
                         contentPadding = PaddingValues(start = 0.dp)
                     ) {
-                        Text("Annuleren", textAlign = TextAlign.Start)
+                        Text("Annuleren", textAlign = TextAlign.Start, color = MaterialTheme.colorScheme.surface)
                     }
                 }
             )
