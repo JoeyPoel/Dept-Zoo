@@ -2,7 +2,6 @@ package com.example.lionkings.ui.screens
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import com.example.lionkings.R
 
 enum class ZooScreens(val route: String, val labelResId: Int, val iconBaseName: String) {
@@ -22,7 +21,7 @@ enum class ZooScreens(val route: String, val labelResId: Int, val iconBaseName: 
     HomeScreen("homescreen", R.string.nav_home,"home"),
     ChatbotScreen("chatBotScreen", 1, "chatbot"),
     NotificationScreen("notificationScreen", 1,"Notification"),
-    InformationScreen("InformationScreen", R.string.nav_information, "dots");
+    InformationScreen("InformationScreen", R.string.nav_information, "info");
 
     fun iconName(selected: Boolean) = if (selected) "${iconBaseName}_active" else "${iconBaseName}_normal"
     @Composable
