@@ -183,7 +183,10 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .padding(bottom = innerPadding.calculateBottomPadding())
+    ) {
         AndroidView(
             factory = {
                 val imageFileUrl = getImageFileUrlFromAssets(context, "map_image.png")

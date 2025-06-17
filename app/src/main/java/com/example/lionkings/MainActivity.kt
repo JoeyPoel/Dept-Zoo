@@ -219,8 +219,6 @@ fun MainScaffold(navController: NavHostController, activityViewModel: ActivityVi
             locationViewModel= LocationViewModel
         )
     }
-
-
 }
 
 @Composable
