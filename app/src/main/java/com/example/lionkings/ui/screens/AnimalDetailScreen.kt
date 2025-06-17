@@ -138,22 +138,36 @@ private fun AnimalInfoCard(animal: Animal) {
             lineHeight = 30.sp
         )
 
-        Image(
-            painter = painterResource(id = iconResId),
-            contentDescription = "Icoon van de zone: ${animal.habitat.zone.name}",
-            colorFilter = ColorFilter.tint(Color.Black),
-            modifier = Modifier.size(69.dp)
-        )
+        Spacer(modifier = Modifier.height(4.dp))
 
-        Text(
-            text = animal.habitat.zone.name,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                letterSpacing = 1.2.sp,
-                color = Color(animal.habitat.zone.color!!.toColorInt())
+        Row(
+            modifier = Modifier
+                .background(
+                    color = Color(animal.habitat.zone.color!!.toColorInt()),
+                    shape = RoundedCornerShape(8.dp)
+                )
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(id = iconResId),
+                contentDescription = "Icoon van de zone: ${animal.habitat.zone.name}",
+                colorFilter = ColorFilter.tint(Color(animal.habitat.zone.textColor!!.toColorInt())),
+                modifier = Modifier.size(18.dp)
             )
-        )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Text(
+                text = animal.habitat.zone.name,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    letterSpacing = 1.2.sp,
+                    color = Color(animal.habitat.zone.textColor!!.toColorInt()),
+                )
+            )
+        }
 
         HorizontalDivider(
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
@@ -239,11 +253,6 @@ private fun AnimalDescription(name: String, description: String?) {
         fontSize = 14.sp,
         textAlign = TextAlign.Start
     )
-}
-
-@Composable
-private fun ZoneIconHeading(zoneName: String) {
-
 }
 
 fun parseHexColor(hex: String, alpha: Float = 0.5f): Color {
