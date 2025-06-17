@@ -1,5 +1,6 @@
 package com.example.lionkings.repository
 
+import android.util.Log
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.api.util.getStartAndEndOfDay
 import com.example.lionkings.data.model.Activity
@@ -17,6 +18,22 @@ class ActivityRepository {
     private val _activityCollection = _firestore.collection("Activities")
 
     /**
+     * Updates the notificationsEnabled field of an activity document in Firestore.
+     * @author Achraf
+     */
+    suspend fun updateNotificationsEnabled(activityId: String, enabled: Boolean): Resource<Unit> {
+        return try {
+            _activityCollection.document(activityId)
+                .update("notificationsEnabled", enabled)
+                .await()
+            Resource.Success(Unit)
+        } catch(e: Exception) {
+            Log.e("ActivityRepository", "Failed to update notificationsEnabled: ${e.message}")
+            Resource.Error("Failed to update notificationsEnabled: ${e.message}")
+        }
+    }
+
+    /**
      * Retrieves all activity documents from the firestore collection "Activities".
      * @author Rowen Zaal.
      */
@@ -27,7 +44,9 @@ class ActivityRepository {
                 .get()
                 .await()
 
-            val activities: List<Activity> = snapshot.toObjects(Activity::class.java)
+            val activities: List<Activity> = snapshot.documents.map { doc ->
+                doc.toObject(Activity::class.java)?.copy(id = doc.id)
+            }.filterNotNull()
 
             if (activities.isEmpty()) {
                 return Resource.Empty()
@@ -54,7 +73,9 @@ class ActivityRepository {
                 .get()
                 .await()
 
-            val activities: List<Activity> = snapshot.toObjects(Activity::class.java)
+            val activities: List<Activity> = snapshot.documents.map { doc ->
+                doc.toObject(Activity::class.java)?.copy(id = doc.id)
+            }.filterNotNull()
 
             if (activities.isEmpty()) {
                 return Resource.Empty()
