@@ -80,7 +80,7 @@ fun BottomNavBar(navController: NavHostController) {
                         contentDescription = when (screen.route) {
                             ZooScreens.HomeScreen.route -> stringResource(R.string.desc_nav_home)
                             ZooScreens.Map.route -> stringResource(R.string.desc_nav_map)
-                            ZooScreens.ActivityScreen.route -> stringResource(R.string.desc_nav_activities)
+                            ZooScreens.ActivityScreen.route -> "Activiteiten"
                             ZooScreens.InformationScreen.route -> stringResource(R.string.desc_nav_information)
                             else -> stringResource(id = screen.labelResId)
                         },
