@@ -1,5 +1,4 @@
 package com.example.lionkings
-import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
 import android.util.Log
 
@@ -52,7 +51,6 @@ import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
 import com.example.lionkings.ui.screens.NotificationScreen
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStoreOwner
 import com.example.lionkings.ui.screens.InformationScreen
 import com.example.lionkings.viewmodel.FacilityViewModel
 import com.example.lionkings.viewmodel.HabitatViewModel
@@ -320,6 +318,7 @@ fun NavigationHost(
             HomeScreen(
                 blogViewModel = blogViewmodel,
                 newsViewModel = newsViewModel,
+                activityViewModel = activityViewModel,
                 navController = navController,
                 innerPadding = innerPadding
             )
@@ -349,8 +348,9 @@ fun NavigationHost(
             animalViewModel.searchAnimalByName(animalName)
             AnimalDetailScreen(
                 viewModel = animalViewModel,
-                backStackEntry = backStackEntry
-                )
+                backStackEntry = backStackEntry,
+                innerPadding = innerPadding
+            )
         }
         composable(ZooScreens.NotificationScreen.route) {
             NotificationScreen(

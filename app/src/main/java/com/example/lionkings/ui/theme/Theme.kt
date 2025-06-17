@@ -36,7 +36,7 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Pink40,
     surfaceVariant = White,
     surfaceTint = BlogColorLight,
-    surfaceDim = TransparentLight,
+    surfaceDim = TransparentDark,
     surfaceContainer = NewsColorLight
 )
 
