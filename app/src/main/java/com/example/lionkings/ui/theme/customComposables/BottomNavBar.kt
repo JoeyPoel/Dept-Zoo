@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -86,13 +87,18 @@ fun BottomNavBar(navController: NavHostController) {
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(id = screen.labelResId),
-                        color = contentColor,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
+                    val configuration = LocalConfiguration.current
+                    val fontScale = configuration.fontScale
+
+                    if (fontScale <= 1.3f) {
+                        Text(
+                            text = stringResource(id = screen.labelResId),
+                            color = contentColor,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
