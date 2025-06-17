@@ -8,9 +8,9 @@ class NotificationRepository {
     private val db = FirebaseFirestore.getInstance()
 
     suspend fun addNotification(notification: Notification) {
+        // add() so Firestore generate a unique document ID
         db.collection("Notifications")
-            .document(notification.id)
-            .set(notification)
+            .add(notification)
             .await()
     }
 
