@@ -49,11 +49,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign.Companion.Center
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import android.widget.Toast
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.api.util.formatTimeRange
 import com.example.lionkings.data.model.Activity
@@ -125,6 +127,9 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
                                 viewModel.selectActivity(it)
                                 navController.navigate(ZooScreens.ActivityDetailScreen.route)
                             },
+                            onEnableNotification = { id ->
+                                viewModel.setNotificationsEnabled(id, true)
+                            }
                         )
                     }
                 }
@@ -161,8 +166,11 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
 @Composable
 private fun ActivityItem(
     activity: Activity,
-    onActivityClick: (Activity) -> Unit
+    onActivityClick: (Activity) -> Unit,
+    onEnableNotification: (String) -> Unit
 ) {
+    val context = LocalContext.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -238,7 +246,12 @@ private fun ActivityItem(
                     Icon(
                         imageVector = Icons.Default.NotificationsNone,
                         contentDescription = "Melding",
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clickable {
+                                onEnableNotification(activity.id)
+                                Toast.makeText(context, "Melding ingeschakeld voor ${activity.title}", Toast.LENGTH_SHORT).show()
+                            }
                     )
                 }
             }
