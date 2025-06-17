@@ -172,12 +172,12 @@ private fun AnimalInfoCard(animal: Animal) {
         HorizontalDivider(
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
             thickness = 1.dp,
-            modifier = Modifier.padding(vertical = 24.dp)
+            modifier = Modifier.padding(top = 24.dp, bottom = 16.dp)
         )
 
         InfoTable(animal)
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(22.dp))
 
         AnimalDescription(animal.name, animal.description)
     }
@@ -204,26 +204,26 @@ fun InfoTable(animal: Animal) {
 
 @Composable
 fun InfoRow(label: String, value: String) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(vertical = 8.dp),
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
-            )
+                fontSize = 16.sp
+            ),
+            maxLines = 2
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold
-
-            )
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            maxLines = 2
         )
     }
 }
