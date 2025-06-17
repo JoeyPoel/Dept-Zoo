@@ -214,16 +214,14 @@ fun InfoRow(label: String, value: String) {
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp
-            ),
-            maxLines = 2
+            )
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
-            ),
-            maxLines = 2
+            )
         )
     }
 }
