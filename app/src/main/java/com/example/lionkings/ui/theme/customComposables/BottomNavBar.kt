@@ -105,7 +105,7 @@ fun BottomNavBar(navController: NavHostController) {
                         val configuration = LocalConfiguration.current
                         val fontScale = configuration.fontScale
 
-                        if (fontScale <= 1.3) {
+                        if (fontScale <= 1.2) {
                             Text(
                                 text = stringResource(id = screen.labelResId),
                                 color = contentColor,
