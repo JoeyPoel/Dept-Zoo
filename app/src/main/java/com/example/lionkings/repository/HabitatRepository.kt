@@ -3,12 +3,16 @@ package com.example.lionkings.repository
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Animal
 import com.example.lionkings.data.model.Habitat
+import com.example.lionkings.data.model.HabitatLocation
 import com.example.lionkings.data.model.Zone
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.tasks.await
 
 class HabitatRepository {
     private val _firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
+    private val _habitatLocationCollection = _firestore.collection("Habitats")
+
     /**
      * Retrieves all habitats from the Firestore "Habitats" collection.
      * Returns a Resource containing a list of Zone objects or an error message.
@@ -80,4 +84,21 @@ class HabitatRepository {
         }
     }
 
+    /**
+     * Retrieves all habitats with location & name from the firestore collection "Habitats".
+     * @author Rowen Zaal.
+     */
+    suspend fun getAllHabitatLocations(): Resource<List<HabitatLocation>> {
+        return try {
+            val snapshot: QuerySnapshot = _habitatLocationCollection.get().await()
+
+            val habitats: List<HabitatLocation> = snapshot.toObjects(HabitatLocation::class.java)
+
+            if (habitats.isEmpty()) return Resource.Empty()
+
+            Resource.Success(habitats)
+        } catch(e: Exception) {
+            Resource.Error("Failed to load habitats: ${e.message}")
+        }
+    }
 }

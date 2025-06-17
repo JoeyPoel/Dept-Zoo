@@ -1,5 +1,8 @@
 package com.example.lionkings
 
+import com.google.firebase.messaging.FirebaseMessaging
+import android.util.Log
+
 import AnimalScreen
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -47,6 +50,9 @@ import com.example.lionkings.viewmodel.ChatbotViewModel
 import com.example.lionkings.viewmodel.InformationViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
 import com.example.lionkings.viewmodel.ZoneViewModel
+import com.example.lionkings.ui.screens.NotificationScreen
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStoreOwner
 import com.example.lionkings.ui.screens.InformationScreen
 import com.example.lionkings.viewmodel.FacilityViewModel
 import com.example.lionkings.viewmodel.HabitatViewModel
@@ -64,10 +70,28 @@ class MainActivity : ComponentActivity() {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         enableEdgeToEdge()
+
+        //START: Firebase message Token ophalen en loggen
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val token = task.result
+                Log.d("FCM", "FCM-token: $token")
+                // saving token in firebase
+                val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                val tokenData = hashMapOf("token" to token)
+                db.collection("UserTokens").document(token).set(tokenData)
+            } else {
+                Log.w("FCM", "Token ophalen mislukt", task.exception)
+            }
+        }
+        //END: Firebase message Token ophalen en loggen
+
+        val activityViewModel: ActivityViewModel = ViewModelProvider(this)[ActivityViewModel::class.java]
+
         setContent {
             LionKingsTheme {
                 val navController = rememberNavController()
-                MainScaffold(navController = navController)
+                MainScaffold(navController = navController, activityViewModel = activityViewModel)
             }
         }
 
@@ -82,7 +106,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 @Composable
-fun MainScaffold(navController: NavHostController) {
+fun MainScaffold(navController: NavHostController, activityViewModel: ActivityViewModel) {
     val currentBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry.value?.destination?.route
     val animalName = currentBackStackEntry.value?.arguments?.getString("animalName")
@@ -91,7 +115,6 @@ fun MainScaffold(navController: NavHostController) {
     val zoneViewModel: ZoneViewModel = viewModel()
     val newsViewModel: NewsViewModel = viewModel()
     val informationViewModel: InformationViewModel = viewModel()
-    val activityViewModel: ActivityViewModel = viewModel()
     val animalRecognitionViewModel: AnimalRecognitionViewModel = viewModel()
     val blogViewModel: BlogViewModel = viewModel()
     val habitatViewModel: HabitatViewModel = viewModel()
@@ -101,14 +124,14 @@ fun MainScaffold(navController: NavHostController) {
 
     val title = when (currentRoute?.substringBefore("?")) {
         ZooScreens.TestZoneScreen.route -> "Zone Finder"
-        ZooScreens.ActivityScreen.route -> "Activiteiten Vandaag"
+        ZooScreens.ActivityScreen.route -> "Activiteiten"
         ZooScreens.ActivityDetailScreen.route -> "Activiteit"
         ZooScreens.Overview.route -> "Dierenoverzicht"
         ZooScreens.TestInformationScreen.route -> "Test Informatie Scherm"
         ZooScreens.TestAnimalScreen.route -> "Test Zoek Dieren"
         ZooScreens.NewsListScreen.route -> "Nieuwsberichten"
         ZooScreens.NewsDetailScreen.route -> "Nieuwsbericht"
-        ZooScreens.AnimalRecogntionScreen.route -> "Dier Herkenning AI"
+        ZooScreens.AnimalRecogntionScreen.route -> "Wat is dit dier?"
         ZooScreens.AnimalDetailScreen.route -> animalName ?: "Dier Details"
         ZooScreens.HomeScreen.route -> "Lion Kings"
         ZooScreens.BlogDetailScreen.route -> "Blog"
@@ -138,6 +161,11 @@ fun MainScaffold(navController: NavHostController) {
 
     // Lambda voor actie bij klikken op actionIcon
     val actionIconClick: (() -> Unit)? = when (currentRoute) {
+        ZooScreens.ActivityScreen.route -> {
+            {
+                activityViewModel.setShowDatePicker(true)
+            }
+        }
         ZooScreens.Overview.route -> {
             {
                 navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
@@ -213,7 +241,7 @@ fun NavigationHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = ZooScreens.HomeScreen.route,
+        startDestination = ZooScreens.NotificationScreen.route,
     ) {
         composable(ZooScreens.Map.route) {
             MapScreen(
@@ -221,6 +249,7 @@ fun NavigationHost(
                 innerPadding = innerPadding,
                 zoneViewModel = zoneViewModel,
                 habitatViewModel = habitatViewModel,
+                animalViewModel = animalViewModel,
                 facilityViewModel = facilityViewModel,
                 locationViewModel = locationViewModel
             )
@@ -293,6 +322,7 @@ fun NavigationHost(
             HomeScreen(
                 blogViewModel = blogViewmodel,
                 newsViewModel = newsViewModel,
+                activityViewModel = activityViewModel,
                 navController = navController,
                 innerPadding = innerPadding
             )
@@ -324,6 +354,12 @@ fun NavigationHost(
                 viewModel = animalViewModel,
                 backStackEntry = backStackEntry
                 )
+        }
+        composable(ZooScreens.NotificationScreen.route) {
+            NotificationScreen(
+                navController = navController,
+                innerPadding = innerPadding
+            )
         }
     }
 }

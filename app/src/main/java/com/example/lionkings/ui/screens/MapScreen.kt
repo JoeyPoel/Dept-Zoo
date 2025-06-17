@@ -5,6 +5,7 @@ import android.graphics.*
 import android.location.Location
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,7 +38,6 @@ import com.example.lionkings.R
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Facility
 import com.example.lionkings.data.model.FacilityType
-import com.example.lionkings.data.model.Habitat
 import com.example.lionkings.data.model.MarkerType
 import com.example.lionkings.data.model.Zone
 import com.example.lionkings.ui.theme.customComposables.FilterBar
@@ -61,26 +61,30 @@ import java.io.File
 import java.io.FileOutputStream
 import androidx.core.graphics.createBitmap
 import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
+import com.example.lionkings.data.model.AnimalByHabitat
+import com.example.lionkings.data.model.HabitatLocation
+import com.example.lionkings.viewmodel.AnimalViewModel
 import com.example.lionkings.viewmodel.LocationViewModel
 import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
 
 @Composable
-fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zoneViewModel: ZoneViewModel, habitatViewModel: HabitatViewModel, facilityViewModel: FacilityViewModel, locationViewModel: LocationViewModel) {
+fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zoneViewModel: ZoneViewModel, habitatViewModel: HabitatViewModel, animalViewModel: AnimalViewModel, facilityViewModel: FacilityViewModel, locationViewModel: LocationViewModel) {
     val context = LocalContext.current
     val mapView = remember { MapView(context) }
     var zoomLevel by remember { mutableStateOf(16.5) }
-    val textColor = MaterialTheme.colorScheme.primary.toArgb()
-    val backgroundColor = MaterialTheme.colorScheme.surface.toArgb()
     var selectedFilter by remember { mutableStateOf<String?>("Zones") }
     var hasMovedToMarker = false
     val allFilterNames = MarkerType.entries.map { it.label }
-    var selectedHabitat by remember { mutableStateOf<Habitat?>(null) }
+    var selectedHabitat by habitatViewModel.selectedHabitat
     val userLocation by locationViewModel.locationLiveData.observeAsState()
+    val isDarkTheme = isSystemInDarkTheme()
+    val animalsResource: Resource<List<AnimalByHabitat>> = animalViewModel.animalsByHabitatResource.observeAsState(Resource.Empty()).value
 
     // Initialize the ViewModels
     LaunchedEffect(Unit) {
         zoneViewModel.getAllZones()
         facilityViewModel.getAllFacilities()
+        habitatViewModel.getAllHabitatLocations()
     }
 
     // Start location updates
@@ -106,7 +110,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
 
     // Observe the zone and habitat states
     val zoneState = zoneViewModel.zoneState.value
-    val habitatState = habitatViewModel.habitatState.value
+    val habitatState =
+        habitatViewModel.habitatLocationResource.observeAsState(Resource.Empty()).value
     val isLoading by remember(zoneState, habitatState, selectedFilter) {
         derivedStateOf {
             when (selectedFilter) {
@@ -117,7 +122,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
     }
 
-    val facilityResource: Resource<List<Facility>> = facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
+    val facilityResource: Resource<List<Facility>> =
+        facilityViewModel.facilityResource.observeAsState(Resource.Empty()).value
     val selectedFacility = facilityViewModel.selectedFacility.value
 
     // Add markers to the map based on the selected filter and current state
@@ -136,12 +142,14 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
             MarkerType.ANIMALS.label -> {
                 if (habitatState is Resource.Success) {
                     habitatState.data?.let {
-                        addHabitatMarkers(mapView, it, zoomLevel, textColor, backgroundColor) { habitat ->
-                            selectedHabitat = habitat
+                        addHabitatMarkers(mapView, it, zoomLevel, isDarkTheme) { habitat ->
+                            habitatViewModel.selectHabitat(habitat)
+                            animalViewModel.getAnimalsByHabitatName(habitat.name!!)
                         }
                     }
                 }
             }
+
             MarkerType.TOILETS.label -> {
                 if (facilityResource is Resource.Success) {
                     facilityResource.data?.let { facilities ->
@@ -152,11 +160,15 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                     }
                 }
             }
+
             MarkerType.RESTAURANTS.label -> {
                 if (facilityResource is Resource.Success) {
                     facilityResource.data?.let { facilities ->
                         val restaurants = facilities.filter { it.type == FacilityType.RESTAURANT }
-                        addFacilityMarkers(mapView, restaurants) { clickedFacility, screenPosition ->
+                        addFacilityMarkers(
+                            mapView,
+                            restaurants
+                        ) { clickedFacility, screenPosition ->
                             facilityViewModel.selectFacility(clickedFacility, screenPosition)
                         }
                     }
@@ -233,7 +245,8 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                             .build()
 
                         style.addSource(imageSource)
-                        val rasterLayer = RasterLayer("image-layer", "overlay-image").apply { rasterOpacity(0.8) }
+                        val rasterLayer =
+                            RasterLayer("image-layer", "overlay-image").apply { rasterOpacity(0.8) }
                         style.addLayer(rasterLayer)
                     }
                 }
@@ -319,68 +332,71 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
 
         // Show a popup for selecting an animal when a habitat is clicked.
-        selectedHabitat?.let { habitat ->
+        if (selectedHabitat != null && (animalsResource is Resource.Success || animalsResource is Resource.Empty)) {
+            val animals: List<AnimalByHabitat>? = animalsResource.data
+
             AlertDialog(
-                onDismissRequest = { selectedHabitat = null },
+                onDismissRequest = { habitatViewModel.clearSelectedHabitat() },
                 title = { Text("Kies een dier") },
                 text = {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 400.dp)
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        Text(
-                            text = habitat.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(bottom = 8.dp, top = 4.dp),
-                            textAlign = TextAlign.Start
-                        )
-                        habitat.animals.forEach { animal ->
-                            TextButton(
-                                onClick = {
-                                    navController.navigate("animalDetail/${animal.name}")
-                                    selectedHabitat = null
-                                },
+                    when (animalsResource) {
+                        is Resource.Empty -> Text("Geen dieren gevonden...")
+                        is Resource.Success -> {
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 6.dp)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.surface,
-                                        shape = RoundedCornerShape(12.dp)
-                                    )
-                                    .border(
-                                        width = 1.dp,
-                                        color = MaterialTheme.colorScheme.outline,
-                                        shape = RoundedCornerShape(12.dp)
-                                    ),
-                                contentPadding = PaddingValues(12.dp),
-                                shape = RoundedCornerShape(12.dp)
+                                    .heightIn(max = 400.dp)
+                                    .verticalScroll(rememberScrollState())
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    DrawableImageOrPlaceholder(
-                                        imageName = animal.imageUrl,
+
+                                animals?.forEach { animal ->
+                                    TextButton(
+                                        onClick = {
+                                            navController.navigate("animalDetail/${animal.name}")
+                                            selectedHabitat = null
+                                        },
                                         modifier = Modifier
-                                            .size(80.dp)
-                                            .clip(RoundedCornerShape(8.dp)),
-                                        contentDescription = "${animal.name} afbeelding",
-                                        contentScale = ContentScale.Crop
-                                    )
-                                    Spacer(modifier = Modifier.width(16.dp))
-                                    Text(
-                                        animal.name,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        modifier = Modifier.weight(1f),
-                                        textAlign = TextAlign.Start
-                                    )
+                                            .fillMaxWidth()
+                                            .padding(vertical = 6.dp)
+                                            .background(
+                                                color = MaterialTheme.colorScheme.surface,
+                                                shape = RoundedCornerShape(12.dp)
+                                            )
+                                            .border(
+                                                width = 1.dp,
+                                                color = MaterialTheme.colorScheme.outline,
+                                                shape = RoundedCornerShape(12.dp)
+                                            ),
+                                        contentPadding = PaddingValues(12.dp),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            DrawableImageOrPlaceholder(
+                                                imageName = animal.imageUrl,
+                                                modifier = Modifier
+                                                    .size(80.dp)
+                                                    .clip(RoundedCornerShape(8.dp)),
+                                                contentDescription = "${animal.name} afbeelding",
+                                                contentScale = ContentScale.Crop
+                                            )
+                                            Spacer(modifier = Modifier.width(16.dp))
+                                            Text(
+                                                text = animal.name?: "Onbekend dier",
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                modifier = Modifier.weight(1f),
+                                                textAlign = TextAlign.Start
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                        }
+                        } else -> Text("Geen dieren gevonden...")
                     }
                 },
+
                 confirmButton = {},
                 dismissButton = {
                     TextButton(
@@ -396,7 +412,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                     }
                 }
             )
-
         }
     }
 }
@@ -540,11 +555,10 @@ fun getImageFileUrlFromAssets(context: Context, assetFileName: String): String {
  */
 fun addHabitatMarkers(
     mapView: MapView,
-    habitats: List<Habitat>,
+    habitats: List<HabitatLocation>,
     zoomLevel: Double = 16.0,
-    textColor: Int,
-    backgroundColor: Int,
-    onHabitatClick: (Habitat) -> Unit
+    isDarkTheme: Boolean,
+    onHabitatClick: (HabitatLocation) -> Unit,
 ) {
     val annotationApi = mapView.annotations
     val pointAnnotationManager = annotationApi.createPointAnnotationManager()
@@ -566,20 +580,11 @@ fun addHabitatMarkers(
                 bmp
             } ?: return@let
 
-            val finalBitmap = if (zoomLevel > 17) {
-                val animalNames = habitat.animals.map { it.name }
-                val maxVisible = 3
-                val visibleAnimals = animalNames.take(maxVisible)
-                val remainingCount = animalNames.size - maxVisible
-
-                val lines = if (remainingCount > 0) {
-                    visibleAnimals + "+$remainingCount more"
-                } else {
-                    visibleAnimals
-                }
+            val finalBitmap = if (zoomLevel > 17 && !habitat.name.isNullOrBlank()) {
+                val text = habitat.name
 
                 val textPaint = Paint().apply {
-                    color = textColor
+                    color = if (!isDarkTheme) Color.Black.toArgb() else Color.White.toArgb()
                     textSize = 42f
                     typeface = Typeface.DEFAULT_BOLD
                     isAntiAlias = true
@@ -587,15 +592,16 @@ fun addHabitatMarkers(
                 }
                 val padding = 24
                 val lineHeight = 44
-                val textHeight = lineHeight * lines.size + padding
-                val combinedWidth = maxOf(markerBitmap.width, lines.maxOf { textPaint.measureText(it).toInt() } + padding * 2)
+                val textHeight = lineHeight + padding
+                val textWidth = textPaint.measureText(text).toInt() + padding * 2
+                val combinedWidth = maxOf(markerBitmap.width, textWidth)
                 val combinedHeight = markerBitmap.height + textHeight + padding
 
                 val combinedBitmap = Bitmap.createBitmap(combinedWidth, combinedHeight, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(combinedBitmap)
 
                 val backgroundPaint = Paint().apply {
-                    color = backgroundColor
+                    color = if (!isDarkTheme) Color.White.toArgb() else Color.Black.toArgb()
                     style = Paint.Style.FILL
                     isAntiAlias = true
                     setShadowLayer(6f, 0f, 3f, Color.Gray.toArgb())
@@ -609,10 +615,9 @@ fun addHabitatMarkers(
                 )
                 canvas.drawRoundRect(rect, 20f, 20f, backgroundPaint)
 
-                lines.forEachIndexed { index, line ->
-                    val y = padding / 2 + (index + 1) * lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
-                    canvas.drawText(line, (combinedWidth / 2f), y, textPaint)
-                }
+                val y = padding / 2 + lineHeight - (textPaint.descent() + textPaint.ascent()) / 2
+                canvas.drawText(text, (combinedWidth / 2f), y, textPaint)
+
                 canvas.drawBitmap(
                     markerBitmap,
                     ((combinedWidth - markerBitmap.width) / 2f),

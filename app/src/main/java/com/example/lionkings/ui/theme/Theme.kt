@@ -20,7 +20,9 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = White,
     tertiary = Pink80,
     surfaceVariant = White,
-    surfaceTint = BlogColorDark
+    surfaceTint = BlogColorDark,
+    surfaceDim = TransparentDark,
+    surfaceContainer = NewsColorDark
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -33,7 +35,9 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Black,
     tertiary = Pink40,
     surfaceVariant = White,
-    surfaceTint = BlogColorLight
+    surfaceTint = BlogColorLight,
+    surfaceDim = TransparentDark,
+    surfaceContainer = NewsColorLight
 )
 
 @Composable

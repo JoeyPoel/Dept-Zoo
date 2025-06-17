@@ -1,37 +1,54 @@
 package com.example.lionkings.ui.screens
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.lionkings.data.api.util.Resource
+import com.example.lionkings.data.api.util.formatTimeRange
 import com.example.lionkings.data.model.Blog
+import com.example.lionkings.data.model.News
 import com.example.lionkings.ui.theme.customComposables.BlogCard
+import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.ui.theme.customComposables.FaqSection
 import com.example.lionkings.viewmodel.BlogViewModel
 import com.example.lionkings.viewmodel.NewsViewModel
+import com.example.lionkings.viewmodel.ActivityViewModel
+import com.example.lionkings.data.model.Activity
 
 @Composable
 fun HomeScreen(
     blogViewModel: BlogViewModel,
     newsViewModel: NewsViewModel,
+    activityViewModel: ActivityViewModel,
     navController: NavController,
     innerPadding: PaddingValues
 ) {
     // Laad de nieuwste blog als het scherm wordt opgebouwd
     LaunchedEffect(Unit) {
         blogViewModel.fetchLatestBlog()
+        activityViewModel.loadLatestActivity()
     }
 
     val latestBlog by blogViewModel.latestBlog.collectAsState()
@@ -48,10 +65,10 @@ fun HomeScreen(
                 .verticalScroll(scrollState)
                 .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
-            NewsSection(navController)
+            NewsSection(navController, newsViewModel)
             Spacer(modifier = Modifier.height(32.dp))
 
-            ActivitiesSection(navController)
+            ActivitiesSection(navController, activityViewModel)
             Spacer(modifier = Modifier.height(32.dp))
 
             BlogSection(latestBlog, navController)
@@ -86,42 +103,228 @@ fun HomeScreen(
 }
 
 @Composable
-private fun NewsSection(navController: NavController) {
-    // TODO: Code hieronder later weghalen en vervangen met de recente nieuwsberichten composable.
-    Text(text = "Nieuws", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-    Text("Nog geen nieuwsberichten gevonden...")
-    Button(
-        shape = RoundedCornerShape(50),
-        onClick = { navController.navigate(ZooScreens.NewsListScreen.route) },
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-    ) {
-        Text("Alle nieuwsberichten bekijken")
-    }
+private fun NewsSection(navController: NavController, newsViewModel: NewsViewModel) {
+    val latestNews by newsViewModel.latestNews.collectAsState()
 
-    Spacer(modifier = Modifier.height(14.dp))
+    Column {
+        Text("Laatste nieuws", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        when (latestNews) {
+            is Resource.Loading -> CircularProgressIndicator()
+            is Resource.Success -> {
+                val newsList = (latestNews as Resource.Success<List<News>>).data
+                if (!newsList.isNullOrEmpty()) {
+                    LazyRow {
+                        items(newsList) { news ->
+                            LatestNewsCard(
+                                news = news,
+                                onClick = {
+                                    newsViewModel.selectNewsItem(news)
+                                    navController.navigate(ZooScreens.NewsDetailScreen.route)
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    Text("Geen nieuws beschikbaar.")
+                }
+            }
+            is Resource.Error -> Text("Fout bij laden: ${(latestNews as Resource.Error).message}")
+            is Resource.Empty -> Text("Geen nieuws beschikbaar.")
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+    }
+}
+@Composable
+fun LatestNewsCard(news: News, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .width(280.dp)
+            .padding(end = 12.dp)
+            .height(340.dp),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+
+            DrawableImageOrPlaceholder(
+                imageName = news.image,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentDescription = "Afbeelding van nieuws"
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = news.title ?: "Geen titel",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = news.description ?: "Geen beschrijving",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = onClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Lees meer")
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun ActivitiesSection(navController: NavController, activityViewModel: ActivityViewModel = androidx.lifecycle.viewmodel.compose.viewModel()) {
+    val latestActivities by activityViewModel.latestActivity.collectAsState()
+
+    Column {
+        Text("Activiteiten vandaag", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        when (latestActivities) {
+            is Resource.Loading<*> -> CircularProgressIndicator()
+            is Resource.Success<*> -> {
+                val activities = (latestActivities as Resource.Success<List<Activity>>).data
+                if (activities  != null) {
+                    if (activities.isNotEmpty()) {
+                        Column {
+                            activities.take(3).forEach { activity ->
+                                ActivityItem(activity = activity) {
+                                    activityViewModel.selectActivity(activity)
+                                    navController.navigate(ZooScreens.ActivityDetailScreen.route)
+                                }
+                            }
+                        }
+
+                    } else {
+                        Text("Geen activiteiten voor vandaag.")
+                    }
+                }
+            }
+            is Resource.Error<*> -> Text("Fout bij laden: ${(latestActivities as Resource.Error<*>).message}")
+            is Resource.Empty<*> -> Text("Geen activiteiten beschikbaar.")
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+    }
 }
 
 @Composable
-private fun ActivitiesSection(navController: NavController) {
-    Text(text = "Activiteiten vandaag", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-
-    // TODO: Code hieronder later weghalen en vervangen met de recente activiteiten composable.
-    Text("Nog geen activiteiten gevonden...")
-    Button(
-        shape = RoundedCornerShape(50),
-        onClick = { navController.navigate(ZooScreens.ActivityScreen.route) },
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
+private fun ActivityItem(
+    activity: Activity,
+    onActivityClick: (Activity) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onActivityClick(activity) }
     ) {
-        Text("Alle activiteiten vandaag")
-    }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            DrawableImageOrPlaceholder(
+                imageName = activity.image,
+                contentDescription = "Afbeelding van ${activity.title}",
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop
+            )
 
-    Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.width(24.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Category,
+                        contentDescription = "Categorie",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = activity.category.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = activity.title,
+                    fontSize = 20.sp,
+                    letterSpacing = 0.8.sp
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.AccessTime,
+                            contentDescription = "Tijd",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = formatTimeRange(activity.dateTime, activity.durationInMinutes),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+
+                    Icon(
+                        imageVector = Icons.Default.NotificationsNone,
+                        contentDescription = "Melding",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+        }
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+            thickness = 1.dp,
+            modifier = Modifier.padding(vertical = 18.dp)
+        )
+    }
 }
 
 @Composable

@@ -43,4 +43,28 @@ class NewsRepository {
             Resource.Error("Failed to add news item: ${e.message}")
         }
     }
+
+    /**
+     * Get 3 latest news documents.
+     * @author Soumaya Ikli.
+     */
+    suspend fun getLatestNewsItems(limit: Long = 3): Resource<List<News>> {
+        return try {
+            val snapshot = _newsCollection
+                .orderBy("date", Query.Direction.DESCENDING)
+                .limit(limit)
+                .get()
+                .await()
+
+            val newsItems = snapshot.toObjects(News::class.java)
+
+            if (newsItems.isEmpty()) {
+                Resource.Empty()
+            } else {
+                Resource.Success(newsItems)
+            }
+        } catch (e: Exception) {
+            Resource.Error("Failed to load latest news items: ${e.message}")
+        }
+    }
 }
