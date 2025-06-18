@@ -4,9 +4,12 @@ import android.content.Context
 import android.graphics.*
 import android.location.Location
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -16,12 +19,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -54,6 +61,7 @@ import com.mapbox.maps.plugin.gestures.gestures
 import java.io.File
 import java.io.FileOutputStream
 import androidx.core.graphics.createBitmap
+import com.example.lionkings.ui.theme.customComposables.DrawableImageOrPlaceholder
 import com.example.lionkings.data.model.AnimalByHabitat
 import com.example.lionkings.data.model.HabitatLocation
 import com.example.lionkings.viewmodel.AnimalViewModel
@@ -126,7 +134,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                     zoneState.data?.let { addZoneMarkers(mapView, it) }
                 }
             }
-
             MarkerType.ANIMALS.label -> {
                 if (habitatState is Resource.Success) {
                     habitatState.data?.let {
@@ -217,7 +224,10 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                         )
 
                         mapboxMap.setBounds(
-                            CameraBoundsOptions.Builder().minZoom(15.0).maxZoom(20.0).build()
+                            CameraBoundsOptions.Builder()
+                                .minZoom(15.0)
+                                .maxZoom(20.0)
+                                .build()
                         )
 
                         val imageSource = ImageSource.Builder("overlay-image")
@@ -325,30 +335,88 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
 
             AlertDialog(
                 onDismissRequest = { habitatViewModel.clearSelectedHabitat() },
-                title = { Text("Select an animal") },
+                title = { Text("Kies een dier") },
                 text = {
                     when (animalsResource) {
                         is Resource.Empty -> Text("Geen dieren gevonden...")
                         is Resource.Success -> {
-                            Column {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 400.dp)
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                Text(
+                                    text = "${selectedHabitat?.name}",
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = FontWeight.Bold,
+
+
+                                )
+
+
                                 animals?.forEach { animal ->
-                                    TextButton(onClick = {
-                                        navController.navigate("animalDetail/${animal.name}")
-                                        habitatViewModel.clearSelectedHabitat()
-                                    }) {
-                                        Text(animal.name!!)
+                                    TextButton(
+                                        onClick = {
+                                            navController.navigate("animalDetail/${animal.name}")
+                                            selectedHabitat = null
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 6.dp)
+                                            .background(
+                                                color = MaterialTheme.colorScheme.surface,
+                                                shape = RoundedCornerShape(12.dp)
+                                            )
+                                            .border(
+                                                width = 1.dp,
+                                                color = MaterialTheme.colorScheme.outline,
+                                                shape = RoundedCornerShape(12.dp)
+                                            ),
+                                        contentPadding = PaddingValues(12.dp),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            DrawableImageOrPlaceholder(
+                                                imageName = animal.imageUrl,
+                                                modifier = Modifier
+                                                    .size(80.dp)
+                                                    .clip(RoundedCornerShape(8.dp)),
+                                                contentDescription = "${animal.name} afbeelding",
+                                                contentScale = ContentScale.Crop
+                                            )
+                                            Spacer(modifier = Modifier.width(16.dp))
+                                            Text(
+                                                text = animal.name?: "Onbekend dier",
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                modifier = Modifier.weight(1f),
+                                                textAlign = TextAlign.Start
+                                            )
+                                        }
                                     }
                                 }
                             }
-                        } else -> {}
+                        } else -> Text("Geen dieren gevonden...")
                     }
                 },
+
                 confirmButton = {},
                 dismissButton = {
-                    TextButton(onClick = {
-                        habitatViewModel.clearSelectedHabitat()
-                    }) {
-                        Text("Cancel")
+                    TextButton(
+                        onClick = { selectedHabitat = null },
+                        modifier = Modifier.fillMaxWidth()
+                            .background(
+                                color = MaterialTheme.colorScheme.onSurface,
+                                shape = RoundedCornerShape(12.dp)
+                            ),
+                        contentPadding = PaddingValues(start = 0.dp)
+                    ) {
+                        Text("Annuleren", textAlign = TextAlign.Start, color = MaterialTheme.colorScheme.surface)
                     }
                 }
             )
@@ -700,7 +768,7 @@ fun addUserMarker(mapView: MapView, location: Location) {
         val width = 100
         val height = 100
         it.setBounds(0, 0, width, height)
-        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888, )
         val canvas = Canvas(bmp)
         it.draw(canvas)
         bmp

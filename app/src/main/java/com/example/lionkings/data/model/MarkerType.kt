@@ -11,7 +11,5 @@ enum class MarkerType(val label: String) {
     ANIMALS("Dieren"),
     ZONES("Zones"),
     RESTAURANTS("Restaurants"),
-    TOILETS("Toilets"),
-    SHOPS("Winkels"),
-    PLAYGROUNDS("Speeltuinen")
+    TOILETS("Toiletten"),
 }

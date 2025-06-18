@@ -4,7 +4,6 @@ import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.api.util.getStartAndEndOfDay
 import com.example.lionkings.data.model.Activity
 import com.example.lionkings.data.model.Notification
-import com.example.lionkings.repository.NotificationRepository
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
