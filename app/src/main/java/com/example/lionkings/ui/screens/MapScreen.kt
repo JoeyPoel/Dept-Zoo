@@ -92,12 +92,6 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
     LaunchedEffect(Unit) {
         locationViewModel.startLocationUpdates()
     }
-    // Observe the user location
-    LaunchedEffect(selectedFilter) {
-        if (selectedFilter == MarkerType.ANIMALS.label) {
-            habitatViewModel.getAllHabitats()
-        }
-    }
 
     // Add user marker when the user location is available
     LaunchedEffect(userLocation) {
