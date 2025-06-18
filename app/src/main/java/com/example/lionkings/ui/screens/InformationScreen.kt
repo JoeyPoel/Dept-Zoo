@@ -37,7 +37,7 @@ import com.example.lionkings.ui.theme.customComposables.FilterBar
 fun InformationScreen(viewModel: InformationViewModel, category: String, innerPadding: PaddingValues) {
     val infoState by viewModel.informationList.observeAsState(Resource.Empty())
     val addInformationStatus by viewModel.addInformationStatus.observeAsState()
-    var selectedCategory by remember { mutableStateOf(category) }
+    var selectedCategory by remember { mutableStateOf("Alle info") }
     val scrollState = rememberScrollState()
 
     LaunchedEffect(Unit) {
@@ -62,6 +62,7 @@ fun InformationScreen(viewModel: InformationViewModel, category: String, innerPa
 
             FilterBar(
                 names = buttonLabels,
+                selectedFilter = selectedCategory,
                 onSelectionChanged = { selected ->
                     selectedCategory = selected ?: "Alle info"
                     if (selected == null || selected == "Alle info") {
@@ -108,22 +109,7 @@ fun InformationScreen(viewModel: InformationViewModel, category: String, innerPa
                 "Mag ik mijn eigen eten meenemen?" to "Ja, je mag je eigen eten meenemen, maar glaswerk is niet toegestaan."
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "Veelgestelde vragen",
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
             FaqSection(questions = faqList)
-
-            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }
