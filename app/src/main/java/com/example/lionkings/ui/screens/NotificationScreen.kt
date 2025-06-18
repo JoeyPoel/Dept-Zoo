@@ -66,17 +66,18 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
             }
     }
 
-    // Houd bij welke notificaties al getoond zijn
+    // shows which notifications already shown
     val shownNotifications = remember { mutableStateListOf<String>() }
 
     LaunchedEffect(notifications) {
         val now = Timestamp.now()
-        val fifteenMinutesAgo = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
-        val fifteenMinutesLater = Timestamp(now.seconds + 15 * 60, now.nanoseconds)
+        val fifteenMinutesBefore = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
+        val fifteenMinutesAfter = Timestamp(now.seconds + 15 * 60, now.nanoseconds)
 
         notifications.forEach { notification ->
             if (!notification.read &&
-                notification.timestamp in fifteenMinutesAgo..fifteenMinutesLater &&
+                notification.timestamp >= fifteenMinutesBefore &&
+                notification.timestamp <= fifteenMinutesAfter &&
                 !shownNotifications.contains(notification.id)) {
 
                 Log.d("NotificationDebug", "Toon melding binnen tijdsvenster: ${notification.title} - ${notification.message}")
@@ -86,11 +87,11 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
         }
     }
 
-    // Filter notificaties van de afgelopen 15 minuten
+    // only showing notifications that are coming up in the next 15 min
     val now = Timestamp.now()
-    val fifteenMinutesAgo = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
+    val fifteenMinutesBefore = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
     val filteredNotifications = notifications.filter {
-        it.timestamp >= fifteenMinutesAgo
+        it.timestamp >= fifteenMinutesBefore && it.timestamp <= now
     }
 
     Column(
@@ -101,15 +102,6 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start
     ) {
-        Button(
-            onClick = {
-                context.showTestNotification("Testmelding", "Dit is een lokale testnotificatie.")
-            },
-            modifier = Modifier.padding(bottom = 16.dp)
-        ) {
-            Text("Toon testmelding")
-        }
-
         if (filteredNotifications.isEmpty()) {
             Text("Geen meldingen", modifier = Modifier.padding(16.dp))
         } else {
