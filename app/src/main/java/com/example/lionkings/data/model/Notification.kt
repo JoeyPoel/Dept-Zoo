@@ -9,7 +9,7 @@ data class Notification(
     val timestamp: Timestamp = Timestamp.now(),
     val read: Boolean = false,
     val type: NotificationType = NotificationType.GENERAL,
-    val activityId: String? = null
+    val activityId: String = ""
 )
 
 enum class NotificationType {
