@@ -195,7 +195,10 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .padding(bottom = innerPadding.calculateBottomPadding())
+    ) {
         AndroidView(
             factory = {
                 val imageFileUrl = getImageFileUrlFromAssets(context, "map_image.png")
@@ -323,7 +326,7 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
 
         Column(
             modifier = Modifier
-                .padding(end = 16.dp, bottom = innerPadding.calculateBottomPadding() + 16.dp)
+                .padding(end = 16.dp, bottom = 16.dp)
                 .align(Alignment.BottomEnd)
         ) {
             ZoomButton(onClick = { updateZoom(zoomLevel + 0.5) }, icon = Icons.Default.Add)
