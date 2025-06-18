@@ -92,10 +92,13 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
     // only showing notifications that are coming up in the next 15 min
     val now = Timestamp.now()
     val fifteenMinutesAfter = Timestamp(now.seconds + 15 * 60, now.nanoseconds)
+    val seenActivityIds = mutableSetOf<String>()
     val filteredNotifications = notifications.filter {
         val isInWindow = it.timestamp >= now && it.timestamp <= fifteenMinutesAfter
-        Log.d("NotificationDebug", "Filter check: ${it.title} isInWindow=$isInWindow")
-        isInWindow
+        val isUnique = !seenActivityIds.contains(it.activityId)
+        if (isUnique) seenActivityIds.add(it.activityId)
+        Log.d("NotificationDebug", "Filter check: ${it.title} isInWindow=$isInWindow isUnique=$isUnique")
+        isInWindow && isUnique
     }
 
     Column(
