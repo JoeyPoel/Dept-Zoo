@@ -6,7 +6,7 @@ enum class NewsCategory {
     Park,
     Evenementen,
     Leerzaam,
-    Dierenstreken,
+    Grappig,
     Chaos,
     Dierentaal,
     Trending,
