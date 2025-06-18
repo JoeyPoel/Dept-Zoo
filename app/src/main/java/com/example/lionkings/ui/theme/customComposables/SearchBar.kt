@@ -1,5 +1,6 @@
 package com.example.lionkings.ui.theme.customComposables
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.input.ImeAction
@@ -62,16 +62,24 @@ fun SearchBarComponent(
             triggerNavigation = false
         }
     }
-    val shadowElevationValue = if (isSystemInDarkTheme()) 0.dp else 8.dp
-    val tonalElevationValue = if (isSystemInDarkTheme()) 0.dp else 4.dp
+    val isDarkTheme = isSystemInDarkTheme()
+    val borderModifier = if (isDarkTheme) {
+        Modifier.border(
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+            shape = RoundedCornerShape(17.dp)
+        )
+    } else {
+        Modifier // geen border
+    }
     androidx.compose.material3.Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
+            .then(borderModifier)
             .focusRequester(focusRequester),
-        tonalElevation = tonalElevationValue,
+        tonalElevation = if (isDarkTheme) 0.dp else 4.dp,
+        shadowElevation = if (isDarkTheme) 0.dp else 8.dp,
         shape = RoundedCornerShape(17.dp),
-        shadowElevation = shadowElevationValue,
         color = colorResource(id = com.example.lionkings.R.color.white)
     ) {
         TextField(
@@ -93,7 +101,8 @@ fun SearchBarComponent(
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Search Icon"
+                    contentDescription = "Search Icon",
+                    tint = MaterialTheme.colorScheme.primary
                 )
             },
             trailingIcon = {
@@ -101,7 +110,8 @@ fun SearchBarComponent(
                     IconButton(onClick = { onQueryChange("") }) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Clear Search"
+                            contentDescription = "Clear Search",
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -109,12 +119,12 @@ fun SearchBarComponent(
             singleLine = true,
             shape = RoundedCornerShape(17.dp),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceDim,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceDim,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceDim,
-                focusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
-                unfocusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
-                disabledIndicatorColor = MaterialTheme.colorScheme.surfaceDim
+                focusedContainerColor = MaterialTheme.colorScheme.onPrimary,
+                unfocusedContainerColor = MaterialTheme.colorScheme.onPrimary,
+                disabledContainerColor = MaterialTheme.colorScheme.onPrimary,
+                focusedIndicatorColor = MaterialTheme.colorScheme.onPrimary,
+                unfocusedIndicatorColor = MaterialTheme.colorScheme.onPrimary,
+                disabledIndicatorColor = MaterialTheme.colorScheme.onPrimary
             ),
             keyboardActions = KeyboardActions(
                 onSearch = {

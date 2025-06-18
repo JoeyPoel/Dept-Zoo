@@ -5,9 +5,9 @@ import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.api.util.getStartAndEndOfDay
 import com.example.lionkings.data.model.Activity
 import com.example.lionkings.data.model.Notification
-import com.example.lionkings.repository.NotificationRepository
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.tasks.await
 import java.util.Date
@@ -109,4 +109,31 @@ class ActivityRepository {
             Resource.Error("Failed to add activity item: ${e.message}")
         }
     }
+
+    /**
+     * Get 3 latest activity documents.
+     * @author Soumaya Ikli.
+     */
+    suspend fun getLatestActivityItems(limit: Long = 3, date: Date = Date()): Resource<List<Activity>> {
+        return try {
+            val (startOfDay, endOfDay) = getStartAndEndOfDay(date)
+
+            val snapshot = _activityCollection
+                .whereGreaterThanOrEqualTo("dateTime", startOfDay)
+                .whereLessThan("dateTime", endOfDay)
+                .orderBy("dateTime", Query.Direction.ASCENDING)
+                .limit(limit)
+                .get()
+                .await()
+
+            val activities = snapshot.toObjects(Activity::class.java)
+
+            if (activities.isEmpty()) Resource.Empty()
+            else Resource.Success(activities)
+
+        } catch (e: Exception) {
+            Resource.Error("Failed to load latest activity items: ${e.message}")
+        }
+    }
+
 }

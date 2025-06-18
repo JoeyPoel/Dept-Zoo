@@ -15,6 +15,7 @@ import com.example.lionkings.repository.ActivityRepository
 import com.example.lionkings.repository.NotificationRepository
 import com.google.firebase.Timestamp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Date
@@ -27,6 +28,10 @@ class ActivityViewModel(application: Application): AndroidViewModel(application)
 
     private val _activityResource: MutableLiveData<Resource<List<Activity>>> = MutableLiveData(Resource.Empty())
     private val _selectedActivity = mutableStateOf<Activity?>(null)
+
+    private val _latestActivity = MutableStateFlow<Resource<List<Activity>>>(Resource.Empty())
+    val latestActivity: MutableStateFlow<Resource<List<Activity>>> = _latestActivity
+
 
     val activityResource: LiveData<Resource<List<Activity>>>
         get() = _activityResource
@@ -91,6 +96,23 @@ class ActivityViewModel(application: Application): AndroidViewModel(application)
     fun selectActivity(activity: Activity) {
         _selectedActivity.value = activity
     }
+
+    /**
+     * Method which selects an activity item to show it on the activity home page.
+     * @author Soumaya ikli.
+     */
+
+    init {
+        loadLatestActivity()
+    }
+
+    fun loadLatestActivity(date: Date = Date()) {
+        viewModelScope.launch {
+            _latestActivity.value = Resource.Loading()
+            _latestActivity.value = _activityRepository.getLatestActivityItems(date = date)
+        }
+    }
+
 
     fun setNotificationsEnabled(activityId: String, enabled: Boolean) {
         val context = getApplication<Application>().applicationContext
