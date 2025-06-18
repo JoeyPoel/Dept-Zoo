@@ -251,9 +251,8 @@ private fun ActivitiesSection(navController: NavController, activityViewModel: A
 
             Spacer(modifier = Modifier.weight(1f))
 
-
             Text(
-                text = "Lees meer",
+                text = "Bekijk meer",
                 fontSize = 16.sp,
             )
 
