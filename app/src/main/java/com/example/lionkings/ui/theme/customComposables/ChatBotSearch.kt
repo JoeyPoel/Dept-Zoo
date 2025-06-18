@@ -130,7 +130,6 @@ fun ChatBotSearch(
                 keyboardActions = KeyboardActions(
                     onSend = {
                         focusManager.clearFocus()
-                        onSearch(query)
                     }
                 ),
                 keyboardOptions = KeyboardOptions.Default.copy(
