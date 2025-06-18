@@ -4,6 +4,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -112,10 +112,7 @@ private fun NewsSection(navController: NavController, newsViewModel: NewsViewMod
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { navController.navigate(ZooScreens.NewsListScreen.route) }
-                .padding(horizontal = 16.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(
                 text = "Laatste nieuws",
@@ -125,18 +122,23 @@ private fun NewsSection(navController: NavController, newsViewModel: NewsViewMod
 
             Spacer(modifier = Modifier.weight(1f))
 
-            Text(
-                text = "Lees meer",
-                fontSize = 16.sp,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.clickable { navController.navigate(ZooScreens.NewsListScreen.route) }
+            ) {
+                Text(
+                    text = "Lees meer",
+                    fontSize = 16.sp,
+                )
 
-            Icon(
-                painter = painterResource(id = R.drawable.ic_arrow_right),
-                contentDescription = "Pijl naar rechts",
-                modifier = Modifier
-                    .size(15.dp)
-                    .padding(start = 4.dp)
-            )
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_arrow_right),
+                    contentDescription = "Pijl naar rechts",
+                    modifier = Modifier
+                        .size(15.dp)
+                        .padding(start = 4.dp)
+                )
+            }
         }
     }
 
@@ -235,13 +237,9 @@ private fun ActivitiesSection(navController: NavController, activityViewModel: A
     val latestActivities by activityViewModel.latestActivity.collectAsState()
 
     Column {
-
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { navController.navigate(ZooScreens.ActivityScreen.route) }
-                .padding(horizontal = 16.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(
                 text = "Activiteiten vandaag",
@@ -251,19 +249,23 @@ private fun ActivitiesSection(navController: NavController, activityViewModel: A
 
             Spacer(modifier = Modifier.weight(1f))
 
-            Text(
-                text = "Bekijk meer",
-                fontSize = 16.sp,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.clickable { navController.navigate(ZooScreens.ActivityScreen.route) }
+            ) {
+                Text(
+                    text = "Bekijk meer",
+                    fontSize = 16.sp,
+                )
 
-            Icon(
-                painter = painterResource(id = R.drawable.ic_arrow_right),
-                contentDescription = "Pijl naar rechts",
-                modifier = Modifier
-                    .size(15.dp)
-                    .padding(start = 4.dp)
-            )
-
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_arrow_right),
+                    contentDescription = "Pijl naar rechts",
+                    modifier = Modifier
+                        .size(15.dp)
+                        .padding(start = 4.dp)
+                )
+            }
         }
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -290,8 +292,6 @@ private fun ActivitiesSection(navController: NavController, activityViewModel: A
             is Resource.Error<*> -> Text("Fout bij laden: ${(latestActivities as Resource.Error<*>).message}")
             is Resource.Empty<*> -> Text("Geen activiteiten beschikbaar.")
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
     }
 }
 
@@ -390,9 +390,6 @@ private fun ActivityItem(
 
 @Composable
 private fun BlogSection(latestBlog: Resource<Blog>, navController: NavController) {
-    /**
-     * TODO: Haal de meest recente nieuwsberichten op uit de newsViewModel.
-     */
     Text(
         text = "Uitgelicht",
         style = MaterialTheme.typography.titleLarge,
