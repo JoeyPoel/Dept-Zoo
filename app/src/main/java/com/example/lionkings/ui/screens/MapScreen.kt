@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -351,6 +352,16 @@ fun MapScreen(navController: NavHostController, innerPadding: PaddingValues, zon
                                     .heightIn(max = 400.dp)
                                     .verticalScroll(rememberScrollState())
                             ) {
+                                Text(
+                                    text = "${selectedHabitat?.name}",
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = FontWeight.Bold,
+
+
+                                )
+
 
                                 animals?.forEach { animal ->
                                     TextButton(
