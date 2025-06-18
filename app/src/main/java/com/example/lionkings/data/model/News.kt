@@ -7,6 +7,6 @@ data class News(
     override val description: String = "",
     override val image: String = "",
     override val animalIds: List<String>? = null,
-    val category: NewsCategory = NewsCategory.ALGEMEEN,
+    val category: NewsCategory = NewsCategory.Algemeen,
     val date: Date = Date()
 ): Item(title, description, image, animalIds)
