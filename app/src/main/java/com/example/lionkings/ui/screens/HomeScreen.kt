@@ -235,7 +235,36 @@ private fun ActivitiesSection(navController: NavController, activityViewModel: A
     val latestActivities by activityViewModel.latestActivity.collectAsState()
 
     Column {
-        Text("Activiteiten vandaag", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { navController.navigate(ZooScreens.ActivityScreen.route) }
+                .padding(horizontal = 16.dp)
+        ) {
+            Text(
+                text = "Activiteiten vandaag",
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Text(
+                text = "Lees meer",
+                fontSize = 16.sp,
+            )
+
+            Icon(
+                painter = painterResource(id = R.drawable.ic_arrow_right),
+                contentDescription = "Pijl naar rechts",
+                modifier = Modifier
+                    .size(15.dp)
+                    .padding(start = 4.dp)
+            )
+            
+        }
         Spacer(modifier = Modifier.height(12.dp))
 
         when (latestActivities) {
