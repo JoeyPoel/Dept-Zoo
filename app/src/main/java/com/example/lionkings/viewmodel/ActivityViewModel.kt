@@ -97,12 +97,14 @@ class ActivityViewModel(application: Application): AndroidViewModel(application)
             val result = _activityRepository.updateNotificationsEnabled(activityId, enabled)
             if (result is Resource.Success) {
                 if (enabled) {
-                    // Voeg notificatie toe
+                    val currentActivities = _activityResource.value
+                    val activities = (currentActivities as? Resource.Success<*>)?.data as? List<Activity>
+                    val activity = activities?.find { it.id == activityId }
                     val notification = Notification(
                         activityId = activityId,
-                        title = "Activiteit melding",
-                        message = "Melding ingeschakeld voor activiteit",
-                        timestamp = Timestamp.now()
+                        title = activity?.title ?: "Activiteit melding",
+                        message = activity?.description ?: "Melding ingeschakeld voor activiteit",
+                        timestamp = activity?.dateTime ?: Timestamp.now()
                     )
                     _notificationRepository.addNotification(notification)
                 }
