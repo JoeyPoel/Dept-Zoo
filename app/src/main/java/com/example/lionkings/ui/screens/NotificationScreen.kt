@@ -6,7 +6,6 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -71,12 +70,15 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
 
     LaunchedEffect(notifications) {
         val now = Timestamp.now()
-        val fifteenMinutesBefore = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
         val fifteenMinutesAfter = Timestamp(now.seconds + 15 * 60, now.nanoseconds)
 
+        Log.d("NotificationDebug", "Alle notificaties: ${notifications.map { it.title to it.timestamp }}")
+
         notifications.forEach { notification ->
+            Log.d("NotificationDebug", "Check melding: ${notification.title} op ${notification.timestamp.toDate()}")
+
             if (!notification.read &&
-                notification.timestamp >= fifteenMinutesBefore &&
+                notification.timestamp >= now &&
                 notification.timestamp <= fifteenMinutesAfter &&
                 !shownNotifications.contains(notification.id)) {
 
@@ -89,9 +91,11 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
 
     // only showing notifications that are coming up in the next 15 min
     val now = Timestamp.now()
-    val fifteenMinutesBefore = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
+    val fifteenMinutesAfter = Timestamp(now.seconds + 15 * 60, now.nanoseconds)
     val filteredNotifications = notifications.filter {
-        it.timestamp >= fifteenMinutesBefore && it.timestamp <= now
+        val isInWindow = it.timestamp >= now && it.timestamp <= fifteenMinutesAfter
+        Log.d("NotificationDebug", "Filter check: ${it.title} isInWindow=$isInWindow")
+        isInWindow
     }
 
     Column(
