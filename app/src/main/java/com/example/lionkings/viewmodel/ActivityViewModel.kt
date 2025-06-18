@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Date
+import java.util.UUID
 
 class ActivityViewModel(application: Application): AndroidViewModel(application) {
     private val _activityRepository = ActivityRepository()
@@ -101,6 +102,7 @@ class ActivityViewModel(application: Application): AndroidViewModel(application)
                     val activities = (currentActivities as? Resource.Success<*>)?.data as? List<Activity>
                     val activity = activities?.find { it.id == activityId }
                     val notification = Notification(
+                        id = UUID.randomUUID().toString(),
                         activityId = activityId,
                         title = activity?.title ?: "Activiteit melding",
                         message = activity?.description ?: "Melding ingeschakeld voor activiteit",
