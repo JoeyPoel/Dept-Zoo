@@ -93,7 +93,7 @@ class ActivityRepository {
      */
     suspend fun addActivityItem(activity: Activity): Resource<Unit> {
         return try {
-            _activityCollection.add(activity).await()
+            val newActivityRef = _activityCollection.add(activity).await()
             val notificationRepository = NotificationRepository()
             val notification = Notification(
                 id = UUID.randomUUID().toString(),
@@ -101,7 +101,7 @@ class ActivityRepository {
                 message = "De activiteit \"${activity.title}\" is zojuist toegevoegd.",
                 timestamp = Timestamp.now(),
                 read = false,
-                activityId = null
+                activityId = newActivityRef.id
             )
             notificationRepository.addNotification(notification)
             Resource.Success(Unit)
