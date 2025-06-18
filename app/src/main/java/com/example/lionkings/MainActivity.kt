@@ -166,6 +166,13 @@ fun MainScaffold(navController: NavHostController, activityViewModel: ActivityVi
                 activityViewModel.setShowDatePicker(true)
             }
         }
+        ZooScreens.ActivityDetailScreen.route -> {
+            {
+                activityViewModel.selectedActivity.value?.id?.let { id ->
+                    activityViewModel.setNotificationsEnabled(id, true)
+                }
+            }
+        }
         ZooScreens.Overview.route -> {
             {
                 navController.navigate(ZooScreens.AnimalRecogntionScreen.route)
