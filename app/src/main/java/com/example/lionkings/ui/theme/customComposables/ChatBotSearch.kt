@@ -78,7 +78,6 @@ fun ChatBotSearch(
                     .focusRequester(focusRequester),
                 tonalElevation = if (isDarkTheme) 0.dp else 4.dp,
                 shadowElevation = if (isDarkTheme) 0.dp else 8.dp,
-                shape = RoundedCornerShape(17.dp),
             ) {}
 
             TextField(
