@@ -85,7 +85,10 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
             }
 
             is Resource.Empty -> {
-                DateHeader(selectedDate)
+                DateHeader(
+                    date = selectedDate,
+                    modifier = Modifier.clickable { viewModel.setShowDatePicker(true) }
+                )
 
                 Text(
                     text = "Geen activiteiten gevonden vandaag, probeer een andere datum.",
@@ -102,7 +105,10 @@ fun ActivityScreen(viewModel: ActivityViewModel, navController: NavController, i
             }
 
             is Resource.Success -> {
-                DateHeader(selectedDate)
+                DateHeader(
+                    date = selectedDate,
+                    modifier = Modifier.clickable { viewModel.setShowDatePicker(true) }
+                )
 
                 val activities = activityResource.data
 

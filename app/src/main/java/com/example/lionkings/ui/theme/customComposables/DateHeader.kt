@@ -29,12 +29,12 @@ import java.util.Date
  * @author Rowen Zaal.
  */
 @Composable
-fun DateHeader(date: Date) {
+fun DateHeader(date: Date, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = Color.Transparent,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground),
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
     ) {
         Row(
             modifier = Modifier
