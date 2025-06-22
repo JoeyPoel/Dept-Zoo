@@ -73,7 +73,7 @@ fun ActivityDetailScreen(
         ) {
             Box {
                 ActivityImageHeader(activity)
-                ActivityInfoCard(activity)
+                ActivityInfoCard(activity, viewModel)
             }
         }
     }
@@ -93,7 +93,7 @@ private fun ActivityImageHeader(activity: Activity) {
 }
 
 @Composable
-private fun ActivityInfoCard(activity: Activity) {
+private fun ActivityInfoCard(activity: Activity, viewModel: ActivityViewModel) {
     Column(
         modifier = Modifier
             .padding(top = 260.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
@@ -129,7 +129,13 @@ private fun ActivityInfoCard(activity: Activity) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        ActivityReminderButton()
+        ActivityReminderButton(
+            onClick = {
+                activity.id.let { id ->
+                    viewModel.setNotificationsEnabled(id, true)
+                }
+            }
+        )
 
         HorizontalDivider(
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
@@ -162,7 +168,7 @@ private fun ActivityMetaRow(icon: ImageVector, iconDescription: String, text: St
 }
 
 @Composable
-private fun ActivityReminderButton(onClick: () -> Unit = {}) {
+private fun ActivityReminderButton(onClick: () -> Unit) {
     Button(
         onClick = onClick,
         shape = RoundedCornerShape(50),

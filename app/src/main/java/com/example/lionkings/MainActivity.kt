@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -140,7 +141,7 @@ fun MainScaffold(navController: NavHostController, activityViewModel: ActivityVi
     }
 
     val actionIcon = when (currentRoute) {
-        ZooScreens.ActivityScreen.route -> Icons.Default.CalendarToday
+        ZooScreens.ActivityScreen.route -> Icons.Default.Notifications
         ZooScreens.ActivityDetailScreen.route -> Icons.Default.NotificationsNone
         ZooScreens.HomeScreen.route -> Icons.Default.CameraAlt
         ZooScreens.Overview.route -> Icons.Default.CameraAlt
@@ -149,7 +150,7 @@ fun MainScaffold(navController: NavHostController, activityViewModel: ActivityVi
     }
 
     val actionIconDescription = when (currentRoute) {
-        ZooScreens.ActivityScreen.route -> "Kalender"
+        ZooScreens.ActivityScreen.route -> "Notificaties"
         ZooScreens.ActivityDetailScreen.route -> "Notificatie bel"
         ZooScreens.HomeScreen.route -> "Dier Herkenning AI"
         ZooScreens.Overview.route -> "Dier Herkenning AI"
@@ -161,7 +162,14 @@ fun MainScaffold(navController: NavHostController, activityViewModel: ActivityVi
     val actionIconClick: (() -> Unit)? = when (currentRoute) {
         ZooScreens.ActivityScreen.route -> {
             {
-                activityViewModel.setShowDatePicker(true)
+                navController.navigate(ZooScreens.NotificationScreen.route)
+            }
+        }
+        ZooScreens.ActivityDetailScreen.route -> {
+            {
+                activityViewModel.selectedActivity.value?.id?.let { id ->
+                    activityViewModel.setNotificationsEnabled(id, true)
+                }
             }
         }
         ZooScreens.Overview.route -> {

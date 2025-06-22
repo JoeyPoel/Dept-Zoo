@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -58,17 +59,21 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
             }
     }
 
-    // Houd bij welke notificaties al getoond zijn
+    // shows which notifications already shown
     val shownNotifications = remember { mutableStateListOf<String>() }
 
     LaunchedEffect(notifications) {
         val now = Timestamp.now()
-        val fifteenMinutesAgo = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
-        val fifteenMinutesLater = Timestamp(now.seconds + 15 * 60, now.nanoseconds)
+        val fifteenMinutesAfter = Timestamp(now.seconds + 15 * 60, now.nanoseconds)
+
+        Log.d("NotificationDebug", "Alle notificaties: ${notifications.map { it.title to it.timestamp }}")
 
         notifications.forEach { notification ->
+            Log.d("NotificationDebug", "Check melding: ${notification.title} op ${notification.timestamp.toDate()}")
+
             if (!notification.read &&
-                notification.timestamp in fifteenMinutesAgo..fifteenMinutesLater &&
+                notification.timestamp >= now &&
+                notification.timestamp <= fifteenMinutesAfter &&
                 !shownNotifications.contains(notification.id)) {
 
                 Log.d("NotificationDebug", "Toon melding binnen tijdsvenster: ${notification.title} - ${notification.message}")
@@ -78,11 +83,16 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
         }
     }
 
-    // Filter notificaties van de afgelopen 15 minuten
+    // only showing notifications that are coming up in the next 15 min
     val now = Timestamp.now()
-    val fifteenMinutesAgo = Timestamp(now.seconds - 15 * 60, now.nanoseconds)
+    val fifteenMinutesAfter = Timestamp(now.seconds + 15 * 60, now.nanoseconds)
+    val seenActivityIds = mutableSetOf<String>()
     val filteredNotifications = notifications.filter {
-        it.timestamp >= fifteenMinutesAgo
+        val isInWindow = it.timestamp >= now && it.timestamp <= fifteenMinutesAfter
+        val isUnique = !seenActivityIds.contains(it.activityId)
+        if (isUnique) seenActivityIds.add(it.activityId)
+        Log.d("NotificationDebug", "Filter check: ${it.title} isInWindow=$isInWindow isUnique=$isUnique")
+        isInWindow && isUnique
     }
 
     Column(
@@ -93,15 +103,6 @@ fun NotificationScreen(navController: NavController, innerPadding: PaddingValues
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start
     ) {
-        Button(
-            onClick = {
-                context.showTestNotification("Testmelding", "Dit is een lokale testnotificatie.")
-            },
-            modifier = Modifier.padding(bottom = 16.dp)
-        ) {
-            Text("Toon testmelding")
-        }
-
         if (filteredNotifications.isEmpty()) {
             Text("Geen meldingen", modifier = Modifier.padding(16.dp))
         } else {
@@ -158,7 +159,9 @@ fun NotificationCard(notification: Notification) {
                     Text(
                         text = notification.message,
                         fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(

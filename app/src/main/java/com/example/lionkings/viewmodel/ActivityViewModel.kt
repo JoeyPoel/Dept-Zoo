@@ -1,6 +1,7 @@
 package com.example.lionkings.viewmodel
 
 import android.app.Application
+import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -9,13 +10,20 @@ import androidx.lifecycle.viewModelScope
 import com.example.lionkings.data.api.util.DummyActivityData
 import com.example.lionkings.data.api.util.Resource
 import com.example.lionkings.data.model.Activity
+import com.example.lionkings.data.model.Notification
 import com.example.lionkings.repository.ActivityRepository
+import com.example.lionkings.repository.NotificationRepository
+import com.google.firebase.Timestamp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Date
+import java.util.UUID
 
 class ActivityViewModel(application: Application): AndroidViewModel(application) {
     private val _activityRepository = ActivityRepository()
+    private val _notificationRepository = NotificationRepository()
     private val _dummyActivityData = DummyActivityData()
 
     private val _activityResource: MutableLiveData<Resource<List<Activity>>> = MutableLiveData(Resource.Empty())
@@ -105,4 +113,40 @@ class ActivityViewModel(application: Application): AndroidViewModel(application)
         }
     }
 
+
+    fun setNotificationsEnabled(activityId: String, enabled: Boolean) {
+        val context = getApplication<Application>().applicationContext
+        viewModelScope.launch {
+            val result = _activityRepository.updateNotificationsEnabled(activityId, enabled)
+            if (result is Resource.Success) {
+                if (enabled) {
+                    val currentActivities = _activityResource.value
+                    val activities = (currentActivities as? Resource.Success<*>)?.data as? List<Activity>
+                    val activity = activities?.find { it.id == activityId }
+                    val notification = Notification(
+                        id = UUID.randomUUID().toString(),
+                        activityId = activityId,
+                        title = activity?.title ?: "Activiteit melding",
+                        message = activity?.description ?: "Melding ingeschakeld voor activiteit",
+                        timestamp = activity?.dateTime ?: Timestamp.now()
+                    )
+                    _notificationRepository.addNotification(notification)
+                }
+                val currentActivities = _activityResource.value
+                if (currentActivities is Resource.Success) {
+                    val updatedActivities = currentActivities.data?.map {
+                        if (it.id == activityId) it.copy(notificationsEnabled = enabled) else it
+                    }
+                    _activityResource.value = Resource.Success(updatedActivities ?: emptyList())
+                }
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Melding ingeschakeld", Toast.LENGTH_SHORT).show()
+                }
+            } else if (result is Resource.Error) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Melding inschakelen mislukt", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
 }
