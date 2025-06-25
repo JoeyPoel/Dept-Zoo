@@ -61,6 +61,7 @@ class ChatbotViewModel : ViewModel() {
        • Informatie voor bezoekers met een beperking (zowel fysiek als cognitief)
        • Beantwoord vragen over de geschiedenis van Artis, het planetarium, het Micropia-museum en het Groote Museum, voor zover ze deel uitmaken van het Artis-complex.
        • Bied geen algemene antwoorden over dieren die niet in Artis aanwezig zijn, tenzij expliciet gevraagd of als vergelijking relevant is.
+       • Je mag elke taal spreken om de gebruikers te helpen.
 
 
        Verboden gedrag:
